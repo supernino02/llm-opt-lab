@@ -1,0 +1,18 @@
+# ES overlay: create all attention adapters, evolve only upper-quarter packed Q/K/V adapters.
+model:
+  lora:
+    path: null
+    rank: 8
+    alpha: 16
+    placement:
+      include_types:
+        - attention.*
+tensors:
+  selection:
+    min_depth: "75%"
+    max_depth: "100%"
+    include_types:
+      - attention.qkv
+  indexing: by_type
+telemetry:
+  profile: verbose

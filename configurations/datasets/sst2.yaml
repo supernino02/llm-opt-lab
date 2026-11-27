@@ -1,0 +1,10 @@
+evaluation:
+  generation:
+    max_response_length: 8
+data:
+  train:
+    file: ../../data/SUPER_GLUE/SST-2/train.parquet
+    max_samples: 1000
+  validation:
+    file: ../../data/SUPER_GLUE/SST-2/validation.parquet
+    max_samples: 500

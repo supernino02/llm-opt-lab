@@ -1,0 +1,57 @@
+data:
+  train:
+    file: ../../data/SUPER_GLUE/sst-5/train.parquet
+    max_samples: 8192
+  validation:
+    file: ../../data/SUPER_GLUE/sst-5/validation.parquet
+    max_samples: 2048
+experiment:
+  name: null
+  seed: 12345
+
+model:
+  id: Qwen/Qwen2.5-3B-Instruct
+
+algorithm:
+  name: greedy
+  common:
+    num_steps: 50
+    population_size: 50
+    batch_size: 256
+    mini_batch_size: 64
+  configs:
+    greedy:
+      sigma: 0.0005
+
+evaluation:
+  scorers:
+    - name: exact_match
+      weight: 1.0
+  generation:
+    max_response_length: 8
+runtime:
+  cpus: 16
+  gpus: 1
+
+tensors:
+  noise_dtype: float32
+  anchor_model: false
+  model_dtype: float32
+  chunk_bytes: 1GiB
+
+checkpoint:
+  interval: 0
+
+telemetry:
+  profile: "verbose"
+  wandb:
+    enabled: true
+    project: EXAMPLE_3BILLION
+  training_batch:
+    interval: 1
+    verbose: true
+  validation:
+    interval: 1
+    verbose: true
+  perturbations:
+    verbose: true

@@ -1,0 +1,10 @@
+evaluation:
+  generation:
+    max_response_length: 1024
+data:
+  train:
+    file: ../../data/gsm8k/train.parquet
+    max_samples: 1000
+  validation:
+    file: ../../data/gsm8k/validation.parquet
+    max_samples: 500

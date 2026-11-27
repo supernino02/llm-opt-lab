@@ -1,0 +1,55 @@
+data:
+  train:
+    file: ../../../data/SUPER_GLUE/SST-2/train.parquet
+  validation:
+    file: ../../../data/SUPER_GLUE/SST-2/validation.parquet
+
+experiment:
+  seed: 123456
+
+task:
+  name: sst2
+  split: train
+  max_samples: 16
+
+model:
+  id: Qwen/Qwen2.5-0.5B-Instruct
+  lora: null
+
+landscape:
+  total_length: 0.001
+  points_per_side: 201
+  geometry: hypersphere
+  basis_seeds:
+    - 123 456
+  cache: []
+  block: null
+
+evaluation:
+  scorers:
+    - name: log_prob
+      weight: 0.5
+    - name: exact_match
+      weight: 0.5
+  timeout_seconds: 10
+  mini_batch_size: -1
+  max_response_length: 8
+  temperature: 0.0
+  num_rollouts: 1
+
+runtime:
+  cpus: 16
+  gpus: 4
+  gpu_ids: null
+  deterministic: true
+  noise_generation: device
+  ray_object_store_memory: null
+  gpu_memory_utilization: null
+  vram_reserve_gib: 5.0
+
+tensors:
+  noise_dtype: float32
+  anchor_model: true
+  model_dtype: float16
+  buffer_dtype: float32
+  chunk_bytes: 256MB

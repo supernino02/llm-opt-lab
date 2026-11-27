@@ -1,0 +1,6 @@
+experiment:
+  name: optimizer-sigma
+sampling:
+  scale:
+    mode: optimizer
+    sigma: null

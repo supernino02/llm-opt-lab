@@ -1,0 +1,15 @@
+# Overlay on an ES experiment. Qwen2.5-0.5B has blocks 0 through 23.
+# Omit indexing or set identity to retain independent coordinates per tensor.
+model:
+  id: Qwen/Qwen2.5-0.5B
+  lora: null
+algorithm:
+  name: snes
+tensors:
+  selection:
+    min_depth: 12
+    max_depth: 23
+    include_types: ["attention.*"]
+  indexing: by_type
+telemetry:
+  profile: verbose

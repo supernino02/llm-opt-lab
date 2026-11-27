@@ -1,0 +1,699 @@
+{
+  "$defs": {
+    "AdapterLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Path to an existing LoRA adapter; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "AdapterLoraConfig",
+      "type": "object"
+    },
+    "DataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/TrainingDataConfig",
+          "description": "Prepared training file and record limit."
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationDataConfig",
+          "description": "Optional prepared validation file and record limit."
+        }
+      },
+      "required": [
+        "train"
+      ],
+      "title": "DataConfig",
+      "type": "object"
+    },
+    "GeneratedLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "default": null,
+          "description": "Null generates a new adapter; set a directory path to load an existing adapter instead.",
+          "title": "Path",
+          "type": "null"
+        },
+        "alpha": {
+          "description": "LoRA scaling factor applied to the low-rank update.",
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Rank of the generated low-rank adapter matrices.",
+          "exclusiveMinimum": 0,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "placement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TensorSelectionConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ES tensors.selection; explicit placement may include frozen adapters."
+        }
+      },
+      "required": [
+        "alpha",
+        "rank"
+      ],
+      "title": "GeneratedLoraConfig",
+      "type": "object"
+    },
+    "LandscapeBlockConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "index": {
+          "description": "Zero-based block evaluated by this run.",
+          "minimum": 0,
+          "title": "Index",
+          "type": "integer"
+        },
+        "count": {
+          "description": "Number of balanced contiguous blocks, in snake order, into which each basis grid is split.",
+          "minimum": 1,
+          "title": "Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "index",
+        "count"
+      ],
+      "title": "LandscapeBlockConfig",
+      "type": "object"
+    },
+    "LandscapeEvaluationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "scorers": {
+          "description": "Ordered scorers whose normalized weights form the final reward.",
+          "items": {
+            "$ref": "#/$defs/ScorerConfig"
+          },
+          "minItems": 1,
+          "title": "Scorers",
+          "type": "array"
+        },
+        "timeout_seconds": {
+          "default": 10,
+          "description": "Per-sample scorer timeout in seconds.",
+          "exclusiveMinimum": 0,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        },
+        "mini_batch_size": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Prompts submitted per inference request; -1 uses the selected split.",
+          "minimum": -1,
+          "title": "Mini Batch Size",
+          "type": "integer"
+        },
+        "max_response_length": {
+          "default": 8,
+          "description": "Maximum generated response tokens.",
+          "exclusiveMinimum": 0,
+          "title": "Max Response Length",
+          "type": "integer"
+        },
+        "temperature": {
+          "default": 0.0,
+          "description": "Sampling temperature used for generated responses.",
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "num_rollouts": {
+          "default": 1,
+          "description": "Independent generated responses per prompt.",
+          "exclusiveMinimum": 0,
+          "title": "Num Rollouts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "scorers"
+      ],
+      "title": "LandscapeEvaluationConfig",
+      "type": "object"
+    },
+    "LandscapeExperimentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "seed": {
+          "description": "Global random seed for reproducibility.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "title": "LandscapeExperimentConfig",
+      "type": "object"
+    },
+    "LandscapeGridConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "total_length": {
+          "description": "Complete side length of the centered square.",
+          "exclusiveMinimum": 0,
+          "title": "Total Length",
+          "type": "number"
+        },
+        "points_per_side": {
+          "description": "Odd number of lattice points along each axis.",
+          "minimum": 3,
+          "title": "Points Per Side",
+          "type": "integer"
+        },
+        "geometry": {
+          "default": "hypersphere",
+          "description": "Geometry of subspace exploration: 'hypersphere' (points within Euclidean radius total_length/2) or 'hypercube' (all points in the bounding box).",
+          "enum": [
+            "hypersphere",
+            "hypercube"
+          ],
+          "title": "Geometry",
+          "type": "string"
+        },
+        "basis_seeds": {
+          "description": "List of basis instances; each entry specifies space-separated seed integers defining an arbitrary-dimensional basis.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Basis Seeds",
+          "type": "array"
+        },
+        "cache": {
+          "default": [],
+          "description": "Earlier landscapes of the same configuration (run, basis, or grid.npz paths) whose grid points are copied instead of evaluated again; the center is always evaluated again, as a check.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Cache",
+          "type": "array"
+        },
+        "block": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LandscapeBlockConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Evaluate only block `index` of `count` balanced contiguous blocks of each basis grid (in snake order), plus the center as a check, so that one landscape can be split over several jobs; null evaluates the whole grid. A run whose landscape.cache lists the blocks merges them."
+        }
+      },
+      "required": [
+        "total_length",
+        "points_per_side",
+        "basis_seeds"
+      ],
+      "title": "LandscapeGridConfig",
+      "type": "object"
+    },
+    "LandscapeRuntimeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "cpus": {
+          "default": 16,
+          "description": "Total physical CPUs to allocate.",
+          "exclusiveMinimum": 0,
+          "title": "Cpus",
+          "type": "integer"
+        },
+        "gpus": {
+          "default": 2,
+          "description": "Total physical GPUs to allocate.",
+          "exclusiveMinimum": 0,
+          "title": "Gpus",
+          "type": "integer"
+        },
+        "gpu_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Specific GPU IDs to use (optional).",
+          "title": "Gpu Ids"
+        },
+        "deterministic": {
+          "default": true,
+          "description": "Whether to enforce deterministic operations where possible.",
+          "title": "Deterministic",
+          "type": "boolean"
+        },
+        "noise_generation": {
+          "default": "device",
+          "description": "Perturbation RNG backend shared with the ES pipeline.",
+          "enum": [
+            "cpu",
+            "device",
+            "device_agnostic"
+          ],
+          "title": "Noise Generation",
+          "type": "string"
+        },
+        "ray_object_store_memory": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Explicit Ray object-store capacity in bytes; null lets Ray choose.",
+          "title": "Ray Object Store Memory"
+        },
+        "gpu_memory_utilization": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "vLLM GPU memory fraction; null derives a safe value.",
+          "title": "Gpu Memory Utilization"
+        },
+        "vram_reserve_gib": {
+          "default": 2.0,
+          "description": "GPU memory in GiB reserved outside the planned workload.",
+          "minimum": 0,
+          "title": "Vram Reserve Gib",
+          "type": "number"
+        }
+      },
+      "title": "LandscapeRuntimeConfig",
+      "type": "object"
+    },
+    "LandscapeTaskConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Registered dataset or task name.",
+          "title": "Name",
+          "type": "string"
+        },
+        "split": {
+          "description": "Dataset split evaluated at every landscape point.",
+          "enum": [
+            "train",
+            "validation"
+          ],
+          "title": "Split",
+          "type": "string"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum prefix samples to evaluate; -1 uses the complete split.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "name",
+        "split"
+      ],
+      "title": "LandscapeTaskConfig",
+      "type": "object"
+    },
+    "LandscapeTensorConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "model_dtype": {
+          "default": "float32",
+          "description": "Storage and compute dtype of mutable model parameters.",
+          "enum": [
+            "auto",
+            "float16",
+            "float32"
+          ],
+          "title": "Model Dtype",
+          "type": "string"
+        },
+        "buffer_dtype": {
+          "default": "float32",
+          "description": "Dtype of temporary perturbation accumulation buffers.",
+          "enum": [
+            "float16",
+            "bfloat16",
+            "float32"
+          ],
+          "title": "Buffer Dtype",
+          "type": "string"
+        },
+        "noise_dtype": {
+          "anyOf": [
+            {
+              "enum": [
+                "float16",
+                "bfloat16",
+                "float32"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Seeded perturbation noise dtype; null uses buffer_dtype.",
+          "title": "Noise Dtype"
+        },
+        "anchor_model": {
+          "default": true,
+          "description": "Restore an exact model-dtype GPU anchor before every grid point.",
+          "title": "Anchor Model",
+          "type": "boolean"
+        },
+        "chunk_bytes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "default": "32MB",
+          "description": "Maximum parameter bytes processed in one perturbation chunk.",
+          "title": "Chunk Bytes"
+        }
+      },
+      "title": "LandscapeTensorConfig",
+      "type": "object"
+    },
+    "ModelConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Hugging Face model ID or path.",
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "lora": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GeneratedLoraConfig"
+                },
+                {
+                  "$ref": "#/$defs/AdapterLoraConfig"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null uses native parameters. An object with path:null generates an adapter using rank/alpha; a directory path loads saved adapter coverage, rank, and alpha.",
+          "title": "Lora"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ModelConfig",
+      "type": "object"
+    },
+    "ScorerConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Registered scorer used for rewards or evaluation.",
+          "title": "Name",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "const": -1,
+              "type": "integer"
+            }
+          ],
+          "default": 1.0,
+          "description": "Non-negative reward weight, normalized over positive weights. 0 keeps diagnostics in every scope; -1 evaluates diagnostics only for scheduled training_batch/validation, not optimization rollouts.",
+          "title": "Weight"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ScorerConfig",
+      "type": "object"
+    },
+    "TensorSelectionConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or percentage lower boundary; global tensors are unaffected.",
+          "title": "Min Depth"
+        },
+        "max_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or exclusive percentage upper boundary; global tensors are unaffected.",
+          "title": "Max Depth"
+        },
+        "include_types": {
+          "default": [],
+          "description": "Logical packed-module include patterns, shared by native and LoRA modes: embedding.token, attention.qkv, attention.out, mlp.gate_up, mlp.down, norm.input, norm.post_attention, norm.final, output_head. Families and glob patterns are accepted; empty selects all eligible tensors.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Types",
+          "type": "array"
+        },
+        "exclude_types": {
+          "default": [],
+          "description": "Logical packed-module exclude patterns; Q/K/V, gate/up, and adapter factors cannot be selected separately.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Types",
+          "type": "array"
+        },
+        "include_names": {
+          "default": [],
+          "description": "Logical name include patterns: blocks.<depth>.<type> or global.<type>; empty imposes no restriction.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Names",
+          "type": "array"
+        },
+        "exclude_names": {
+          "default": [],
+          "description": "Logical packed-module name exclude patterns.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Names",
+          "type": "array"
+        }
+      },
+      "title": "TensorSelectionConfig",
+      "type": "object"
+    },
+    "TrainingDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "One prepared training file; relative paths use the YAML layer declaring it. Its data_source identifies the task.",
+          "format": "path",
+          "title": "File",
+          "type": "string"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum training records to load; -1 loads the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "TrainingDataConfig",
+      "type": "object"
+    },
+    "ValidationDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One prepared validation file; null means no validation split. Relative paths use the declaring YAML layer.",
+          "title": "File"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum validation records per pass; -1 uses the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "title": "ValidationDataConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/DataConfig",
+      "description": "Explicit prepared files and generation token budget."
+    },
+    "experiment": {
+      "$ref": "#/$defs/LandscapeExperimentConfig",
+      "description": "Experiment identity and deterministic generation seed."
+    },
+    "task": {
+      "$ref": "#/$defs/LandscapeTaskConfig",
+      "description": "Dataset split and deterministic bounded prefix to evaluate."
+    },
+    "model": {
+      "$ref": "#/$defs/ModelConfig",
+      "description": "Base model and optional LoRA adapter."
+    },
+    "landscape": {
+      "$ref": "#/$defs/LandscapeGridConfig",
+      "description": "Centered grid and the exact two seeded subspace directions."
+    },
+    "evaluation": {
+      "$ref": "#/$defs/LandscapeEvaluationConfig",
+      "description": "Scorers and inference request settings."
+    },
+    "runtime": {
+      "$ref": "#/$defs/LandscapeRuntimeConfig",
+      "description": "Single-GPU placement and memory settings."
+    },
+    "tensors": {
+      "$ref": "#/$defs/LandscapeTensorConfig",
+      "description": "Mutable model and perturbation tensor representations."
+    }
+  },
+  "required": [
+    "data",
+    "experiment",
+    "task",
+    "model",
+    "landscape",
+    "evaluation",
+    "runtime",
+    "tensors"
+  ],
+  "title": "LandscapeExperimentSpec",
+  "type": "object"
+}

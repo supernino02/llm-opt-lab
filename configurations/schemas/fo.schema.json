@@ -1,0 +1,1116 @@
+{
+  "$defs": {
+    "AdapterLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Path to an existing LoRA adapter; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "AdapterLoraConfig",
+      "type": "object"
+    },
+    "DataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/TrainingDataConfig",
+          "description": "Prepared training file and record limit."
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationDataConfig",
+          "description": "Optional prepared validation file and record limit."
+        }
+      },
+      "required": [
+        "train"
+      ],
+      "title": "DataConfig",
+      "type": "object"
+    },
+    "EvaluationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "verbose": {
+          "default": false,
+          "description": "Emit per-sample details when this evaluation scope runs.",
+          "title": "Verbose",
+          "type": "boolean"
+        }
+      },
+      "title": "EvaluationScopeConfig",
+      "type": "object"
+    },
+    "ExperimentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional experiment run name. When null, the selected pipeline derives a deterministic name from the optimization settings.",
+          "title": "Name"
+        },
+        "seed": {
+          "description": "Global random seed for reproducibility.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "title": "ExperimentConfig",
+      "type": "object"
+    },
+    "FOAlgorithmConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "const": "fo",
+          "description": "Pipeline discriminator; must be fo for this configuration.",
+          "title": "Family",
+          "type": "string"
+        },
+        "name": {
+          "description": "Registered first-order algorithm selected for this run.",
+          "enum": [
+            "grpo",
+            "sft"
+          ],
+          "title": "Name",
+          "type": "string"
+        },
+        "common": {
+          "$ref": "#/$defs/FOCommonAlgorithmConfig",
+          "description": "Trainer settings shared by GRPO and supervised fine-tuning."
+        },
+        "configs": {
+          "$ref": "#/$defs/FOAlgorithmConfigs",
+          "description": "Algorithm-specific GRPO and supervised fine-tuning settings."
+        }
+      },
+      "required": [
+        "family",
+        "name",
+        "common",
+        "configs"
+      ],
+      "title": "FOAlgorithmConfig",
+      "type": "object"
+    },
+    "FOAlgorithmConfigs": {
+      "additionalProperties": false,
+      "properties": {
+        "grpo": {
+          "$ref": "#/$defs/GRPOConfig",
+          "description": "Group Relative Policy Optimization settings."
+        },
+        "sft": {
+          "$ref": "#/$defs/SFTConfig",
+          "description": "Supervised fine-tuning settings."
+        }
+      },
+      "required": [
+        "grpo",
+        "sft"
+      ],
+      "title": "FOAlgorithmConfigs",
+      "type": "object",
+      "description": "Algorithm-specific settings. Only algorithm.name is active, and saved run YAML omits the inactive block."
+    },
+    "FOCheckpointConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "description": "Save trainer checkpoints every N optimizer steps; 0 disables them.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "retention": {
+          "anyOf": [
+            {
+              "enum": [
+                "all",
+                "last"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Keep all checkpoints or only the latest; null when disabled.",
+          "title": "Retention"
+        }
+      },
+      "required": [
+        "interval",
+        "retention"
+      ],
+      "title": "FOCheckpointConfig",
+      "type": "object"
+    },
+    "FOCommonAlgorithmConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "num_steps": {
+          "description": "Number of optimizer update steps.",
+          "exclusiveMinimum": 0,
+          "title": "Num Steps",
+          "type": "integer"
+        },
+        "per_device_train_batch_size": {
+          "description": "Training examples consumed per device and optimizer micro-batch.",
+          "exclusiveMinimum": 0,
+          "title": "Per Device Train Batch Size",
+          "type": "integer"
+        },
+        "gradient_accumulation_steps": {
+          "description": "Micro-batches accumulated before each optimizer update.",
+          "exclusiveMinimum": 0,
+          "title": "Gradient Accumulation Steps",
+          "type": "integer"
+        },
+        "per_device_eval_batch_size": {
+          "description": "Validation examples processed per device at once.",
+          "exclusiveMinimum": 0,
+          "title": "Per Device Eval Batch Size",
+          "type": "integer"
+        },
+        "learning_rate": {
+          "description": "Peak optimizer learning rate.",
+          "exclusiveMinimum": 0,
+          "title": "Learning Rate",
+          "type": "number"
+        },
+        "weight_decay": {
+          "description": "Decoupled optimizer weight-decay coefficient.",
+          "minimum": 0,
+          "title": "Weight Decay",
+          "type": "number"
+        },
+        "gradient_clip_norm": {
+          "description": "Maximum global gradient norm applied before optimizer updates.",
+          "exclusiveMinimum": 0,
+          "title": "Gradient Clip Norm",
+          "type": "number"
+        },
+        "warmup_ratio": {
+          "description": "Fraction of training steps used for learning-rate warmup.",
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Warmup Ratio",
+          "type": "number"
+        },
+        "lr_scheduler_type": {
+          "description": "Transformers learning-rate scheduler identifier.",
+          "title": "Lr Scheduler Type",
+          "type": "string"
+        },
+        "optimizer": {
+          "description": "Transformers optimizer identifier.",
+          "title": "Optimizer",
+          "type": "string"
+        },
+        "max_prompt_length": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum prompt tokens; null derives the limit from the task.",
+          "title": "Max Prompt Length"
+        },
+        "max_target_length": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum supervised target tokens; null derives it from the task.",
+          "title": "Max Target Length"
+        },
+        "data_loader_workers": {
+          "description": "Worker processes used by each training data loader.",
+          "minimum": 0,
+          "title": "Data Loader Workers",
+          "type": "integer"
+        },
+        "gradient_checkpointing": {
+          "description": "Recompute activations during backward passes to reduce memory use.",
+          "title": "Gradient Checkpointing",
+          "type": "boolean"
+        },
+        "attention_implementation": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Transformers attention backend, such as flash_attention_2; null uses the model default.",
+          "title": "Attention Implementation"
+        },
+        "use_liger_kernel": {
+          "description": "Enable supported Liger fused kernels in the trainer.",
+          "title": "Use Liger Kernel",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "num_steps",
+        "per_device_train_batch_size",
+        "gradient_accumulation_steps",
+        "per_device_eval_batch_size",
+        "learning_rate",
+        "weight_decay",
+        "gradient_clip_norm",
+        "warmup_ratio",
+        "lr_scheduler_type",
+        "optimizer",
+        "data_loader_workers",
+        "gradient_checkpointing",
+        "attention_implementation",
+        "use_liger_kernel"
+      ],
+      "title": "FOCommonAlgorithmConfig",
+      "type": "object"
+    },
+    "FOEvaluationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "scorers": {
+          "description": "Ordered scorers whose normalized weights form the final reward.",
+          "items": {
+            "$ref": "#/$defs/ScorerConfig"
+          },
+          "minItems": 1,
+          "title": "Scorers",
+          "type": "array"
+        },
+        "timeout_seconds": {
+          "default": 10,
+          "description": "Per-sample scorer timeout in seconds.",
+          "exclusiveMinimum": 0,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        },
+        "generation": {
+          "$ref": "#/$defs/FOGenerationConfig",
+          "description": "Response generation settings, including GRPO decoding controls."
+        }
+      },
+      "required": [
+        "scorers",
+        "generation"
+      ],
+      "title": "FOEvaluationConfig",
+      "type": "object"
+    },
+    "FOGenerationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_response_length": {
+          "description": "Maximum generated response tokens.",
+          "exclusiveMinimum": 0,
+          "title": "Max Response Length",
+          "type": "integer"
+        },
+        "temperature": {
+          "description": "Response sampling temperature; zero selects greedy generation.",
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "num_rollouts": {
+          "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two.",
+          "exclusiveMinimum": 0,
+          "title": "Num Rollouts",
+          "type": "integer"
+        },
+        "top_p": {
+          "description": "GRPO nucleus-sampling cumulative probability threshold.",
+          "exclusiveMinimum": 0,
+          "maximum": 1,
+          "title": "Top P",
+          "type": "number"
+        },
+        "top_k": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum tokens retained for GRPO top-k sampling; null disables top-k.",
+          "title": "Top K"
+        },
+        "min_p": {
+          "anyOf": [
+            {
+              "maximum": 1,
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Minimum GRPO token probability relative to the most likely token.",
+          "title": "Min P"
+        },
+        "repetition_penalty": {
+          "description": "GRPO generation-time penalty applied to previously emitted tokens.",
+          "exclusiveMinimum": 0,
+          "title": "Repetition Penalty",
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_response_length",
+        "temperature",
+        "num_rollouts",
+        "top_p",
+        "repetition_penalty"
+      ],
+      "title": "FOGenerationConfig",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "num_rollouts": {
+                "minimum": 2,
+                "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two."
+              }
+            },
+            "required": [
+              "num_rollouts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "temperature": {
+                "exclusiveMinimum": 0,
+                "description": "Response sampling temperature; zero selects greedy generation."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "FORuntimeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "cpus": {
+          "default": 16,
+          "description": "Total physical CPUs to allocate.",
+          "exclusiveMinimum": 0,
+          "title": "Cpus",
+          "type": "integer"
+        },
+        "gpus": {
+          "default": 1,
+          "description": "Total physical GPUs to allocate.",
+          "exclusiveMinimum": 0,
+          "title": "Gpus",
+          "type": "integer"
+        },
+        "gpu_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Specific GPU IDs to use (optional).",
+          "title": "Gpu Ids"
+        },
+        "deterministic": {
+          "default": true,
+          "description": "Whether to enforce deterministic operations where possible.",
+          "title": "Deterministic",
+          "type": "boolean"
+        }
+      },
+      "title": "FORuntimeConfig",
+      "type": "object"
+    },
+    "FOTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "training_batch": {
+          "$ref": "#/$defs/EvaluationScopeConfig",
+          "description": "Periodic evaluation and logging of the unperturbed model on the current training batch."
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationScopeConfig",
+          "description": "Periodic evaluation and logging on data.validation; its sample limit is data.validation.max_samples."
+        },
+        "stdout": {
+          "default": true,
+          "description": "Write RealLLMs logs and metrics to standard output.",
+          "title": "Stdout",
+          "type": "boolean"
+        },
+        "library_output": {
+          "default": false,
+          "description": "Allow output from third-party libraries when stdout is enabled.",
+          "title": "Library Output",
+          "type": "boolean"
+        },
+        "wandb": {
+          "$ref": "#/$defs/WandbConfig",
+          "description": "Weights & Biases telemetry settings."
+        },
+        "logging_interval": {
+          "description": "Emit native Trainer logs every N optimizer steps for SFT or GRPO.",
+          "exclusiveMinimum": 0,
+          "title": "Logging Interval",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "logging_interval"
+      ],
+      "title": "FOTelemetryConfig",
+      "type": "object"
+    },
+    "FOTensorConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "model_dtype": {
+          "default": "float16",
+          "description": "Model parameter and training compute dtype.",
+          "enum": [
+            "auto",
+            "float16",
+            "bfloat16",
+            "float32"
+          ],
+          "title": "Model Dtype",
+          "type": "string"
+        }
+      },
+      "title": "FOTensorConfig",
+      "type": "object"
+    },
+    "GRPOConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "generation_batch_size": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Global number of completions generated per collection cycle; mutually exclusive with steps_per_generation.",
+          "title": "Generation Batch Size"
+        },
+        "steps_per_generation": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optimizer steps supplied by each generation cycle; mutually exclusive with generation_batch_size.",
+          "title": "Steps Per Generation"
+        },
+        "policy_iterations": {
+          "description": "Policy optimization passes over each collected generation batch.",
+          "exclusiveMinimum": 0,
+          "title": "Policy Iterations",
+          "type": "integer"
+        },
+        "kl_coefficient": {
+          "description": "Coefficient of the reference-policy KL penalty.",
+          "minimum": 0,
+          "title": "Kl Coefficient",
+          "type": "number"
+        },
+        "clip_epsilon": {
+          "description": "Lower symmetric clipping distance for the policy probability ratio.",
+          "minimum": 0,
+          "title": "Clip Epsilon",
+          "type": "number"
+        },
+        "epsilon_high": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional upper clipping distance for asymmetric ratio clipping; null uses clip_epsilon.",
+          "title": "Epsilon High"
+        },
+        "scale_rewards": {
+          "description": "Normalize rewards by their standard deviation within each group.",
+          "title": "Scale Rewards",
+          "type": "boolean"
+        },
+        "loss_type": {
+          "description": "TRL GRPO loss normalization variant.",
+          "enum": [
+            "grpo",
+            "bnpo",
+            "dr_grpo"
+          ],
+          "title": "Loss Type",
+          "type": "string"
+        },
+        "mask_truncated_completions": {
+          "description": "Exclude completions truncated at the generation limit from the loss.",
+          "title": "Mask Truncated Completions",
+          "type": "boolean"
+        },
+        "disable_dropout": {
+          "description": "Disable model dropout during GRPO training.",
+          "title": "Disable Dropout",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "policy_iterations",
+        "kl_coefficient",
+        "clip_epsilon",
+        "scale_rewards",
+        "loss_type",
+        "mask_truncated_completions",
+        "disable_dropout"
+      ],
+      "title": "GRPOConfig",
+      "type": "object"
+    },
+    "GeneratedLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "default": null,
+          "description": "Null generates a new adapter; set a directory path to load an existing adapter instead.",
+          "title": "Path",
+          "type": "null"
+        },
+        "alpha": {
+          "description": "LoRA scaling factor applied to the low-rank update.",
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Rank of the generated low-rank adapter matrices.",
+          "exclusiveMinimum": 0,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "placement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TensorSelectionConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ES tensors.selection; explicit placement may include frozen adapters."
+        }
+      },
+      "required": [
+        "alpha",
+        "rank"
+      ],
+      "title": "GeneratedLoraConfig",
+      "type": "object"
+    },
+    "ModelConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Hugging Face model ID or path.",
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "lora": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GeneratedLoraConfig"
+                },
+                {
+                  "$ref": "#/$defs/AdapterLoraConfig"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null uses native parameters. An object with path:null generates an adapter using rank/alpha; a directory path loads saved adapter coverage, rank, and alpha.",
+          "title": "Lora"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ModelConfig",
+      "type": "object"
+    },
+    "SFTConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "packing": {
+          "description": "Pack multiple training examples into fixed-length sequences.",
+          "title": "Packing",
+          "type": "boolean"
+        },
+        "padding_free": {
+          "description": "Flatten a batch into one padding-free token sequence.",
+          "title": "Padding Free",
+          "type": "boolean"
+        },
+        "pad_to_multiple_of": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Pad sequence lengths to this multiple; null uses ordinary padding.",
+          "title": "Pad To Multiple Of"
+        }
+      },
+      "required": [
+        "packing",
+        "padding_free"
+      ],
+      "title": "SFTConfig",
+      "type": "object"
+    },
+    "ScorerConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Registered scorer used for rewards or evaluation.",
+          "title": "Name",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "const": -1,
+              "type": "integer"
+            }
+          ],
+          "default": 1.0,
+          "description": "Non-negative reward weight, normalized over positive weights. 0 keeps diagnostics in every scope; -1 evaluates diagnostics only for scheduled training_batch/validation, not optimization rollouts.",
+          "title": "Weight"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ScorerConfig",
+      "type": "object"
+    },
+    "StorageConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_root": {
+          "description": "Root directory for run artifacts; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Artifact Root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_root"
+      ],
+      "title": "StorageConfig",
+      "type": "object"
+    },
+    "TensorSelectionConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or percentage lower boundary; global tensors are unaffected.",
+          "title": "Min Depth"
+        },
+        "max_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or exclusive percentage upper boundary; global tensors are unaffected.",
+          "title": "Max Depth"
+        },
+        "include_types": {
+          "default": [],
+          "description": "Logical packed-module include patterns, shared by native and LoRA modes: embedding.token, attention.qkv, attention.out, mlp.gate_up, mlp.down, norm.input, norm.post_attention, norm.final, output_head. Families and glob patterns are accepted; empty selects all eligible tensors.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Types",
+          "type": "array"
+        },
+        "exclude_types": {
+          "default": [],
+          "description": "Logical packed-module exclude patterns; Q/K/V, gate/up, and adapter factors cannot be selected separately.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Types",
+          "type": "array"
+        },
+        "include_names": {
+          "default": [],
+          "description": "Logical name include patterns: blocks.<depth>.<type> or global.<type>; empty imposes no restriction.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Names",
+          "type": "array"
+        },
+        "exclude_names": {
+          "default": [],
+          "description": "Logical packed-module name exclude patterns.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Names",
+          "type": "array"
+        }
+      },
+      "title": "TensorSelectionConfig",
+      "type": "object"
+    },
+    "TrainingDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "One prepared training file; relative paths use the YAML layer declaring it. Its data_source identifies the task.",
+          "format": "path",
+          "title": "File",
+          "type": "string"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum training records to load; -1 loads the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "TrainingDataConfig",
+      "type": "object"
+    },
+    "ValidationDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One prepared validation file; null means no validation split. Relative paths use the declaring YAML layer.",
+          "title": "File"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum validation records per pass; -1 uses the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "title": "ValidationDataConfig",
+      "type": "object"
+    },
+    "ValidationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "verbose": {
+          "default": false,
+          "description": "Emit per-sample details when this evaluation scope runs.",
+          "title": "Verbose",
+          "type": "boolean"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Validation sampling seed; null reuses experiment.seed.",
+          "title": "Seed"
+        }
+      },
+      "title": "ValidationScopeConfig",
+      "type": "object"
+    },
+    "WandbConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Send run telemetry to Weights & Biases.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "project": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Weights & Biases project name; required when wandb.enabled is true.",
+          "title": "Project"
+        }
+      },
+      "title": "WandbConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/DataConfig",
+      "description": "One prepared file and sample limit per training/validation split; task identity comes from record data_source."
+    },
+    "experiment": {
+      "$ref": "#/$defs/ExperimentConfig",
+      "description": "Experiment identity and random seed."
+    },
+    "model": {
+      "$ref": "#/$defs/ModelConfig",
+      "description": "Base model and optional LoRA configuration."
+    },
+    "algorithm": {
+      "$ref": "#/$defs/FOAlgorithmConfig",
+      "description": "First-order trainer and selected algorithm settings."
+    },
+    "evaluation": {
+      "$ref": "#/$defs/FOEvaluationConfig",
+      "description": "Reward scorers and response generation settings."
+    },
+    "runtime": {
+      "$ref": "#/$defs/FORuntimeConfig",
+      "description": "Hardware allocation and deterministic execution settings."
+    },
+    "tensors": {
+      "$ref": "#/$defs/FOTensorConfig",
+      "description": "Training tensor representation."
+    },
+    "checkpoint": {
+      "$ref": "#/$defs/FOCheckpointConfig",
+      "description": "Trainer checkpoint policy."
+    },
+    "telemetry": {
+      "$ref": "#/$defs/FOTelemetryConfig",
+      "description": "Trainer logging cadence, console, and external telemetry settings."
+    },
+    "storage": {
+      "$ref": "#/$defs/StorageConfig",
+      "description": "Persistent run-artifact location."
+    }
+  },
+  "required": [
+    "data",
+    "experiment",
+    "model",
+    "algorithm",
+    "evaluation",
+    "runtime",
+    "tensors",
+    "checkpoint",
+    "telemetry",
+    "storage"
+  ],
+  "title": "FOExperimentSpec",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "algorithm": {
+            "description": "First-order algorithm selected for this run.",
+            "properties": {
+              "name": {
+                "const": "grpo",
+                "description": "Registered first-order algorithm selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          }
+        },
+        "required": [
+          "algorithm"
+        ]
+      },
+      "then": {
+        "properties": {
+          "evaluation": {
+            "description": "Reward scorers and response generation settings.",
+            "properties": {
+              "generation": {
+                "description": "Response generation settings; GRPO needs a sampled group.",
+                "properties": {
+                  "num_rollouts": {
+                    "minimum": 2,
+                    "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two."
+                  },
+                  "temperature": {
+                    "exclusiveMinimum": 0,
+                    "description": "Response sampling temperature; zero selects greedy generation."
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

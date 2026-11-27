@@ -1,0 +1,10 @@
+evaluation:
+  generation:
+    max_response_length: 1024
+data:
+  train:
+    file: ../../data/olympiadbench/train.parquet
+    max_samples: 200
+  validation:
+    file: ../../data/olympiadbench/validation.parquet
+    max_samples: 474

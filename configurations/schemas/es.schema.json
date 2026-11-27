@@ -1,0 +1,3048 @@
+{
+  "$defs": {
+    "AdapterLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "description": "Path to an existing LoRA adapter; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "title": "AdapterLoraConfig",
+      "type": "object"
+    },
+    "DataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/TrainingDataConfig",
+          "description": "Prepared training file and record limit."
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationDataConfig",
+          "description": "Optional prepared validation file and record limit."
+        }
+      },
+      "required": [
+        "train"
+      ],
+      "title": "DataConfig",
+      "type": "object"
+    },
+    "ESAlgorithmConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "family": {
+          "const": "es",
+          "description": "Pipeline discriminator; must be es for this configuration.",
+          "title": "Family",
+          "type": "string"
+        },
+        "name": {
+          "description": "Registered evolution strategy selected for this run.",
+          "title": "Name",
+          "type": "string",
+          "enum": [
+            "adamezo",
+            "eggroll",
+            "es_isotropic",
+            "es_yulu",
+            "es_yulu_random_support",
+            "greedy",
+            "helene",
+            "hizoo",
+            "hizoo_centered",
+            "hizoo_permuted",
+            "hizoo_scalar",
+            "hizoo_traced",
+            "loren",
+            "loren_decoupled",
+            "lozo",
+            "lozo_matched",
+            "mezo",
+            "mezo_random_support",
+            "mezo_replay",
+            "mezo_replay_lr",
+            "mezo_replay_noise",
+            "snes",
+            "snes_linear",
+            "snes_linear_zscore",
+            "snes_permuted",
+            "snes_permuted_zscore",
+            "snes_zscore",
+            "zo_sgd",
+            "zo_sgd_mmt",
+            "zo_sgd_sign"
+          ]
+        },
+        "common": {
+          "$ref": "#/$defs/ESCommonAlgorithmConfig",
+          "description": "Settings shared by every evolution strategy."
+        },
+        "configs": {
+          "type": "object",
+          "description": "Settings keyed by registered strategy name. Only algorithm.name is active, and saved run YAML omits the inactive blocks.",
+          "properties": {
+            "adamezo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Gaussian perturbation radius mu; central differences divide by 2*mu."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Step size eta for warm-up SGD and adaptive updates."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "horizon": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer h: number of recent seed/projection pairs retained.",
+                  "default": 10.0
+                },
+                "beta1": {
+                  "type": "number",
+                  "description": "Decay base for the truncated first-moment sum, without an implicit (1-beta1) factor.",
+                  "default": 0.7,
+                  "minimum": 0.0,
+                  "exclusiveMaximum": 1.0
+                },
+                "beta2": {
+                  "type": "number",
+                  "description": "Decay base for the truncated second-moment sum, without an implicit (1-beta2) factor.",
+                  "default": 0.9,
+                  "minimum": 0.0,
+                  "exclusiveMaximum": 1.0
+                },
+                "warmup_steps": {
+                  "type": "integer",
+                  "description": "Number of initial SGD steps T_w; must be at least horizon-1. Adapter default, not specified numerically by the paper.",
+                  "default": 10.0,
+                  "minimum": 0
+                },
+                "cancel_factor": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive beta_v multiplying the adaptive step. The paper gives no numeric value; adapter default is 1.",
+                  "default": 1.0
+                },
+                "denominator_epsilon": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive epsilon inside sqrt(v+epsilon). The paper gives no numeric value; adapter default is 1e-8.",
+                  "default": 1e-08
+                }
+              },
+              "additionalProperties": false,
+              "description": "AdaMeZO Algorithm 3: SGD warm-up followed by chunkwise reconstruction of truncated Adam moments from seeds and scalar projections. One mirrored pair.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "eggroll": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Fixed exploration standard deviation used to realize candidates; not an explicit multiplier of committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Equation (6) alpha multiplying the mean raw-fitness-weighted direction; no sigma or inverse-sigma factor is applied."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "rank": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer factor width of each low-rank Gaussian matrix direction.",
+                  "default": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "EGGROLL Equation (6): raw-fitness updates from independent low-rank Gaussian factors, normalized by sqrt(rank). Uses whole-tensor execution.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "es_isotropic": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Fixed exploration standard deviation used to realize candidates; committed model updates are multiplied by this value."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Alpha multiplying the mean z-scored reward-weighted noise direction multiplied by sigma; effective coefficient is alpha*sigma."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use z-scored rewards with a fixed scalar exploration sigma and explicit sigma scaling of committed model updates.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "es_yulu": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Fixed exploration standard deviation used to realize candidates; not an explicit multiplier of committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Direct alpha multiplying the mean z-scored reward-weighted noise direction; no sigma or inverse-sigma factor is applied."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use z-scored rewards with a fixed scalar exploration sigma and a direct learning rate; committed updates have no additional sigma scaling.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "es_yulu_random_support": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "support_fraction": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_fraction setting for this evolution strategy."
+                },
+                "support_interval": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_interval setting for this evolution strategy."
+                },
+                "support_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_seed setting for this evolution strategy."
+                },
+                "support_blocks_only": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_blocks_only setting for this evolution strategy.",
+                  "default": 0.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered es_yulu_random_support evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate",
+                "support_fraction",
+                "support_interval",
+                "support_seed"
+              ]
+            },
+            "greedy": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                }
+              },
+              "additionalProperties": false,
+              "description": "Adopt the highest-reward population member with weight 1 only when its reward strictly exceeds the persisted best_reward; otherwise keep the model.",
+              "required": [
+                "sigma"
+              ]
+            },
+            "helene": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "beta1": {
+                  "type": "number",
+                  "description": "Value of the beta1 setting for this evolution strategy.",
+                  "default": 0.9,
+                  "minimum": 0.0,
+                  "exclusiveMaximum": 1.0
+                },
+                "beta2": {
+                  "type": "number",
+                  "description": "Value of the beta2 setting for this evolution strategy.",
+                  "default": 0.99,
+                  "minimum": 0.0,
+                  "exclusiveMaximum": 1.0
+                },
+                "annealing_steps": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer T in HELENE alpha_t = beta1 + (1-beta1)*exp(-t/T), with t starting at 1.",
+                  "default": 1000.0
+                },
+                "hessian_interval": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer number of updates between HELENE A-GNB refreshes, starting at the first step.",
+                  "default": 10.0
+                },
+                "clipping_radius": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive R defining HELENE layer floors lambda_i = R/(2*sqrt(layer parameter count)).",
+                  "default": 1.0
+                },
+                "hessian_scale": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "HELENE gamma multiplying the floored Hessian in the denominator.",
+                  "default": 1.0
+                },
+                "denominator_epsilon": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive additive epsilon in HELENE's update denominator.",
+                  "default": 1e-08
+                }
+              },
+              "additionalProperties": false,
+              "description": "HELENE Algorithms 1–2: annealed momentum, per-example A-GNB curvature, and layerwise Hessian floors. Requires one mirrored pair and per-example rewards.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "HiZOO Algorithm 1 with an uncentered diagonal Hessian estimate. Requires mirrored_with_anchor and population_size 3; model updates use the new Hessian.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo_centered": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "HiZOO with Equation (4)'s centered u^2-1 Hessian estimator. Requires mirrored_with_anchor and population_size 3; model updates use the new Hessian.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo_permuted": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                },
+                "permutation_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the permutation_seed setting for this evolution strategy.",
+                  "default": 12345.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered hizoo_permuted evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo_scalar": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "HiZOO with scalar Hessian adaptation. Requires mirrored_with_anchor and population_size 3; model updates use the new Hessian.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo_traced": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered hizoo_traced evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "loren": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Author zero_order_eps; exploration omits the outer 1/sqrt(damping)."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Author model SGD learning rate, applied after each candidate."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Author lr_cov, applied after each candidate, including epsilon squared.",
+                  "default": 0.002
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Author damping in the repeated, flattened layer factor.",
+                  "default": 0.1
+                },
+                "beta1": {
+                  "type": "number",
+                  "description": "Author heavyball coefficient for matrix parameters only, applied per candidate.",
+                  "default": 0.9,
+                  "minimum": 0.0,
+                  "exclusiveMaximum": 1.0
+                },
+                "weight_decay": {
+                  "type": "number",
+                  "description": "Author decoupled weight decay for both model and factor, applied per candidate.",
+                  "default": 0.01,
+                  "minimum": 0.0
+                },
+                "initialization_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive 32-bit integer seed for deterministic Gaussian curvature-factor initialization.",
+                  "default": 12345.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Mirror the released LOREN optimizer: flattened layer curvature, sequential candidate updates, matrix-only heavyball momentum and decoupled weight decay.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "loren_decoupled": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Smoothing epsilon multiplying the learned inverse-square-root curvature factor for candidate exploration."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Appendix C's primed model rate eta'; the inherited natural mean update is multiplied by eta'*sqrt(damping)."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Appendix C's primed covariance rate nu'; the inherited factor score is multiplied by nu'*sqrt(damping).",
+                  "default": 0.001
+                },
+                "damping": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive rho in each layer row's precision rho*I + a*a.T.",
+                  "default": 0.1
+                },
+                "initialization_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive 32-bit integer seed for deterministic Gaussian curvature-factor initialization.",
+                  "default": 12345.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use layer-based LOREN with Appendix C's primed model and covariance learning rates; exploration is unchanged and no heavyball momentum is used.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "lozo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "rank": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer factor width of each low-rank Gaussian matrix direction.",
+                  "default": 4.0
+                },
+                "sampling_interval": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer number of LOZO updates between right-factor refreshes.",
+                  "default": 50.0
+                },
+                "initialization_seed": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the initialization_seed setting for this evolution strategy.",
+                  "default": 12345.0,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false,
+              "description": "Low-rank Gaussian central differences with lazy right-factor refresh and 1/r matrix updates. Requires one mirrored pair and complete-row chunks.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "lozo_matched": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "rank": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer factor width of each low-rank Gaussian matrix direction.",
+                  "default": 4.0
+                },
+                "sampling_interval": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer number of LOZO updates between right-factor refreshes.",
+                  "default": 50.0
+                },
+                "initialization_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the initialization_seed setting for this evolution strategy.",
+                  "default": 12345.0
+                },
+                "target_noise_variance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the target_noise_variance setting for this evolution strategy."
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered lozo_matched evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate",
+                "target_noise_variance"
+              ]
+            },
+            "mezo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered mezo evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "mezo_random_support": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "support_fraction": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_fraction setting for this evolution strategy."
+                },
+                "support_interval": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_interval setting for this evolution strategy."
+                },
+                "support_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_seed setting for this evolution strategy."
+                },
+                "support_blocks_only": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the support_blocks_only setting for this evolution strategy.",
+                  "default": 0.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered mezo_random_support evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate",
+                "support_fraction",
+                "support_interval",
+                "support_seed"
+              ]
+            },
+            "mezo_replay": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "donor_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the donor_seed setting for this evolution strategy.",
+                  "default": 123.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered mezo_replay evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "mezo_replay_lr": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "donor_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the donor_seed setting for this evolution strategy.",
+                  "default": 123.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered mezo_replay_lr evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "mezo_replay_noise": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "donor_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the donor_seed setting for this evolution strategy.",
+                  "default": 123.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered mezo_replay_noise evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "snes": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Step size used to adapt each per-parameter perturbation scale.",
+                  "default": 0.1
+                },
+                "minimum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Lower bound for SNES sigma at initialization and after updates; the state dtype's smallest normal value also applies.",
+                  "default": 1e-12
+                },
+                "maximum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Upper bound for SNES sigma at initialization and after updates, limited to the state dtype's largest finite value.",
+                  "default": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use rank-shaped utilities and a multiplicative per-parameter sigma update.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "snes_linear": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Step size used to adapt each per-parameter perturbation scale.",
+                  "default": 0.1
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use z-scored rewards and an additive per-parameter sigma update.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "snes_linear_zscore": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "description": "Nonnegative sigma adaptation rate; 0 freezes the configured sigma without clipping and gives the es_isotropic mean update.",
+                  "default": 0.1,
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use population-normalized z-score utilities and a linearized additive per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "snes_permuted": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Step size used to adapt each per-parameter perturbation scale.",
+                  "default": 0.1
+                },
+                "minimum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Lower bound for SNES sigma at initialization and after updates; the state dtype's smallest normal value also applies.",
+                  "default": 1e-12
+                },
+                "maximum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Upper bound for SNES sigma at initialization and after updates, limited to the state dtype's largest finite value.",
+                  "default": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered snes_permuted evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "snes_permuted_zscore": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "description": "Nonnegative sigma adaptation rate; 0 freezes the configured sigma without clipping and gives the es_isotropic mean update.",
+                  "default": 0.1,
+                  "minimum": 0.0
+                },
+                "minimum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Lower bound for SNES sigma at initialization and after updates; the state dtype's smallest normal value also applies.",
+                  "default": 1e-12
+                },
+                "maximum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Upper bound for SNES sigma at initialization and after updates, limited to the state dtype's largest finite value.",
+                  "default": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use z-score utilities for the mean update and permute them for multiplicative sigma adaptation. Zero sigma_update_rate matches es_isotropic.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "snes_zscore": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "description": "Nonnegative sigma adaptation rate; 0 freezes the configured sigma without clipping and gives the es_isotropic mean update.",
+                  "default": 0.1,
+                  "minimum": 0.0
+                },
+                "minimum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Lower bound for SNES sigma at initialization and after updates; the state dtype's smallest normal value also applies.",
+                  "default": 1e-12
+                },
+                "maximum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Upper bound for SNES sigma at initialization and after updates, limited to the state dtype's largest finite value.",
+                  "default": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use population-normalized z-score utilities and a multiplicative per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "zo_sgd": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered zo_sgd evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "zo_sgd_mmt": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "beta": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the beta setting for this evolution strategy.",
+                  "default": 0.9
+                },
+                "truncation_threshold": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the truncation_threshold setting for this evolution strategy.",
+                  "default": 0.0
+                },
+                "momentum_buffer_size": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the momentum_buffer_size setting for this evolution strategy.",
+                  "default": -1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered zo_sgd_mmt evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "zo_sgd_sign": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered zo_sgd_sign evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            }
+          },
+          "additionalProperties": false
+        },
+        "sampling": {
+          "$ref": "#/$defs/ESSamplingConfig",
+          "description": "Population pairing and optional fixed-subspace settings."
+        }
+      },
+      "required": [
+        "family",
+        "name",
+        "common",
+        "configs",
+        "sampling"
+      ],
+      "title": "ESAlgorithmConfig",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "adamezo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "adamezo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "eggroll",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "eggroll"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "es_isotropic",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "es_isotropic"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "es_yulu",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "es_yulu"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "es_yulu_random_support",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "es_yulu_random_support"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "greedy",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "greedy"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "helene",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "helene"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo_centered",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo_centered"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo_permuted",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo_permuted"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo_scalar",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo_scalar"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo_traced",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo_traced"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "loren",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "loren"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "loren_decoupled",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "loren_decoupled"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "lozo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "lozo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "lozo_matched",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "lozo_matched"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "mezo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "mezo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "mezo_random_support",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "mezo_random_support"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "mezo_replay",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "mezo_replay"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "mezo_replay_lr",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "mezo_replay_lr"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "mezo_replay_noise",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "mezo_replay_noise"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "snes",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "snes"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "snes_linear",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "snes_linear"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "snes_linear_zscore",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "snes_linear_zscore"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "snes_permuted",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "snes_permuted"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "snes_permuted_zscore",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "snes_permuted_zscore"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "snes_zscore",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "snes_zscore"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "zo_sgd",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "zo_sgd"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "zo_sgd_mmt",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "zo_sgd_mmt"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "zo_sgd_sign",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "zo_sgd_sign"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ESCheckpointConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "description": "Save checkpoints every N completed iterations; 0 disables them.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "save_model": {
+          "description": "Include model parameters in each checkpoint.",
+          "title": "Save Model",
+          "type": "boolean"
+        },
+        "save_optimizer": {
+          "description": "Include evolution-strategy state in each checkpoint.",
+          "title": "Save Optimizer",
+          "type": "boolean"
+        },
+        "retention": {
+          "anyOf": [
+            {
+              "enum": [
+                "all",
+                "last",
+                "best",
+                "last_and_best"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Checkpoint retention policy; null is required when saving is disabled.",
+          "title": "Retention"
+        },
+        "monitor": {
+          "anyOf": [
+            {
+              "enum": [
+                "validation.reward_mean",
+                "training_batch.reward_mean"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Reward metric used to identify the best checkpoint for all, best, and last_and_best retention; null for last retention or disabled saving.",
+          "title": "Monitor"
+        }
+      },
+      "required": [
+        "interval",
+        "save_model",
+        "save_optimizer",
+        "retention",
+        "monitor"
+      ],
+      "title": "ESCheckpointConfig",
+      "type": "object"
+    },
+    "ESCommonAlgorithmConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "num_steps": {
+          "description": "Number of ES optimization iterations; 0 evaluates the baseline model on both training batch and validation splits without optimization.",
+          "minimum": 0,
+          "title": "Num Steps",
+          "type": "integer"
+        },
+        "population_size": {
+          "description": "Number of population members evaluated per iteration, including the anchor when present.",
+          "exclusiveMinimum": 0,
+          "title": "Population Size",
+          "type": "integer"
+        },
+        "batch_size": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "description": "Training prompts evaluated per iteration; -1 uses all loaded samples.",
+          "minimum": -1,
+          "title": "Batch Size",
+          "type": "integer"
+        },
+        "mini_batch_size": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "description": "Maximum prompts per inference request; clipped to the current batch. Validation retains this cap independently of training batch_size; -1 is unlimited.",
+          "minimum": -1,
+          "title": "Mini Batch Size",
+          "type": "integer"
+        },
+        "epoch_aware_batching": {
+          "description": "Avoid crossing dataset epoch boundaries within one training batch.",
+          "title": "Epoch Aware Batching",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "num_steps",
+        "population_size",
+        "batch_size",
+        "mini_batch_size",
+        "epoch_aware_batching"
+      ],
+      "title": "ESCommonAlgorithmConfig",
+      "type": "object"
+    },
+    "ESEvaluationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "scorers": {
+          "description": "Ordered scorers whose normalized weights form the final reward.",
+          "items": {
+            "$ref": "#/$defs/ScorerConfig"
+          },
+          "minItems": 1,
+          "title": "Scorers",
+          "type": "array"
+        },
+        "timeout_seconds": {
+          "default": 10,
+          "description": "Per-sample scorer timeout in seconds.",
+          "exclusiveMinimum": 0,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        },
+        "generation": {
+          "$ref": "#/$defs/GenerationConfig",
+          "description": "Response generation token budget and sampling settings."
+        }
+      },
+      "required": [
+        "scorers",
+        "generation"
+      ],
+      "title": "ESEvaluationConfig",
+      "type": "object"
+    },
+    "ESRuntimeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "cpus": {
+          "default": 16,
+          "description": "Total physical CPUs to allocate.",
+          "exclusiveMinimum": 0,
+          "title": "Cpus",
+          "type": "integer"
+        },
+        "gpus": {
+          "default": 1,
+          "description": "Total physical GPUs to allocate.",
+          "exclusiveMinimum": 0,
+          "title": "Gpus",
+          "type": "integer"
+        },
+        "gpu_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Specific GPU IDs to use (optional).",
+          "title": "Gpu Ids"
+        },
+        "deterministic": {
+          "default": true,
+          "description": "Whether to enforce deterministic operations where possible.",
+          "title": "Deterministic",
+          "type": "boolean"
+        },
+        "ray_object_store_memory": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Explicit Ray object-store capacity in bytes; null lets Ray choose.",
+          "title": "Ray Object Store Memory"
+        },
+        "gpu_memory_utilization": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Fraction of each inference GPU available to vLLM; null derives it from the workspace capacity calculation.",
+          "title": "Gpu Memory Utilization"
+        },
+        "vram_reserve_gib": {
+          "default": 2.0,
+          "description": "GPU memory in GiB reserved outside the computed ES workspace.",
+          "minimum": 0,
+          "title": "Vram Reserve Gib",
+          "type": "number"
+        },
+        "noise_generation": {
+          "default": "device",
+          "description": "Perturbation RNG backend: CPU generation with transfer, native device generation, or a counter-indexed hardware-agnostic standard-normal approximation generated on the device.",
+          "enum": [
+            "cpu",
+            "device",
+            "device_agnostic"
+          ],
+          "title": "Noise Generation",
+          "type": "string"
+        }
+      },
+      "title": "ESRuntimeConfig",
+      "type": "object"
+    },
+    "ESSamplingConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "pairing": {
+          "default": "none",
+          "description": "Population pairing mode: none samples independent directions, while mirrored evaluates each direction together with its negation, and mirrored_with_anchor adds one zero-noise member within population_size.",
+          "enum": [
+            "none",
+            "mirrored",
+            "mirrored_with_anchor"
+          ],
+          "title": "Pairing",
+          "type": "string"
+        },
+        "subspace": {
+          "$ref": "#/$defs/ESSubspaceConfig",
+          "default": {
+            "basis_size": 0,
+            "basis_seeds": []
+          },
+          "description": "Optional fixed random subspace used to realize perturbations."
+        }
+      },
+      "title": "ESSamplingConfig",
+      "type": "object"
+    },
+    "ESSubspaceConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "basis_size": {
+          "default": 0,
+          "description": "Number of independently seeded random basis directions; 0 disables the subspace unless basis_seeds is provided.",
+          "maximum": 1000001,
+          "minimum": 0,
+          "title": "Basis Size",
+          "type": "integer"
+        },
+        "basis_seeds": {
+          "default": [],
+          "description": "Exact noise seeds defining the subspace basis; mutually exclusive with a positive basis_size.",
+          "items": {
+            "maximum": 1000000,
+            "minimum": 0,
+            "type": "integer"
+          },
+          "title": "Basis Seeds",
+          "type": "array"
+        }
+      },
+      "title": "ESSubspaceConfig",
+      "type": "object"
+    },
+    "ESTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "training_batch": {
+          "$ref": "#/$defs/EvaluationScopeConfig",
+          "description": "Periodic evaluation and logging of the unperturbed model on the current training batch."
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationScopeConfig",
+          "description": "Periodic evaluation and logging on data.validation; its sample limit is data.validation.max_samples."
+        },
+        "stdout": {
+          "default": true,
+          "description": "Write RealLLMs logs and metrics to standard output.",
+          "title": "Stdout",
+          "type": "boolean"
+        },
+        "library_output": {
+          "default": false,
+          "description": "Allow output from third-party libraries when stdout is enabled.",
+          "title": "Library Output",
+          "type": "boolean"
+        },
+        "wandb": {
+          "$ref": "#/$defs/WandbConfig",
+          "description": "Weights & Biases telemetry settings."
+        },
+        "step": {
+          "$ref": "#/$defs/StepTelemetryConfig",
+          "description": "Computed model-update diagnostics scheduled independently of weight and state diagnostics."
+        },
+        "trained_parameters": {
+          "$ref": "#/$defs/TrainedParametersTelemetryConfig",
+          "description": "Selected-weight diagnostics scheduled independently of evaluation and profiling."
+        },
+        "state": {
+          "$ref": "#/$defs/StateTelemetryConfig",
+          "description": "State tensor diagnostic intervals; scalar state is inspected every iteration."
+        },
+        "perturbations": {
+          "$ref": "#/$defs/PerturbationScopeConfig",
+          "description": "Diagnostic logging for individual perturbed population members."
+        },
+        "profile": {
+          "description": "ES profiling detail: no disables profiles, yes records summaries, and verbose records detailed timing.",
+          "enum": [
+            "no",
+            "yes",
+            "verbose"
+          ],
+          "title": "Profile",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile"
+      ],
+      "title": "ESTelemetryConfig",
+      "type": "object"
+    },
+    "ESTensorConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "selection": {
+          "$ref": "#/$defs/TensorSelectionConfig",
+          "description": "ES tensor selection by canonical type, name, and decoder depth."
+        },
+        "indexing": {
+          "default": "identity",
+          "description": "State ownership: per tensor, per type across depths, or one reusable global block.",
+          "enum": [
+            "identity",
+            "by_type",
+            "global"
+          ],
+          "title": "Indexing",
+          "type": "string"
+        },
+        "noise_sharing": {
+          "default": "shared",
+          "description": "Reuse noise across shared state coordinates, or draw independently for each physical use.",
+          "enum": [
+            "shared",
+            "independent"
+          ],
+          "title": "Noise Sharing",
+          "type": "string"
+        },
+        "model_dtype": {
+          "default": "float16",
+          "description": "Storage and compute dtype of mutable model parameters.",
+          "enum": [
+            "auto",
+            "float16",
+            "bfloat16",
+            "float32"
+          ],
+          "title": "Model Dtype",
+          "type": "string"
+        },
+        "state_dtype": {
+          "default": "float32",
+          "description": "Dtype of persistent evolution-strategy optimizer state.",
+          "enum": [
+            "float16",
+            "bfloat16",
+            "float32"
+          ],
+          "title": "State Dtype",
+          "type": "string"
+        },
+        "buffer_dtype": {
+          "default": "float32",
+          "description": "Dtype of temporary perturbation and optimizer work buffers.",
+          "enum": [
+            "float16",
+            "bfloat16",
+            "float32"
+          ],
+          "title": "Buffer Dtype",
+          "type": "string"
+        },
+        "noise_dtype": {
+          "anyOf": [
+            {
+              "enum": [
+                "float16",
+                "bfloat16",
+                "float32"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Dtype of seeded perturbation noise; null uses buffer_dtype.",
+          "title": "Noise Dtype"
+        },
+        "anchor_model": {
+          "default": false,
+          "description": "Keep one exact model-dtype copy of evolved parameters and restore it before each candidate and committed update.",
+          "title": "Anchor Model",
+          "type": "boolean"
+        },
+        "chunk_bytes": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "integer"
+            }
+          ],
+          "default": "32MB",
+          "description": "Maximum parameter bytes processed in one perturbation chunk.",
+          "title": "Chunk Bytes"
+        },
+        "chunk_max_entries": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum coordinates per block; when set, overrides chunk_bytes.",
+          "title": "Chunk Max Entries"
+        }
+      },
+      "title": "ESTensorConfig",
+      "type": "object"
+    },
+    "EvaluationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "verbose": {
+          "default": false,
+          "description": "Emit per-sample details when this evaluation scope runs.",
+          "title": "Verbose",
+          "type": "boolean"
+        }
+      },
+      "title": "EvaluationScopeConfig",
+      "type": "object"
+    },
+    "ExperimentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional experiment run name. When null, the selected pipeline derives a deterministic name from the optimization settings.",
+          "title": "Name"
+        },
+        "seed": {
+          "description": "Global random seed for reproducibility.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "title": "ExperimentConfig",
+      "type": "object"
+    },
+    "GeneratedLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "default": null,
+          "description": "Null generates a new adapter; set a directory path to load an existing adapter instead.",
+          "title": "Path",
+          "type": "null"
+        },
+        "alpha": {
+          "description": "LoRA scaling factor applied to the low-rank update.",
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Rank of the generated low-rank adapter matrices.",
+          "exclusiveMinimum": 0,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "placement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TensorSelectionConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ES tensors.selection; explicit placement may include frozen adapters."
+        }
+      },
+      "required": [
+        "alpha",
+        "rank"
+      ],
+      "title": "GeneratedLoraConfig",
+      "type": "object"
+    },
+    "GenerationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_response_length": {
+          "description": "Maximum generated response tokens.",
+          "exclusiveMinimum": 0,
+          "title": "Max Response Length",
+          "type": "integer"
+        },
+        "temperature": {
+          "description": "Response sampling temperature; zero selects greedy generation.",
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "num_rollouts": {
+          "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two.",
+          "exclusiveMinimum": 0,
+          "title": "Num Rollouts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_response_length",
+        "temperature",
+        "num_rollouts"
+      ],
+      "title": "GenerationConfig",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "num_rollouts": {
+                "minimum": 2,
+                "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two."
+              }
+            },
+            "required": [
+              "num_rollouts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "temperature": {
+                "exclusiveMinimum": 0,
+                "description": "Response sampling temperature; zero selects greedy generation."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ModelConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Hugging Face model ID or path.",
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "lora": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GeneratedLoraConfig"
+                },
+                {
+                  "$ref": "#/$defs/AdapterLoraConfig"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null uses native parameters. An object with path:null generates an adapter using rank/alpha; a directory path loads saved adapter coverage, rank, and alpha.",
+          "title": "Lora"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ModelConfig",
+      "type": "object"
+    },
+    "PerturbationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "verbose": {
+          "default": false,
+          "description": "Emit per-perturbation diagnostic details during ES evaluation.",
+          "title": "Verbose",
+          "type": "boolean"
+        }
+      },
+      "title": "PerturbationScopeConfig",
+      "type": "object"
+    },
+    "ScorerConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Registered scorer used for rewards or evaluation.",
+          "title": "Name",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "const": -1,
+              "type": "integer"
+            }
+          ],
+          "default": 1.0,
+          "description": "Non-negative reward weight, normalized over positive weights. 0 keeps diagnostics in every scope; -1 evaluates diagnostics only for scheduled training_batch/validation, not optimization rollouts.",
+          "title": "Weight"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ScorerConfig",
+      "type": "object"
+    },
+    "StateTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "histogram_interval": {
+          "default": 0,
+          "description": "Compute tensor-state summaries and histograms every N iterations, including iteration 0; 0 disables them. Scalar state is inspected every iteration.",
+          "minimum": 0,
+          "title": "Histogram Interval",
+          "type": "integer"
+        },
+        "histogram_intervals": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Per-state-variable overrides of histogram_interval, keyed by variable name.",
+          "title": "Histogram Intervals",
+          "type": "object"
+        }
+      },
+      "title": "StateTelemetryConfig",
+      "type": "object"
+    },
+    "StepTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Compute model-step summaries and histograms every N completed updates; 0 disables them. Preview restores device-local optimizer state one chunk or owner at a time.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        }
+      },
+      "title": "StepTelemetryConfig",
+      "type": "object"
+    },
+    "StorageConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_root": {
+          "description": "Root directory for run artifacts; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Artifact Root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_root"
+      ],
+      "title": "StorageConfig",
+      "type": "object"
+    },
+    "TensorSelectionConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or percentage lower boundary; global tensors are unaffected.",
+          "title": "Min Depth"
+        },
+        "max_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or exclusive percentage upper boundary; global tensors are unaffected.",
+          "title": "Max Depth"
+        },
+        "include_types": {
+          "default": [],
+          "description": "Logical packed-module include patterns, shared by native and LoRA modes: embedding.token, attention.qkv, attention.out, mlp.gate_up, mlp.down, norm.input, norm.post_attention, norm.final, output_head. Families and glob patterns are accepted; empty selects all eligible tensors.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Types",
+          "type": "array"
+        },
+        "exclude_types": {
+          "default": [],
+          "description": "Logical packed-module exclude patterns; Q/K/V, gate/up, and adapter factors cannot be selected separately.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Types",
+          "type": "array"
+        },
+        "include_names": {
+          "default": [],
+          "description": "Logical name include patterns: blocks.<depth>.<type> or global.<type>; empty imposes no restriction.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Names",
+          "type": "array"
+        },
+        "exclude_names": {
+          "default": [],
+          "description": "Logical packed-module name exclude patterns.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Names",
+          "type": "array"
+        }
+      },
+      "title": "TensorSelectionConfig",
+      "type": "object"
+    },
+    "TrainedParametersTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Compute selected-weight summaries and histograms every N iterations, including iteration 0; 0 disables them.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        }
+      },
+      "title": "TrainedParametersTelemetryConfig",
+      "type": "object"
+    },
+    "TrainingDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "One prepared training file; relative paths use the YAML layer declaring it. Its data_source identifies the task.",
+          "format": "path",
+          "title": "File",
+          "type": "string"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum training records to load; -1 loads the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "TrainingDataConfig",
+      "type": "object"
+    },
+    "ValidationDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One prepared validation file; null means no validation split. Relative paths use the declaring YAML layer.",
+          "title": "File"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum validation records per pass; -1 uses the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "title": "ValidationDataConfig",
+      "type": "object"
+    },
+    "ValidationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "verbose": {
+          "default": false,
+          "description": "Emit per-sample details when this evaluation scope runs.",
+          "title": "Verbose",
+          "type": "boolean"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Validation sampling seed; null reuses experiment.seed.",
+          "title": "Seed"
+        }
+      },
+      "title": "ValidationScopeConfig",
+      "type": "object"
+    },
+    "WandbConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Send run telemetry to Weights & Biases.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "project": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Weights & Biases project name; required when wandb.enabled is true.",
+          "title": "Project"
+        }
+      },
+      "title": "WandbConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "data": {
+      "$ref": "#/$defs/DataConfig",
+      "description": "One prepared file and sample limit per training/validation split; task identity comes from record data_source."
+    },
+    "experiment": {
+      "$ref": "#/$defs/ExperimentConfig",
+      "description": "Experiment identity and random seed."
+    },
+    "model": {
+      "$ref": "#/$defs/ModelConfig",
+      "description": "Base model and optional LoRA configuration."
+    },
+    "algorithm": {
+      "$ref": "#/$defs/ESAlgorithmConfig",
+      "description": "Evolution-strategy optimization and perturbation sampling settings."
+    },
+    "evaluation": {
+      "$ref": "#/$defs/ESEvaluationConfig",
+      "description": "Reward scorers and response generation settings."
+    },
+    "runtime": {
+      "$ref": "#/$defs/ESRuntimeConfig",
+      "description": "Hardware allocation and ES runtime memory settings."
+    },
+    "tensors": {
+      "$ref": "#/$defs/ESTensorConfig",
+      "description": "Model, optimizer-state, and workspace tensor representations."
+    },
+    "checkpoint": {
+      "$ref": "#/$defs/ESCheckpointConfig",
+      "description": "Model and optimizer checkpoint policy."
+    },
+    "telemetry": {
+      "$ref": "#/$defs/ESTelemetryConfig",
+      "description": "Console, external telemetry, and profiling settings."
+    },
+    "storage": {
+      "$ref": "#/$defs/StorageConfig",
+      "description": "Persistent run-artifact location."
+    }
+  },
+  "required": [
+    "data",
+    "experiment",
+    "model",
+    "algorithm",
+    "evaluation",
+    "runtime",
+    "tensors",
+    "checkpoint",
+    "telemetry",
+    "storage"
+  ],
+  "title": "ESExperimentSpec",
+  "type": "object",
+  "$schema": "https://json-schema.org/draft/2020-12/schema"
+}

@@ -1,0 +1,7 @@
+# Supply source.run_dir on the command line, or relative to this YAML file.
+experiment:
+  name: fixed-sigma
+sampling:
+  scale:
+    mode: fixed
+    sigma: 0.0008

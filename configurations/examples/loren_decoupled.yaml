@@ -1,0 +1,30 @@
+# Layer-based LOREN with Appendix C's primed learning rates.
+# See docs/LOREN_PAPER_DIFFERENCES.md for rate conversion and block geometry.
+algorithm:
+  name: loren_decoupled
+  common:
+    population_size: 6
+  configs:
+    loren_decoupled:
+      sigma: 0.001
+      learning_rate: 0.00001
+      learning_rate_decay: 1.0
+      sigma_update_rate: 0.001
+      damping: 0.1
+      initialization_seed: 12345
+  sampling:
+    pairing: none
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+
+runtime:
+  noise_generation: device
+
+tensors:
+  indexing: identity
+  noise_sharing: independent
+  chunk_max_entries: 1048576
+  state_dtype: float32
+  buffer_dtype: float32
+  noise_dtype: float32

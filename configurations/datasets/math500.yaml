@@ -1,0 +1,10 @@
+evaluation:
+  generation:
+    max_response_length: 3000
+data:
+  train:
+    file: ../../data/math500/train.parquet
+    max_samples: 200
+  validation:
+    file: ../../data/math500/validation.parquet
+    max_samples: 300

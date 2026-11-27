@@ -1,0 +1,11 @@
+{
+  "commit": "1b61b51f0eef0b1d42915ea1293c86f60189a06c",
+  "version": "0.7.0.dev0",
+  "sha256": {
+    "verl/utils/dataset/rl_dataset.py": "929f89e5b4573ab4955e7a0d2b9dd6f717e5bbfe160e3306a651bfbaad157dcb",
+    "verl/trainer/ppo/reward.py": "40f8bba1224e11f9c46927a05e2c11870c428a3a4e17f0c97993373b0ab8d148",
+    "verl/experimental/agent_loop/agent_loop.py": "ad9ea9475b1ba9a414f34b53df47334410c71f66514d24001d460fb4710fee6a",
+    "verl/experimental/reward_loop/reward_manager/naive.py": "6fa5c4d920a57329acd53a08c54bdfe277a5ec3a17c470fa66e5d7800fe9146e",
+    "verl/utils/import_utils.py": "03dbff8122e4f6830d3fa2ff30eec1703611b9c9cc6e18846f52c74dddc4550c"
+  }
+}

@@ -1,0 +1,31 @@
+# Verified on Linux with Python 3.10 and NVIDIA CUDA.
+# vLLM owns the CUDA-specific compiled dependency stack, including its exact
+# PyTorch requirement. Keep the first four entries aligned when upgrading vLLM.
+vllm==0.11.0
+torch==2.8.0
+transformers>=4.55.2,<5
+ray[default,cgraph]>=2.48.0,<3
+
+# Model, tokenizer, adapter, Hugging Face dataset, and first-order training support.
+peft>=0.17,<0.19
+accelerate>=1.1,<2
+datasets>=3.2,<5
+trl==0.18.0
+safetensors>=0.4,<1
+sentencepiece>=0.2,<1
+
+# Training orchestration, checkpoint metadata, and telemetry.
+numpy>=1.26,<3
+matplotlib>=3.6,<4
+PyYAML>=6,<7
+pydantic>=2.10,<3
+wandb>=0.19,<1
+tqdm>=4.66,<5
+
+# Paper-compatible symbolic reward functions.
+math-verify==0.9.0
+pylatexenc==2.10
+sympy==1.14.0
+
+# FlashInfer is intentionally omitted: vLLM has a functional PyTorch fallback,
+# and its wheel must be selected for the deployment's CUDA/PyTorch combination.

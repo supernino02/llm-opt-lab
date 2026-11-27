@@ -1,0 +1,26 @@
+# Standalone Eq. (6) estimator; merge with configurations/default/es.yaml.
+# Raw rewards, no extra sigma multiplier in the update. Mirroring cancels a
+# common reward baseline. Full-tensor scratch is charged by capacity planning.
+algorithm:
+  name: eggroll
+  common:
+    population_size: 32
+  configs:
+    eggroll:
+      sigma: 0.001
+      learning_rate: 0.0005
+      learning_rate_decay: 1.0
+      rank: 1
+  sampling:
+    pairing: mirrored
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+model:
+  lora: null
+runtime:
+  noise_generation: device
+tensors:
+  indexing: identity
+  noise_dtype: float32
+  buffer_dtype: float32

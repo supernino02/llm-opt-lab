@@ -1,0 +1,11 @@
+# Z-score mean updates with shuffled utilities for sigma adaptation.
+algorithm:
+  name: snes_permuted_zscore
+  configs:
+    snes_permuted_zscore:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+      sigma_update_rate: 0.1
+      minimum_sigma: 1.0e-12
+      maximum_sigma: 1.0
