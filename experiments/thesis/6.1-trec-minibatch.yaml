@@ -1,0 +1,121 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/trec/train.parquet
+    validation:
+      file: data/SUPER_GLUE/trec/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_yulu
+    common:
+      population_size: 32
+      mini_batch_size: 512
+      epoch_aware_batching: true
+    configs:
+      es_yulu:
+        sigma: 0.001
+        learning_rate: 0.0005
+        learning_rate_decay: 1.0
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: trec
+      weight: 1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      verbose: false
+    validation:
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 1
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+cases:
+  s61-trec-all256:
+    job: 494565
+    set:
+      data.train.max_samples: 256
+      algorithm.common.num_steps: 100
+      algorithm.common.batch_size: 256
+      runtime.cpus: 2
+      runtime.gpus: 1
+      telemetry.training_batch.interval: 1
+      telemetry.validation.interval: 1
+  s61-trec-fixed64:
+    job: 497461
+    set:
+      data.train.max_samples: 64
+      algorithm.common.num_steps: 400
+      algorithm.common.batch_size: 64
+      runtime.cpus: 8
+      runtime.gpus: 4
+      telemetry.training_batch.interval: 4
+      telemetry.validation.interval: 4
+  s61-trec-resampled64:
+    job: 494568
+    set:
+      data.train.max_samples: 256
+      algorithm.common.num_steps: 400
+      algorithm.common.batch_size: 64
+      runtime.cpus: 4
+      runtime.gpus: 2
+      telemetry.training_batch.interval: 4
+      telemetry.validation.interval: 4

@@ -1,0 +1,455 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/trec/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/trec/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_yulu
+    common:
+      batch_size: 256
+      mini_batch_size: 512
+      epoch_aware_batching: true
+    configs:
+      es_yulu:
+        sigma: 0.0005
+        learning_rate_decay: 1.0
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      verbose: false
+    validation:
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 1
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  ce:
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: trec
+      weight: -1.0
+  acc:
+    evaluation.scorers:
+    - name: trec
+      weight: 1.0
+  p2:
+    algorithm.common.num_steps: 1600
+    algorithm.common.population_size: 2
+    telemetry.training_batch.interval: 16
+    telemetry.validation.interval: 16
+  p4:
+    algorithm.common.num_steps: 800
+    algorithm.common.population_size: 4
+    telemetry.training_batch.interval: 8
+    telemetry.validation.interval: 8
+  p8:
+    algorithm.common.num_steps: 400
+    algorithm.common.population_size: 8
+    telemetry.training_batch.interval: 4
+    telemetry.validation.interval: 4
+  p16:
+    algorithm.common.num_steps: 200
+    algorithm.common.population_size: 16
+    telemetry.training_batch.interval: 2
+    telemetry.validation.interval: 2
+  p32:
+    algorithm.common.num_steps: 100
+    algorithm.common.population_size: 32
+    algorithm.configs.es_yulu.learning_rate: 0.001
+    telemetry.training_batch.interval: 1
+    telemetry.validation.interval: 1
+  p64:
+    algorithm.common.num_steps: 50
+    algorithm.common.population_size: 64
+    runtime.cpus: 8
+    runtime.gpus: 4
+    telemetry.training_batch.interval: 1
+    telemetry.validation.interval: 1
+  p128:
+    algorithm.common.num_steps: 25
+    algorithm.common.population_size: 128
+    runtime.cpus: 8
+    runtime.gpus: 4
+    telemetry.training_batch.interval: 1
+    telemetry.validation.interval: 1
+cases:
+  s62-05b-acc-fixed-p128:
+    job: 494183
+    use:
+    - acc
+    - p128
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s62-05b-acc-fixed-p16:
+    job: 479414
+    use:
+    - acc
+    - p16
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-acc-fixed-p2:
+    job: 479419
+    use:
+    - acc
+    - p2
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-acc-fixed-p32:
+    job: 479413
+    use:
+    - acc
+    - p32
+    set:
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-acc-fixed-p4:
+    job: 479416
+    use:
+    - acc
+    - p4
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-acc-fixed-p64:
+    job: 494179
+    use:
+    - acc
+    - p64
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s62-05b-acc-fixed-p8:
+    job: 479415
+    use:
+    - acc
+    - p8
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-acc-linear-p128:
+    job: 495787
+    use:
+    - acc
+    - p128
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.004
+  s62-05b-acc-linear-p16:
+    job: 495979
+    use:
+    - acc
+    - p16
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-acc-linear-p2:
+    job: 495783
+    use:
+    - acc
+    - p2
+    set:
+      algorithm.configs.es_yulu.learning_rate: 6.25e-05
+      runtime.cpus: 4
+      runtime.gpus: 2
+  s62-05b-acc-linear-p4:
+    job: 495977
+    use:
+    - acc
+    - p4
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.000125
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-acc-linear-p64:
+    job: 495981
+    use:
+    - acc
+    - p64
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.002
+  s62-05b-acc-linear-p8:
+    job: 495785
+    use:
+    - acc
+    - p8
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-acc-sqrt-p128:
+    job: 495786
+    use:
+    - acc
+    - p128
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.002
+  s62-05b-acc-sqrt-p16:
+    job: 495978
+    use:
+    - acc
+    - p16
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00070710678
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-acc-sqrt-p2:
+    job: 495782
+    use:
+    - acc
+    - p2
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+      runtime.cpus: 4
+      runtime.gpus: 2
+  s62-05b-acc-sqrt-p4:
+    job: 495976
+    use:
+    - acc
+    - p4
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00035355339
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-acc-sqrt-p64:
+    job: 495980
+    use:
+    - acc
+    - p64
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.0014142136
+  s62-05b-acc-sqrt-p8:
+    job: 495784
+    use:
+    - acc
+    - p8
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-fixed-p128:
+    job: 494190
+    use:
+    - ce
+    - p128
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s62-05b-ce-fixed-p16:
+    job: 494524
+    use:
+    - ce
+    - p16
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-fixed-p2:
+    job: 479467
+    use:
+    - ce
+    - p2
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-ce-fixed-p32:
+    job: 494525
+    use:
+    - ce
+    - p32
+    set:
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-fixed-p4:
+    job: 479466
+    use:
+    - ce
+    - p4
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-ce-fixed-p64:
+    job: 494189
+    use:
+    - ce
+    - p64
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s62-05b-ce-fixed-p8:
+    job: 479465
+    use:
+    - ce
+    - p8
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.001
+      runtime.cpus: 2
+      runtime.gpus: 1
+  s62-05b-ce-linear-p128:
+    job: 495793
+    use:
+    - ce
+    - p128
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.004
+  s62-05b-ce-linear-p16:
+    job: 495985
+    use:
+    - ce
+    - p16
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-linear-p2:
+    job: 495789
+    use:
+    - ce
+    - p2
+    set:
+      algorithm.configs.es_yulu.learning_rate: 6.25e-05
+      runtime.cpus: 4
+      runtime.gpus: 2
+  s62-05b-ce-linear-p4:
+    job: 495983
+    use:
+    - ce
+    - p4
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.000125
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-linear-p64:
+    job: 495987
+    use:
+    - ce
+    - p64
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.002
+  s62-05b-ce-linear-p8:
+    job: 495791
+    use:
+    - ce
+    - p8
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-sqrt-p128:
+    job: 495792
+    use:
+    - ce
+    - p128
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.002
+  s62-05b-ce-sqrt-p16:
+    job: 495984
+    use:
+    - ce
+    - p16
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00070710678
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-sqrt-p2:
+    job: 495788
+    use:
+    - ce
+    - p2
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+      runtime.cpus: 4
+      runtime.gpus: 2
+  s62-05b-ce-sqrt-p4:
+    job: 495982
+    use:
+    - ce
+    - p4
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.00035355339
+      runtime.cpus: 8
+      runtime.gpus: 4
+  s62-05b-ce-sqrt-p64:
+    job: 495986
+    use:
+    - ce
+    - p64
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.0014142136
+  s62-05b-ce-sqrt-p8:
+    job: 495790
+    use:
+    - ce
+    - p8
+    set:
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+      runtime.cpus: 8
+      runtime.gpus: 4

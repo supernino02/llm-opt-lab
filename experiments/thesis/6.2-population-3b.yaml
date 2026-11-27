@@ -1,0 +1,209 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/trec/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/trec/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-3B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_yulu
+    common:
+      batch_size: 256
+      mini_batch_size: 256
+      epoch_aware_batching: true
+    configs:
+      es_yulu:
+        sigma: 0.0005
+        learning_rate: 0.001
+        learning_rate_decay: 1.0
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: false
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      verbose: false
+    validation:
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 1
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  ce:
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: trec
+      weight: -1.0
+  acc:
+    evaluation.scorers:
+    - name: log_prob
+      weight: -1.0
+    - name: trec
+      weight: 1.0
+  p2:
+    algorithm.common.num_steps: 1600
+    algorithm.common.population_size: 2
+    telemetry.training_batch.interval: 16
+    telemetry.validation.interval: 16
+  p4:
+    algorithm.common.num_steps: 800
+    algorithm.common.population_size: 4
+    telemetry.training_batch.interval: 8
+    telemetry.validation.interval: 8
+  p8:
+    algorithm.common.num_steps: 400
+    algorithm.common.population_size: 8
+    telemetry.training_batch.interval: 4
+    telemetry.validation.interval: 4
+  p16:
+    algorithm.common.num_steps: 200
+    algorithm.common.population_size: 16
+    telemetry.training_batch.interval: 2
+    telemetry.validation.interval: 2
+  p32:
+    algorithm.common.num_steps: 100
+    algorithm.common.population_size: 32
+    telemetry.training_batch.interval: 1
+    telemetry.validation.interval: 1
+  p64:
+    algorithm.common.num_steps: 50
+    algorithm.common.population_size: 64
+    telemetry.training_batch.interval: 1
+    telemetry.validation.interval: 1
+  p128:
+    algorithm.common.num_steps: 25
+    algorithm.common.population_size: 128
+    telemetry.training_batch.interval: 1
+    telemetry.validation.interval: 1
+cases:
+  s62-3b-acc-fixed-p128:
+    job: 494086
+    use:
+    - acc
+    - p128
+  s62-3b-acc-fixed-p16:
+    job: 479697
+    use:
+    - acc
+    - p16
+  s62-3b-acc-fixed-p2:
+    job: 479700
+    use:
+    - acc
+    - p2
+  s62-3b-acc-fixed-p32:
+    job: 479696
+    use:
+    - acc
+    - p32
+  s62-3b-acc-fixed-p4:
+    origin: specified; no archived seed 123
+    use:
+    - acc
+    - p4
+  s62-3b-acc-fixed-p64:
+    job: 494017
+    use:
+    - acc
+    - p64
+  s62-3b-acc-fixed-p8:
+    job: 479698
+    use:
+    - acc
+    - p8
+  s62-3b-ce-fixed-p128:
+    job: 494016
+    use:
+    - ce
+    - p128
+  s62-3b-ce-fixed-p16:
+    job: 479543
+    use:
+    - ce
+    - p16
+  s62-3b-ce-fixed-p2:
+    job: 479544
+    use:
+    - ce
+    - p2
+  s62-3b-ce-fixed-p32:
+    job: 479545
+    use:
+    - ce
+    - p32
+  s62-3b-ce-fixed-p4:
+    job: 479547
+    use:
+    - ce
+    - p4
+  s62-3b-ce-fixed-p64:
+    job: 494015
+    use:
+    - ce
+    - p64
+  s62-3b-ce-fixed-p8:
+    job: 479561
+    use:
+    - ce
+    - p8

@@ -1,0 +1,5 @@
+task,objective,directions,better_share,ties_b1,ties_b16,ties_b64
+trec,ce,500,0.322,0.0,0.0,0.0
+trec,acc,500,0.2,0.78534,0.16872,0.06476
+gsm8k,ce,500,0.608,0.0,0.0,0.0
+gsm8k,acc,200,0.0725,0.6764,0.14645,0.0546

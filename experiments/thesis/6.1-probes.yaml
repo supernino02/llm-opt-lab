@@ -1,0 +1,200 @@
+pipeline: landscape
+base:
+  data:
+    train:
+      max_samples: -1
+    validation:
+      max_samples: -1
+  experiment:
+    seed: 123
+  task:
+    split: train
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  landscape:
+    total_length: 0.002
+    geometry: hypersphere
+    cache: []
+  evaluation:
+    timeout_seconds: 10
+    temperature: 0.0
+    num_rollouts: 1
+  runtime:
+    cpus: 6
+    gpus: 1
+    gpu_ids: null
+    deterministic: true
+    noise_generation: device
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 5.0
+  tensors:
+    model_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 256MB
+presets:
+  trec:
+    data.train.file: data/SUPER_GLUE/trec/train.parquet
+    data.validation.file: data/SUPER_GLUE/trec/validation.parquet
+    task.name: trec
+    task.max_samples: 1024
+    landscape.points_per_side: 5
+    evaluation.mini_batch_size: 256
+    evaluation.max_response_length: 8
+  trec-acc:
+    evaluation.scorers:
+    - name: trec
+      weight: 1.0
+  trec-ce:
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+  gsm8k:
+    data.train.file: data/gsm8k/train.parquet
+    data.validation.file: data/gsm8k/validation.parquet
+    task.name: gsm8k
+    task.max_samples: 256
+    evaluation.mini_batch_size: 96
+    evaluation.max_response_length: 1024
+  gsm8k-acc:
+    landscape.points_per_side: 3
+    evaluation.scorers:
+    - name: gsm8k
+      weight: 1.0
+  gsm8k-ce:
+    landscape.points_per_side: 5
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+cases:
+  s61-probe-gsm8k-acc-1-50:
+    job: 493846
+    directions:
+    - 1
+    - 50
+    use:
+    - gsm8k
+    - gsm8k-acc
+  s61-probe-gsm8k-acc-101-150:
+    job: 493848
+    directions:
+    - 101
+    - 150
+    use:
+    - gsm8k
+    - gsm8k-acc
+  s61-probe-gsm8k-acc-151-200:
+    job: 493849
+    directions:
+    - 151
+    - 200
+    use:
+    - gsm8k
+    - gsm8k-acc
+  s61-probe-gsm8k-acc-51-100:
+    job: 493847
+    directions:
+    - 51
+    - 100
+    use:
+    - gsm8k
+    - gsm8k-acc
+  s61-probe-gsm8k-ce-1-125:
+    job: 493842
+    directions:
+    - 1
+    - 125
+    use:
+    - gsm8k
+    - gsm8k-ce
+  s61-probe-gsm8k-ce-126-250:
+    job: 493843
+    directions:
+    - 126
+    - 250
+    use:
+    - gsm8k
+    - gsm8k-ce
+  s61-probe-gsm8k-ce-251-375:
+    job: 493844
+    directions:
+    - 251
+    - 375
+    use:
+    - gsm8k
+    - gsm8k-ce
+  s61-probe-gsm8k-ce-376-500:
+    job: 493845
+    directions:
+    - 376
+    - 500
+    use:
+    - gsm8k
+    - gsm8k-ce
+  s61-probe-trec-acc-1-125:
+    job: 493838
+    directions:
+    - 1
+    - 125
+    use:
+    - trec
+    - trec-acc
+  s61-probe-trec-acc-126-250:
+    job: 493839
+    directions:
+    - 126
+    - 250
+    use:
+    - trec
+    - trec-acc
+  s61-probe-trec-acc-251-375:
+    job: 493840
+    directions:
+    - 251
+    - 375
+    use:
+    - trec
+    - trec-acc
+  s61-probe-trec-acc-376-500:
+    job: 493841
+    directions:
+    - 376
+    - 500
+    use:
+    - trec
+    - trec-acc
+  s61-probe-trec-ce-1-125:
+    job: 493834
+    directions:
+    - 1
+    - 125
+    use:
+    - trec
+    - trec-ce
+  s61-probe-trec-ce-126-250:
+    job: 493835
+    directions:
+    - 126
+    - 250
+    use:
+    - trec
+    - trec-ce
+  s61-probe-trec-ce-251-375:
+    job: 493836
+    directions:
+    - 251
+    - 375
+    use:
+    - trec
+    - trec-ce
+  s61-probe-trec-ce-376-500:
+    job: 493837
+    directions:
+    - 376
+    - 500
+    use:
+    - trec
+    - trec-ce

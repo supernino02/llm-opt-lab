@@ -1,0 +1,222 @@
+pipeline: landscape
+base:
+  data:
+    train:
+      max_samples: -1
+    validation:
+      max_samples: -1
+  experiment:
+    seed: 123
+  task:
+    split: train
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  landscape:
+    total_length: 0.002
+    geometry: hypercube
+    basis_seeds:
+    - 123 456
+    cache: []
+  evaluation:
+    timeout_seconds: 10
+    temperature: 0.0
+    num_rollouts: 1
+  runtime:
+    gpu_ids: null
+    deterministic: true
+    noise_generation: device
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 5.0
+  tensors:
+    model_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 256MB
+presets:
+  trec:
+    data.train.file: data/SUPER_GLUE/trec/train.parquet
+    data.validation.file: data/SUPER_GLUE/trec/validation.parquet
+    task.name: trec
+    task.max_samples: 1024
+    landscape.points_per_side: 201
+    evaluation.mini_batch_size: 256
+    evaluation.max_response_length: 8
+    runtime.cpus: 16
+    runtime.gpus: 4
+  copa:
+    data.train.file: data/balanced_copa/train.parquet
+    data.validation.file: data/balanced_copa/validation.parquet
+    task.name: balanced_copa
+    task.max_samples: 1000
+    landscape.points_per_side: 51
+    landscape.block.count: 8
+    evaluation.mini_batch_size: 250
+    evaluation.max_response_length: 64
+    runtime.cpus: 4
+    runtime.gpus: 1
+  copa-acc:
+    evaluation.scorers:
+    - name: copa
+      weight: 1.0
+  copa-ce:
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+  gsm8k:
+    data.train.file: data/gsm8k/train.parquet
+    data.validation.file: data/gsm8k/validation.parquet
+    task.name: gsm8k
+    task.max_samples: 256
+    landscape.points_per_side: 51
+    evaluation.mini_batch_size: 96
+    evaluation.max_response_length: 1024
+    runtime.cpus: 16
+    runtime.gpus: 4
+cases:
+  s61-plane-copa-acc-b0:
+    job: 499957
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 0
+  s61-plane-copa-acc-b1:
+    job: 499967
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 1
+  s61-plane-copa-acc-b2:
+    job: 499983
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 2
+  s61-plane-copa-acc-b3:
+    job: 499994
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 3
+  s61-plane-copa-acc-b4:
+    job: 500003
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 4
+  s61-plane-copa-acc-b5:
+    job: 500012
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 5
+  s61-plane-copa-acc-b6:
+    job: 500024
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 6
+  s61-plane-copa-acc-b7:
+    job: 500031
+    use:
+    - copa
+    - copa-acc
+    set:
+      landscape.block.index: 7
+  s61-plane-copa-ce-b0:
+    job: 499884
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 0
+  s61-plane-copa-ce-b1:
+    job: 499893
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 1
+  s61-plane-copa-ce-b2:
+    job: 499902
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 2
+  s61-plane-copa-ce-b3:
+    job: 499911
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 3
+  s61-plane-copa-ce-b4:
+    job: 499921
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 4
+  s61-plane-copa-ce-b5:
+    job: 499928
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 5
+  s61-plane-copa-ce-b6:
+    job: 499940
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 6
+  s61-plane-copa-ce-b7:
+    job: 499948
+    use:
+    - copa
+    - copa-ce
+    set:
+      landscape.block.index: 7
+  s61-plane-gsm8k-acc:
+    job: 493720
+    use:
+    - gsm8k
+    set:
+      evaluation.scorers:
+      - name: gsm8k
+        weight: 1.0
+  s61-plane-gsm8k-ce:
+    job: 493690
+    use:
+    - gsm8k
+    set:
+      evaluation.scorers:
+      - name: log_prob
+        weight: 1.0
+  s61-plane-trec-acc:
+    job: 493681
+    use:
+    - trec
+    set:
+      evaluation.scorers:
+      - name: trec
+        weight: 1.0
+  s61-plane-trec-ce:
+    job: 493678
+    use:
+    - trec
+    set:
+      evaluation.scorers:
+      - name: log_prob
+        weight: 1.0

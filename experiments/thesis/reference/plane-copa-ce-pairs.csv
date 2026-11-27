@@ -1,0 +1,6 @@
+task,objective,pairs,prompts,tied_share,same_sign_share
+copa,ce,320,1,0.0,0.69133125
+copa,ce,320,4,0.0,0.7379375
+copa,ce,320,16,0.0,0.875259375
+copa,ce,320,64,0.0,0.9792093749999999
+copa,ce,320,256,0.0,0.9944562499999999

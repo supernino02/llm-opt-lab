@@ -1,0 +1,125 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/gsm8k/train.parquet
+    validation:
+      file: data/gsm8k/validation.parquet
+      max_samples: 1319
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_isotropic
+    common:
+      population_size: 32
+      mini_batch_size: 200
+      epoch_aware_batching: true
+    configs:
+      es_isotropic:
+        sigma: 0.001
+        learning_rate: 1.0
+        learning_rate_decay: 1.0
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: gsm8k
+      weight: 1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 1024
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device_agnostic
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      verbose: false
+    validation:
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 0
+    trained_parameters:
+      interval: 100
+    state:
+      histogram_interval: 100
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+cases:
+  s61-gsm8k-all200:
+    job: 475418
+    set:
+      data.train.max_samples: 200
+      algorithm.common.num_steps: 85
+      algorithm.common.batch_size: 200
+      telemetry.training_batch.interval: 1
+      telemetry.validation.interval: 1
+  s61-gsm8k-all256:
+    origin: measurement design; no archived result
+    set:
+      data.train.max_samples: 256
+      algorithm.common.num_steps: 85
+      algorithm.common.batch_size: 256
+      telemetry.training_batch.interval: 1
+      telemetry.validation.interval: 1
+  s61-gsm8k-fixed64:
+    origin: measurement design; no archived result
+    set:
+      data.train.max_samples: 64
+      algorithm.common.num_steps: 340
+      algorithm.common.batch_size: 64
+      telemetry.training_batch.interval: 4
+      telemetry.validation.interval: 4
+  s61-gsm8k-resampled64:
+    origin: measurement design; no archived result
+    set:
+      data.train.max_samples: 256
+      algorithm.common.num_steps: 340
+      algorithm.common.batch_size: 64
+      telemetry.training_batch.interval: 4
+      telemetry.validation.interval: 4

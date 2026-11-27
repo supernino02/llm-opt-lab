@@ -1,0 +1,235 @@
+pipeline: es
+base:
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_yulu
+    common:
+      num_steps: 200
+      population_size: 32
+      batch_size: 200
+      mini_batch_size: 200
+      epoch_aware_batching: false
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: gsm8k_correctness
+      weight: -1.0
+    - name: log_prob
+      weight: 1.0
+    timeout_seconds: 10
+    generation:
+      temperature: 0.0
+      num_rollouts: 1
+      max_response_length: 1024
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 2.0
+    noise_generation: device_agnostic
+  tensors:
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: false
+    chunk_bytes: 256MB
+  checkpoint:
+    interval: 200
+    save_model: true
+    save_optimizer: true
+    retention: best
+    monitor: validation.reward_mean
+  telemetry:
+    stdout: true
+    library_output: true
+    wandb:
+      enabled: false
+      project: null
+    profile: verbose
+    training_batch:
+      interval: 10
+      verbose: true
+    perturbations:
+      verbose: true
+    validation:
+      interval: 200
+      verbose: true
+      seed: 123
+    step:
+      interval: 0
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 0
+      histogram_intervals: {}
+  data:
+    train:
+      file: data/gsm8k/train.parquet
+      max_samples: 200
+    validation:
+      file: data/gsm8k/validation.parquet
+      max_samples: -1
+cases:
+  s61-gsm8k-legacy-s0.0005-lr0.0001:
+    job: 420922
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0005
+      algorithm.configs.es_yulu.learning_rate: 0.0001
+  s61-gsm8k-legacy-s0.0005-lr0.00025:
+    job: 420927
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0005
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+  s61-gsm8k-legacy-s0.0005-lr0.0005:
+    job: 420932
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0005
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+  s61-gsm8k-legacy-s0.0005-lr0.00075:
+    job: 421059
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0005
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+  s61-gsm8k-legacy-s0.0005-lr0.001:
+    job: 421195
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0005
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s61-gsm8k-legacy-s0.00075-lr0.0001:
+    job: 420923
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.00075
+      algorithm.configs.es_yulu.learning_rate: 0.0001
+  s61-gsm8k-legacy-s0.00075-lr0.00025:
+    job: 420928
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.00075
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+  s61-gsm8k-legacy-s0.00075-lr0.0005:
+    job: 420966
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.00075
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+  s61-gsm8k-legacy-s0.00075-lr0.00075:
+    job: 421131
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.00075
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+  s61-gsm8k-legacy-s0.00075-lr0.001:
+    job: 421196
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.00075
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s61-gsm8k-legacy-s0.001-lr0.0001:
+    job: 420924
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.0001
+  s61-gsm8k-legacy-s0.001-lr0.00025:
+    job: 420929
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+  s61-gsm8k-legacy-s0.001-lr0.0005:
+    job: 421027
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+  s61-gsm8k-legacy-s0.001-lr0.00075:
+    job: 421132
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+  s61-gsm8k-legacy-s0.001-lr0.001:
+    job: 421227
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s61-gsm8k-legacy-s0.0025-lr0.0001:
+    job: 420925
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0025
+      algorithm.configs.es_yulu.learning_rate: 0.0001
+  s61-gsm8k-legacy-s0.0025-lr0.00025:
+    job: 420930
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0025
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+  s61-gsm8k-legacy-s0.0025-lr0.0005:
+    job: 421028
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0025
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+  s61-gsm8k-legacy-s0.0025-lr0.00075:
+    job: 421162
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0025
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+  s61-gsm8k-legacy-s0.0025-lr0.001:
+    job: 421293
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0025
+      algorithm.configs.es_yulu.learning_rate: 0.001
+  s61-gsm8k-legacy-s0.005-lr0.0001:
+    job: 420926
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.005
+      algorithm.configs.es_yulu.learning_rate: 0.0001
+  s61-gsm8k-legacy-s0.005-lr0.00025:
+    job: 420931
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.005
+      algorithm.configs.es_yulu.learning_rate: 0.00025
+  s61-gsm8k-legacy-s0.005-lr0.0005:
+    job: 421058
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.005
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+  s61-gsm8k-legacy-s0.005-lr0.00075:
+    job: 421163
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.005
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+  s61-gsm8k-legacy-s0.005-lr0.001:
+    job: 421353
+    origin: ported historical configuration
+    set:
+      algorithm.configs.es_yulu.sigma: 0.005
+      algorithm.configs.es_yulu.learning_rate: 0.001

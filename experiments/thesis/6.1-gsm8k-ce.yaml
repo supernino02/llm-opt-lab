@@ -1,0 +1,128 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/gsm8k/train.parquet
+      max_samples: 200
+    validation:
+      file: data/gsm8k/validation.parquet
+      max_samples: 1319
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_isotropic
+    common:
+      num_steps: 85
+      population_size: 32
+      batch_size: 200
+      mini_batch_size: 200
+      epoch_aware_batching: true
+    configs:
+      es_isotropic:
+        learning_rate_decay: 1.0
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: gsm8k
+      weight: -1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 1024
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device_agnostic
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: false
+    validation:
+      interval: 1
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 0
+    trained_parameters:
+      interval: 100
+    state:
+      histogram_interval: 100
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+cases:
+  s61-gsm8k-ce-s0.0001-lr1:
+    job: 475421
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0001
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s61-gsm8k-ce-s0.0001-lr2:
+    job: 475423
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0001
+      algorithm.configs.es_isotropic.learning_rate: 2.0
+  s61-gsm8k-ce-s0.0005-lr1:
+    job: 475417
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s61-gsm8k-ce-s0.0005-lr2:
+    job: 475419
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 2.0
+  s61-gsm8k-ce-s0.001-lr1:
+    job: 475415
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.001
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s61-gsm8k-ce-s0.001-lr2:
+    job: 475416
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.001
+      algorithm.configs.es_isotropic.learning_rate: 2.0

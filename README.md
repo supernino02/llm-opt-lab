@@ -5,6 +5,9 @@ pipeline evaluates parameter perturbations with Ray and vLLM. The first-order
 pipeline runs SFT and GRPO with Transformers and TRL. Both use the same prepared
 record format, task definitions, and evaluation metrics.
 
+On the `thesis-configs` branch, the [thesis reproduction guide](experiments/thesis/README.md)
+explains how to regenerate the tables and figures for §§6.1–6.2 or launch a seed-123 run.
+
 ## Prepare the data
 
 Run from the repository root on a Linux compute node with NVIDIA GPUs. The
