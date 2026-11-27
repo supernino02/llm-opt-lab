@@ -48,7 +48,7 @@ def render(name, case):
         cfg["landscape"]["basis_seeds"] = [str(n) for n in range(first, last + 1)]
     for split in cfg["data"].values():
         split["file"] = str(ROOT / split["file"])
-    if pipeline == "es":
+    if pipeline in ("es", "fo"):
         cfg["experiment"]["name"] = name
         cfg["storage"] = {"artifact_root": str(OUTPUT)}
     return cfg
@@ -57,7 +57,7 @@ def render(name, case):
 def result_directory(name, pipeline):
     """Read either the local layout or the native Slurm copy-back layout."""
     base = OUTPUT / "runs" / name
-    suffix = "run" if pipeline == "es" else "artifacts/subplan_landscape"
+    suffix = "run" if pipeline in ("es", "fo") else "artifacts/subplan_landscape"
     choices = [base / suffix, *sorted(base.glob(f"{name}_*/{suffix}"))]
     choices = [p for p in choices if (p / "config.yaml").is_file()]
     if len(choices) > 1:
@@ -71,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list").add_argument(
-        "section", choices=("6.1", "6.2"), nargs="?"
+        "section", choices=("6.1", "6.2", "6.3"), nargs="?"
     )
     for action in ("show", "local", "slurm"):
         sub = actions.add_parser(action)
@@ -105,21 +105,35 @@ def main():
     with tempfile.NamedTemporaryFile(mode="w", dir=configs, delete=False) as handle:
         handle.write(document)
     os.replace(handle.name, config)
-    es = case[0] == "es"
+    pipeline = case[0]
+    training = pipeline in ("es", "fo")
     env = os.environ.copy()
     if args.action == "local":
-        work = dest / ("run" if es else "artifacts/subplan_landscape")
+        work = dest / ("run" if training else "artifacts/subplan_landscape")
         work.mkdir(parents=True, exist_ok=False)
-        if es:
+        if training:
             env["REALLMS_RUN_DIR"] = str(work)
+        if pipeline == "es":
             cmd = ["bash", "scripts/launch.sh", "es"]
+        elif pipeline == "fo":
+            gpus = render(args.case, case)["runtime"]["gpus"]
+            cmd = [
+                sys.executable,
+                "-m",
+                "torch.distributed.run",
+                "--standalone",
+                "--nproc-per-node",
+                str(gpus),
+                "--module",
+                "src.pipelines.first_order",
+            ]
         else:
             cmd = [sys.executable, "subplan_landscape/run", "--output-dir", str(work)]
         cmd += ["--config", str(config)]
     else:
         native = (
-            ["scripts/slurm/submit.sh", "--pipeline", "es"]
-            if es
+            ["scripts/slurm/submit.sh", "--pipeline", pipeline]
+            if training
             else ["subplan_landscape/scripts/submit.sh"]
         )
         options = args.options[1:] if args.options[:1] == ["--"] else args.options
@@ -132,7 +146,7 @@ def main():
             "--copy-back-dir",
             str(dest),
         ]
-        cmd += (["--"] if es else []) + ["--config", str(config)]
+        cmd += (["--"] if training else []) + ["--config", str(config)]
     subprocess.run(cmd, cwd=ROOT, env=env, check=True)
 
 

@@ -5,7 +5,6 @@ import csv
 import gzip
 import json
 import math
-from pathlib import Path
 import re
 from statistics import mean
 
@@ -189,7 +188,9 @@ def main():
     args = parser.parse_args()
     rows = []
     curves = []
-    cases = catalog(args.section)
+    cases = (
+        catalog(args.section) if args.section else {**catalog("6.1"), **catalog("6.2")}
+    )
     if args.reference:
         with (HERE / "reference/training.csv").open() as stream:
             rows = [r for r in csv.DictReader(stream) if r["case"] in cases]

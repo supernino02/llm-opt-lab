@@ -1,0 +1,205 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/countdown/train.parquet
+      max_samples: 500
+    validation:
+      file: data/countdown/validation.parquet
+      max_samples: 128
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-1.5B-Instruct
+  algorithm:
+    family: es
+    name: es_yulu
+    common:
+      num_steps: 100
+      population_size: 32
+      batch_size: 16
+      mini_batch_size: 16
+      epoch_aware_batching: true
+    configs:
+      es_yulu:
+        learning_rate_decay: 1.0
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: countdown_correctness
+      weight: 0.9990009990009989
+    - name: countdown_format
+      weight: 0.000999000999000999
+    timeout_seconds: 10
+    generation:
+      max_response_length: 512
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 1.0
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float16
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: false
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: true
+    validation:
+      interval: 1
+      verbose: true
+      seed: 123
+    stdout: true
+    library_output: true
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 1
+    trained_parameters:
+      interval: 10
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    perturbations:
+      verbose: true
+    profile: verbose
+presets:
+  es:
+    model.lora: null
+  es-lora:
+    model.lora.path: null
+    model.lora.alpha: 16
+    model.lora.rank: 8
+    model.lora.placement.min_depth: null
+    model.lora.placement.max_depth: null
+    model.lora.placement.include_types:
+    - attention.qkv
+    - attention.out
+    - mlp.gate_up
+    - mlp.down
+    model.lora.placement.exclude_types: []
+    model.lora.placement.include_names: []
+    model.lora.placement.exclude_names: []
+cases:
+  s63-countdown-es-lora-s0.001-lr0.001:
+    job: 493441
+    family: countdown
+    arm: es-lora
+    selected: false
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.001
+    use:
+    - es-lora
+  s63-countdown-es-lora-s0.0025-lr0.00075:
+    job: 493442
+    family: countdown
+    arm: es-lora
+    selected: false
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0025
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+    use:
+    - es-lora
+  s63-countdown-es-lora-s0.005-lr0.00075:
+    job: 493443
+    family: countdown
+    arm: es-lora
+    selected: false
+    set:
+      algorithm.configs.es_yulu.sigma: 0.005
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+    use:
+    - es-lora
+  s63-countdown-es-lora-s0.01-lr0.005:
+    job: 494240
+    family: countdown
+    arm: es-lora
+    selected: false
+    origin: archived configuration; run interrupted at step 61
+    set:
+      algorithm.configs.es_yulu.sigma: 0.01
+      algorithm.configs.es_yulu.learning_rate: 0.005
+    use:
+    - es-lora
+  s63-countdown-es-lora-s0.015-lr0.0075:
+    job: 494242
+    family: countdown
+    arm: es-lora
+    selected: false
+    set:
+      algorithm.configs.es_yulu.sigma: 0.015
+      algorithm.configs.es_yulu.learning_rate: 0.0075
+    use:
+    - es-lora
+  s63-countdown-es-lora-s0.02-lr0.01:
+    job: 494243
+    family: countdown
+    arm: es-lora
+    selected: true
+    set:
+      algorithm.configs.es_yulu.sigma: 0.02
+      algorithm.configs.es_yulu.learning_rate: 0.01
+    use:
+    - es-lora
+  s63-countdown-es-s0.001-lr0.0005:
+    job: 494238
+    family: countdown
+    arm: es
+    selected: false
+    set:
+      algorithm.configs.es_yulu.sigma: 0.001
+      algorithm.configs.es_yulu.learning_rate: 0.0005
+    use:
+    - es
+  s63-countdown-es-s0.0015-lr0.00075:
+    job: 493438
+    family: countdown
+    arm: es
+    selected: true
+    set:
+      algorithm.configs.es_yulu.sigma: 0.0015
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+    use:
+    - es
+  s63-countdown-es-s0.002-lr0.00075:
+    job: 493440
+    family: countdown
+    arm: es
+    selected: false
+    set:
+      algorithm.configs.es_yulu.sigma: 0.002
+      algorithm.configs.es_yulu.learning_rate: 0.00075
+    use:
+    - es

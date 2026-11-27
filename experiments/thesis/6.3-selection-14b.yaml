@@ -1,0 +1,448 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/multirc/train.parquet
+      max_samples: 256
+    validation:
+      file: data/multirc/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-14B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    common:
+      population_size: 32
+      batch_size: 256
+      mini_batch_size: 32
+      epoch_aware_batching: true
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: exact_match
+      weight: 1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 8
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 2
+    gpus: 2
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device
+  tensors:
+    selection:
+      include_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: false
+    validation:
+      interval: 1
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 1
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 0
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  depth:
+    algorithm.name: es_yulu
+    algorithm.common.num_steps: 20
+    algorithm.configs.es_yulu.sigma: 0.0005
+    algorithm.configs.es_yulu.learning_rate: 0.001
+    algorithm.configs.es_yulu.learning_rate_decay: 1.0
+    tensors.selection.include_types: []
+    tensors.selection.exclude_types:
+    - embedding.token
+  random:
+    algorithm.name: es_yulu_random_support
+    algorithm.common.num_steps: 20
+    algorithm.configs.es_yulu_random_support.sigma: 0.0005
+    algorithm.configs.es_yulu_random_support.learning_rate: 0.001
+    algorithm.configs.es_yulu_random_support.learning_rate_decay: 1.0
+    algorithm.configs.es_yulu_random_support.support_seed: 123.0
+    algorithm.configs.es_yulu_random_support.support_blocks_only: 1.0
+    tensors.selection.min_depth: null
+    tensors.selection.max_depth: null
+    tensors.selection.include_types: []
+    tensors.selection.exclude_types:
+    - embedding.token
+    tensors.selection.exclude_names: []
+  type:
+    algorithm.name: es_yulu
+    algorithm.common.num_steps: 10
+    algorithm.configs.es_yulu.sigma: 0.0005
+    algorithm.configs.es_yulu.learning_rate: 0.001
+    algorithm.configs.es_yulu.learning_rate_decay: 1.0
+    tensors.selection.min_depth: null
+    tensors.selection.max_depth: null
+    tensors.selection.exclude_names: []
+cases:
+  s63-14b-depth-all-blocks:
+    job: 481072
+    family: depth
+    arm: all_blocks
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: null
+      tensors.selection.max_depth: null
+      tensors.selection.exclude_names: []
+    use:
+    - depth
+  s63-14b-depth-freeze-q1:
+    job: 481074
+    family: depth
+    arm: freeze_q1
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: null
+      tensors.selection.max_depth: null
+      tensors.selection.exclude_names:
+      - blocks.0.*
+      - blocks.1.*
+      - blocks.2.*
+      - blocks.3.*
+      - blocks.4.*
+      - blocks.5.*
+      - blocks.6.*
+      - blocks.7.*
+      - blocks.8.*
+      - blocks.9.*
+      - blocks.10.*
+      - blocks.11.*
+    use:
+    - depth
+  s63-14b-depth-freeze-q2:
+    job: 481076
+    family: depth
+    arm: freeze_q2
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: null
+      tensors.selection.max_depth: null
+      tensors.selection.exclude_names:
+      - blocks.12.*
+      - blocks.13.*
+      - blocks.14.*
+      - blocks.15.*
+      - blocks.16.*
+      - blocks.17.*
+      - blocks.18.*
+      - blocks.19.*
+      - blocks.20.*
+      - blocks.21.*
+      - blocks.22.*
+      - blocks.23.*
+    use:
+    - depth
+  s63-14b-depth-freeze-q3:
+    job: 481093
+    family: depth
+    arm: freeze_q3
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: null
+      tensors.selection.max_depth: null
+      tensors.selection.exclude_names:
+      - blocks.24.*
+      - blocks.25.*
+      - blocks.26.*
+      - blocks.27.*
+      - blocks.28.*
+      - blocks.29.*
+      - blocks.30.*
+      - blocks.31.*
+      - blocks.32.*
+      - blocks.33.*
+      - blocks.34.*
+      - blocks.35.*
+    use:
+    - depth
+  s63-14b-depth-freeze-q4:
+    job: 481095
+    family: depth
+    arm: freeze_q4
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: null
+      tensors.selection.max_depth: null
+      tensors.selection.exclude_names:
+      - blocks.36.*
+      - blocks.37.*
+      - blocks.38.*
+      - blocks.39.*
+      - blocks.40.*
+      - blocks.41.*
+      - blocks.42.*
+      - blocks.43.*
+      - blocks.44.*
+      - blocks.45.*
+      - blocks.46.*
+      - blocks.47.*
+    use:
+    - depth
+  s63-14b-depth-only-q1:
+    job: 481073
+    family: depth
+    arm: only_q1
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: 0
+      tensors.selection.max_depth: 11
+      tensors.selection.exclude_names: []
+    use:
+    - depth
+  s63-14b-depth-only-q2:
+    job: 481075
+    family: depth
+    arm: only_q2
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: 12
+      tensors.selection.max_depth: 23
+      tensors.selection.exclude_names: []
+    use:
+    - depth
+  s63-14b-depth-only-q3:
+    job: 481092
+    family: depth
+    arm: only_q3
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: 24
+      tensors.selection.max_depth: 35
+      tensors.selection.exclude_names: []
+    use:
+    - depth
+  s63-14b-depth-only-q4:
+    job: 481094
+    family: depth
+    arm: only_q4
+    compare_through: 10
+    set:
+      tensors.selection.min_depth: 36
+      tensors.selection.max_depth: 47
+      tensors.selection.exclude_names: []
+    use:
+    - depth
+  s63-14b-random-random-p25-k1:
+    job: 495568
+    family: random
+    arm: random_p25_k1
+    compare_through: 10
+    set:
+      algorithm.configs.es_yulu_random_support.support_fraction: 0.25
+      algorithm.configs.es_yulu_random_support.support_interval: 1.0
+    use:
+    - random
+  s63-14b-random-random-p25-k100:
+    job: 495569
+    family: random
+    arm: random_p25_k100
+    compare_through: 10
+    set:
+      algorithm.configs.es_yulu_random_support.support_fraction: 0.25
+      algorithm.configs.es_yulu_random_support.support_interval: 100.0
+    use:
+    - random
+  s63-14b-random-random-p75-k1:
+    job: 495572
+    family: random
+    arm: random_p75_k1
+    compare_through: 10
+    set:
+      algorithm.configs.es_yulu_random_support.support_fraction: 0.75
+      algorithm.configs.es_yulu_random_support.support_interval: 1.0
+    use:
+    - random
+  s63-14b-random-random-p75-k100:
+    job: 495576
+    family: random
+    arm: random_p75_k100
+    compare_through: 10
+    set:
+      algorithm.configs.es_yulu_random_support.support_fraction: 0.75
+      algorithm.configs.es_yulu_random_support.support_interval: 100.0
+    use:
+    - random
+  s63-14b-type-all-tensors:
+    job: 481299
+    family: type
+    arm: all_tensors
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-only-attention-out:
+    job: 481313
+    family: type
+    arm: only_attention.out
+    compare_through: 10
+    set:
+      tensors.selection.include_types:
+      - attention.out
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-only-attention-qkv:
+    job: 481309
+    family: type
+    arm: only_attention.qkv
+    compare_through: 10
+    set:
+      tensors.selection.include_types:
+      - attention.qkv
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-only-embedding-token:
+    job: 481304
+    family: type
+    arm: only_embedding.token
+    compare_through: 10
+    set:
+      tensors.selection.include_types:
+      - embedding.token
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-only-mlp-down:
+    job: 481389
+    family: type
+    arm: only_mlp.down
+    compare_through: 10
+    set:
+      tensors.selection.include_types:
+      - mlp.down
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-only-mlp-gate-up:
+    job: 481376
+    family: type
+    arm: only_mlp.gate_up
+    compare_through: 10
+    set:
+      tensors.selection.include_types:
+      - mlp.gate_up
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-only-norm:
+    job: 481514
+    family: type
+    arm: only_norm.*
+    compare_through: 10
+    set:
+      tensors.selection.include_types:
+      - norm.*
+      tensors.selection.exclude_types: []
+    use:
+    - type
+  s63-14b-type-without-attention-out:
+    job: 481310
+    family: type
+    arm: without_attention.out
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types:
+      - attention.out
+    use:
+    - type
+  s63-14b-type-without-attention-qkv:
+    job: 481305
+    family: type
+    arm: without_attention.qkv
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types:
+      - attention.qkv
+    use:
+    - type
+  s63-14b-type-without-embedding-token:
+    job: 481300
+    family: type
+    arm: without_embedding.token
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types:
+      - embedding.token
+    use:
+    - type
+  s63-14b-type-without-mlp-down:
+    job: 481377
+    family: type
+    arm: without_mlp.down
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types:
+      - mlp.down
+    use:
+    - type
+  s63-14b-type-without-mlp-gate-up:
+    job: 481314
+    family: type
+    arm: without_mlp.gate_up
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types:
+      - mlp.gate_up
+    use:
+    - type
+  s63-14b-type-without-norm:
+    job: 481390
+    family: type
+    arm: without_norm.*
+    compare_through: 10
+    set:
+      tensors.selection.include_types: []
+      tensors.selection.exclude_types:
+      - norm.*
+    use:
+    - type

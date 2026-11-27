@@ -1,6 +1,6 @@
-# Reproducing thesis sections 6.1 and 6.2
+# Reproducing thesis sections 6.1–6.3
 
-This branch pairs the release of `llm-opt-lab` with the experiments behind **Objectives and Gradient Estimators** (§6.1) and **Population Size and Update Scaling** (§6.2). There is one training run per distinct configuration: seed **123**. The thesis reports results across repetitions (123, 456, 789); the single-seed tables here have no between-seed standard deviations.
+This branch pairs the release of `llm-opt-lab` with the experiments behind **Objectives and Gradient Estimators** (§6.1) **Population Size and Update Scaling** (§6.2), and **Subspace Restrictions** (§6.3). There is one training run per distinct configuration: seed **123**. The thesis reports results across repetitions (123, 456, 789); the single-seed tables here have no between-seed standard deviations.
 
 ## Start with the measured results
 
@@ -12,6 +12,7 @@ python experiments/thesis/training_results.py 6.1 --reference
 python experiments/thesis/training_results.py 6.2 --reference
 python experiments/thesis/figures.py 6.1 --reference
 python experiments/thesis/figures.py 6.2 --reference
+python experiments/thesis/subspace_results.py --reference
 ```
 
 The tables go to `artifacts/thesis/reference-tables/` and the plots to `artifacts/thesis/reference-figures/`. For example, the recorded full-batch TREC run reaches **82.13%** at step 100 (best **82.32%**); for GSM8K CE at σ = 0.001 and rate 2, the validation score drops from **42.34** to **17.95**. The plots use the observations at their recorded validation steps. Smoothing, hand editing, layout and three-seed averages in the typeset figures are not part of these plots.
@@ -23,16 +24,17 @@ The tables go to `artifacts/thesis/reference-tables/` and the plots to `artifact
 | §6.1 training on CE and minibatch comparisons | `s61-trec-…`, `s61-gsm8k-…` | `6.1-gsm8k-ce.csv`, `6.1-trec-minibatch.csv`, and the per-validation `6.1-curves.csv` |
 | §6.2 fixed and scaled learning rates | `s62-{05b,3b}-{ce,acc}-{fixed,sqrt,linear}-p…` | `6.2-population.csv`, `population-sweep.png` and `population-scaling.png` |
 
-`reference/training.csv` has one row per training recipe, including its validation status and planned budget. `last_percent` is the last measurement available; `end_percent` is populated only when a completed run reaches its planned last step. An empty cell is not zero. `reference/curves.csv.gz` holds the underlying validations. The plane arrays and direction summaries are reductions of archived per-prompt measurements; they are small enough to ship without model outputs or checkpoints.
+`reference/training.csv` has one row per training recipe in §§6.1–6.2, including its validation status and planned budget. `last_percent` is the last measurement available; `end_percent` is populated only when a completed run reaches its planned last step. An empty cell is not zero. `reference/curves.csv.gz` holds the underlying validations. The plane arrays and direction summaries are reductions of archived per-prompt measurements; they are small enough to ship without model outputs or checkpoints.
 
 ## Run a configuration
 
-Prepare the three datasets with the pipeline's own recipes. §6.2 alone needs only `SUPER_GLUE/trec`.
+Prepare the datasets with the pipeline's own recipes. §6.2 alone needs only `SUPER_GLUE/trec`. For §6.3, prepare `multirc` and `countdown` as well as TREC.
 
 ```bash
 python data/prepare_datasets.py --task SUPER_GLUE/trec --task balanced_copa --task gsm8k
 python experiments/thesis/run.py list 6.1
 python experiments/thesis/run.py list 6.2
+python experiments/thesis/run.py list 6.3
 python experiments/thesis/run.py show s62-05b-ce-linear-p8
 ```
 
@@ -76,3 +78,30 @@ The GSM8K minibatch panel labels its full-batch curve “all 256”. Its archive
 The 25 `s61-gsm8k-legacy-…` recipes correspond to the appendix observation about an earlier strict-answer setup. The original configs predate the present data schema and did not record a generation limit. Their ports use the current prepared GSM8K splits, a 1,024-token cap and greedy decoding. The reference table retains the old scorer's recorded values; for a fresh run the reporter reads the generated text and scores the `#### N` answer, since the current `gsm8k_correctness` also accepts a numeric fallback. These ports do not establish numerical identity with that older pipeline.
 
 **§6.2 — population and update scaling.** Each case uses TREC with 256 training and 1,024 validation prompts, σ = 0.0005 and 3,200 candidate evaluations. A population of `p` takes `3200/p` steps. The fixed rate is 0.001; the other schedules multiply it by `sqrt(p/32)` or `p/32`. The 0.5B model uses all three rules, the 3B model uses the fixed rate, and at `p=32` the table reuses the fixed run for all three columns. This gives **52 distinct cases**. The 3B accuracy case at `p=4` is specified by the grid but has no archived seed-123 measurement. The two population figures show the measured 0.5B curves and endpoints; the appendix table also includes 3B.
+
+## §6.3 Subspace Restrictions
+
+```bash
+python data/prepare_datasets.py --task SUPER_GLUE/trec --task multirc --task countdown
+python experiments/thesis/run.py list 6.3
+python experiments/thesis/run.py show s63-3b-type-only-mlp-down
+python experiments/thesis/run.py slurm s63-countdown-grpo-lr1e-05 --time 08:00:00 --mem 96G
+python experiments/thesis/subspace_results.py
+```
+
+The 103 recipes cover the following comparisons. `subspace_results.py --reference` uses the saved seed-123 curves and timings in `reference/subspace-curves.csv.gz` and `reference/subspace-runs.csv`. The same command without `--reference` reads your runs from `THESIS_OUTPUT`. Pass `--no-plots` for CSVs alone.
+
+| Thesis result | Recipes | Output |
+| --- | --- | --- |
+| Structured selection and random subsets | 26 arms per model on 0.5B and 3B TREC and 14B MultiRC. Depth and type each have their own baseline. | `6.3-selective.csv`, `selective-methods.png`, `random-support.png` |
+| Low-rank perturbations | Nine MeZO and LOZO arms on 0.5B and 3B TREC, including published LOZO at the lower scale on 0.5B. | `6.3-low-rank.csv`, `low-rank-perturbations.png` |
+| Low-rank adaptation | Fifteen Countdown sweep configurations, including the four selected ES and GRPO configurations. | `6.3-countdown.csv`, `countdown-lora.png` |
+| Computational cost | 3B TREC selection, MeZO/LOZO, and one ES+LoRA timing run. | `6.3-compute.csv`, `subspace-cost.png` |
+
+**Selection.** The appendix compares MultiRC within the first 10 updates using exact match. Its archived seed-123 depth and random runs have 20 updates, so the recipes retain 20 and the table uses the first 10. Some printed standard deviations in the selective appendix table refer to cells with only one archived seed, including the 14B tensor-type arms and the larger-model random subsets. The released table reports the measured seed-123 values without those standard deviations.
+
+**MeZO and LOZO.** The archived 0.5B noise-matched LOZO run at σ = 0.001 loses accuracy at step 47. Its recorded trajectory and final measurement are included with the collapse marked. The printed endpoint for that arm uses a different seed. The archived LOZO factor initialization seed is retained because it defines the perturbation, while the experiment seed is 123. The archived TREC inputs for these runs match the prepared TREC files from the original pipeline byte for byte.
+
+**Countdown.** The ES+LoRA trial at σ = 0.01 and rate 0.005 stops at step 61. The table shows its measured peak and leaves its planned endpoint and last-ten mean empty. The hardware archive contains peak allocation for the four selected configurations using the historical W&B sampler. Fresh reports leave those memory cells empty. ES training time comes from the saved iteration profiles. GRPO training time subtracts monitoring from the Trainer's `train_runtime`, read from the Slurm stdout file or, for local runs, from a log you save to `runs/<case>/trainer.log` under `THESIS_OUTPUT`. The original Countdown jobs used four V100s for ES and four A100s for GRPO.
+
+**Cost.** The 3B TREC table multiplies the median optimization wall time by the GPU count after removing training and validation monitoring. Its speedups use the corresponding unrestricted baselines from the thesis. The high-scale 3B MeZO run is the reference for the low-rank comparison. Accuracy differences compare each arm's best seed-123 validation with the reference's best seed-123 validation. Hardware and the selected iteration affect the reported values.

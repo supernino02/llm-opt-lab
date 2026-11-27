@@ -1,0 +1,155 @@
+pipeline: fo
+base:
+  data:
+    train:
+      file: data/countdown/train.parquet
+      max_samples: 500
+    validation:
+      file: data/countdown/validation.parquet
+      max_samples: 128
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-1.5B-Instruct
+  algorithm:
+    family: fo
+    name: grpo
+    common:
+      num_steps: 100
+      per_device_train_batch_size: 4
+      gradient_accumulation_steps: 8
+      per_device_eval_batch_size: 128
+      weight_decay: 0.0
+      gradient_clip_norm: 1.0
+      warmup_ratio: 0.05
+      lr_scheduler_type: cosine
+      optimizer: adamw_torch
+      max_prompt_length: null
+      max_target_length: null
+      data_loader_workers: 0
+      gradient_checkpointing: true
+      attention_implementation: null
+      use_liger_kernel: false
+    configs:
+      grpo:
+        generation_batch_size: null
+        steps_per_generation: null
+        policy_iterations: 1
+        kl_coefficient: 0.001
+        clip_epsilon: 0.2
+        epsilon_high: null
+        scale_rewards: false
+        loss_type: dr_grpo
+        mask_truncated_completions: false
+        disable_dropout: false
+  evaluation:
+    scorers:
+    - name: countdown_correctness
+      weight: 0.9990009990009989
+    - name: countdown_format
+      weight: 0.000999000999000999
+    timeout_seconds: 10
+    generation:
+      max_response_length: 512
+      temperature: 1.0
+      num_rollouts: 8
+      top_p: 1.0
+      top_k: null
+      min_p: null
+      repetition_penalty: 1.0
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+  tensors:
+    model_dtype: bfloat16
+  checkpoint:
+    interval: 0
+    retention: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: true
+    validation:
+      interval: 1
+      verbose: true
+      seed: 123
+    stdout: true
+    library_output: true
+    wandb:
+      enabled: false
+      project: null
+    logging_interval: 1
+presets:
+  grpo:
+    model.lora: null
+  grpo-lora:
+    model.lora.path: null
+    model.lora.alpha: 16
+    model.lora.rank: 8
+    model.lora.placement.min_depth: null
+    model.lora.placement.max_depth: null
+    model.lora.placement.include_types:
+    - attention.qkv
+    - attention.out
+    - mlp.gate_up
+    - mlp.down
+    model.lora.placement.exclude_types: []
+    model.lora.placement.include_names: []
+    model.lora.placement.exclude_names: []
+cases:
+  s63-countdown-grpo-lora-lr0.0001:
+    job: 494237
+    family: countdown
+    arm: grpo-lora
+    selected: true
+    set:
+      algorithm.common.learning_rate: 0.0001
+    use:
+    - grpo-lora
+  s63-countdown-grpo-lora-lr1e-05:
+    job: 494235
+    family: countdown
+    arm: grpo-lora
+    selected: false
+    set:
+      algorithm.common.learning_rate: 1.0e-05
+    use:
+    - grpo-lora
+  s63-countdown-grpo-lora-lr5e-05:
+    job: 494236
+    family: countdown
+    arm: grpo-lora
+    selected: false
+    set:
+      algorithm.common.learning_rate: 5.0e-05
+    use:
+    - grpo-lora
+  s63-countdown-grpo-lr1e-05:
+    job: 494234
+    family: countdown
+    arm: grpo
+    selected: true
+    set:
+      algorithm.common.learning_rate: 1.0e-05
+    use:
+    - grpo
+  s63-countdown-grpo-lr1e-06:
+    job: 494231
+    family: countdown
+    arm: grpo
+    selected: false
+    set:
+      algorithm.common.learning_rate: 1.0e-06
+    use:
+    - grpo
+  s63-countdown-grpo-lr5e-06:
+    job: 494232
+    family: countdown
+    arm: grpo
+    selected: false
+    set:
+      algorithm.common.learning_rate: 5.0e-06
+    use:
+    - grpo

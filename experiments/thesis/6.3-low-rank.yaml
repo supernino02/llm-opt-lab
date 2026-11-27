@@ -1,0 +1,233 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/trec/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/trec/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    lora: null
+  algorithm:
+    family: es
+    common:
+      population_size: 2
+      batch_size: 256
+      mini_batch_size: 256
+      epoch_aware_batching: true
+    sampling:
+      pairing: mirrored
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: trec
+      weight: -1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 4
+    gpus: 2
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      verbose: false
+    validation:
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 0
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 50
+      histogram_intervals:
+        schedule: 0
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  lozo-matched-high:
+    algorithm.name: lozo_matched
+    algorithm.configs.lozo_matched.sigma: 0.001
+    algorithm.configs.lozo_matched.learning_rate: 1.0e-06
+    algorithm.configs.lozo_matched.learning_rate_decay: 1.0
+    algorithm.configs.lozo_matched.rank: 2
+    algorithm.configs.lozo_matched.sampling_interval: 50
+    algorithm.configs.lozo_matched.initialization_seed: 12345
+    algorithm.configs.lozo_matched.target_noise_variance: 1.0e-06
+  lozo-matched-low:
+    algorithm.name: lozo_matched
+    algorithm.configs.lozo_matched.sigma: 0.001
+    algorithm.configs.lozo_matched.learning_rate: 1.0e-06
+    algorithm.configs.lozo_matched.learning_rate_decay: 1.0
+    algorithm.configs.lozo_matched.rank: 2
+    algorithm.configs.lozo_matched.sampling_interval: 50
+    algorithm.configs.lozo_matched.initialization_seed: 12345
+    algorithm.configs.lozo_matched.target_noise_variance: 2.0e-08
+  mezo-high:
+    algorithm.name: mezo
+    algorithm.configs.mezo.sigma: 0.001
+    algorithm.configs.mezo.learning_rate: 1.0e-06
+    algorithm.configs.mezo.learning_rate_decay: 1.0
+  mezo-low:
+    algorithm.name: mezo
+    algorithm.configs.mezo.sigma: 0.0001414213562373095
+    algorithm.configs.mezo.learning_rate: 1.0e-06
+    algorithm.configs.mezo.learning_rate_decay: 1.0
+cases:
+  s63-05b-lozo-matched-high:
+    job: 477736
+    family: low-rank
+    arm: lozo-matched-high
+    archived_collapse: 47
+    set:
+      model.id: Qwen/Qwen2.5-0.5B-Instruct
+      algorithm.common.num_steps: 1365
+      tensors.anchor_model: true
+      telemetry.training_batch.interval: 5
+      telemetry.validation.interval: 5
+    use:
+    - lozo-matched-high
+  s63-05b-lozo-matched-low:
+    job: 477738
+    family: low-rank
+    arm: lozo-matched-low
+    set:
+      model.id: Qwen/Qwen2.5-0.5B-Instruct
+      algorithm.common.num_steps: 1365
+      tensors.anchor_model: true
+      telemetry.training_batch.interval: 5
+      telemetry.validation.interval: 5
+    use:
+    - lozo-matched-low
+  s63-05b-lozo-published-low:
+    job: 508561
+    family: low-rank
+    arm: lozo-published-low
+    set:
+      model.id: Qwen/Qwen2.5-0.5B-Instruct
+      algorithm.name: lozo
+      algorithm.common.num_steps: 1365
+      algorithm.configs.lozo.sigma: 0.0001414213562373095
+      algorithm.configs.lozo.learning_rate: 1.0e-06
+      algorithm.configs.lozo.learning_rate_decay: 1.0
+      algorithm.configs.lozo.rank: 2
+      algorithm.configs.lozo.sampling_interval: 50
+      algorithm.configs.lozo.initialization_seed: 12345
+      tensors.anchor_model: true
+      telemetry.training_batch.interval: 5
+      telemetry.validation.interval: 5
+  s63-05b-mezo-high:
+    job: 477742
+    family: low-rank
+    arm: mezo-high
+    set:
+      model.id: Qwen/Qwen2.5-0.5B-Instruct
+      algorithm.common.num_steps: 1365
+      tensors.anchor_model: true
+      telemetry.training_batch.interval: 5
+      telemetry.validation.interval: 5
+    use:
+    - mezo-high
+  s63-05b-mezo-low:
+    job: 477744
+    family: low-rank
+    arm: mezo-low
+    set:
+      model.id: Qwen/Qwen2.5-0.5B-Instruct
+      algorithm.common.num_steps: 1365
+      tensors.anchor_model: true
+      telemetry.training_batch.interval: 5
+      telemetry.validation.interval: 5
+    use:
+    - mezo-low
+  s63-3b-lozo-matched-high:
+    job: 477737
+    family: low-rank
+    arm: lozo-matched-high
+    set:
+      model.id: Qwen/Qwen2.5-3B-Instruct
+      algorithm.common.num_steps: 512
+      tensors.anchor_model: false
+      telemetry.training_batch.interval: 8
+      telemetry.validation.interval: 8
+    use:
+    - lozo-matched-high
+  s63-3b-lozo-matched-low:
+    job: 477739
+    family: low-rank
+    arm: lozo-matched-low
+    set:
+      model.id: Qwen/Qwen2.5-3B-Instruct
+      algorithm.common.num_steps: 512
+      tensors.anchor_model: false
+      telemetry.training_batch.interval: 8
+      telemetry.validation.interval: 8
+    use:
+    - lozo-matched-low
+  s63-3b-mezo-high:
+    job: 477743
+    family: low-rank
+    arm: mezo-high
+    set:
+      model.id: Qwen/Qwen2.5-3B-Instruct
+      algorithm.common.num_steps: 512
+      tensors.anchor_model: false
+      telemetry.training_batch.interval: 8
+      telemetry.validation.interval: 8
+    use:
+    - mezo-high
+  s63-3b-mezo-low:
+    job: 477745
+    family: low-rank
+    arm: mezo-low
+    set:
+      model.id: Qwen/Qwen2.5-3B-Instruct
+      algorithm.common.num_steps: 512
+      tensors.anchor_model: false
+      telemetry.training_batch.interval: 8
+      telemetry.validation.interval: 8
+    use:
+    - mezo-low
