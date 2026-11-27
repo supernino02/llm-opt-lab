@@ -1,0 +1,13 @@
+data:
+  train:
+    file: ../../../data/SUPER_GLUE/SST-2/train.parquet
+  validation:
+    file: ../../../data/SUPER_GLUE/SST-2/validation.parquet
+
+task:
+  name: sst2
+  split: train
+  max_samples: 100
+
+evaluation:
+  max_response_length: 8

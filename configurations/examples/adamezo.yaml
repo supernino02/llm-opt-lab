@@ -1,0 +1,36 @@
+# AdaMeZO Algorithm 3; see docs/ADAMEZO_IMPLEMENTATION.md.
+algorithm:
+  name: adamezo
+  common:
+    population_size: 2
+  sampling:
+    pairing: mirrored
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+  configs:
+    adamezo:
+      sigma: 0.001
+      learning_rate: 1.0e-7
+      learning_rate_decay: 1.0
+      horizon: 10
+      beta1: 0.7
+      beta2: 0.9
+      # Explicit adapter choices: the paper does not give these numerical values.
+      warmup_steps: 10
+      cancel_factor: 1.0
+      denominator_epsilon: 1.0e-8
+evaluation:
+  scorers:
+    - name: log_prob
+      weight: 1.0
+  generation:
+    num_rollouts: 1
+runtime:
+  noise_generation: device
+tensors:
+  indexing: identity
+  noise_sharing: independent
+  noise_dtype: float32
+  buffer_dtype: float32
+  state_dtype: float32

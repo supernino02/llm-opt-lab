@@ -1,0 +1,10 @@
+evaluation:
+  generation:
+    max_response_length: 1024
+data:
+  train:
+    file: ../../data/countdown/train.parquet
+    max_samples: 500
+  validation:
+    file: ../../data/countdown/validation.parquet
+    max_samples: 500

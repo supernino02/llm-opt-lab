@@ -1,0 +1,138 @@
+data:
+  train:
+    file: ../../data/SUPER_GLUE/SST-2/train.parquet
+    max_samples: 256
+  validation:
+    file: ../../data/SUPER_GLUE/SST-2/validation.parquet
+    max_samples: 64
+experiment:
+  name: sst2-es-baseline
+  seed: 12345
+
+model:
+  id: Qwen/Qwen2.5-0.5B-Instruct
+  lora: null
+
+algorithm:
+  family: es
+  name: es_yulu
+  common:
+    num_steps: 10
+    population_size: 10
+    batch_size: 32
+    mini_batch_size: 16
+    epoch_aware_batching: true
+  configs:
+    greedy:
+      sigma: 0.0005
+    es_isotropic:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+    es_yulu:
+      learning_rate: 0.0005
+      learning_rate_decay: 1.0
+      sigma: 0.001
+    snes:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+      sigma_update_rate: 0.1
+      minimum_sigma: 1.0e-12
+      maximum_sigma: 1.0
+    snes_linear:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.0008
+      sigma_update_rate: 0.05
+    snes_zscore:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+      sigma_update_rate: 0.1
+      minimum_sigma: 1.0e-12
+      maximum_sigma: 1.0
+    snes_linear_zscore:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+      sigma_update_rate: 0.05
+    snes_permuted_zscore:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+      sigma_update_rate: 0.1
+      minimum_sigma: 1.0e-12
+      maximum_sigma: 1.0
+  sampling:
+    pairing: none
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+
+evaluation:
+  scorers:
+    - name: exact_match
+      weight: 1.0
+  timeout_seconds: 10
+  generation:
+    max_response_length: 8
+    temperature: 0.0
+    num_rollouts: 1
+runtime:
+  cpus: 6
+  gpus: 1
+  gpu_ids: null
+  deterministic: true
+  noise_generation: device
+  ray_object_store_memory: null
+  gpu_memory_utilization: null
+  vram_reserve_gib: 2.0
+
+tensors:
+  selection: {}
+  indexing: identity
+  noise_sharing: shared
+  noise_dtype: float32
+  anchor_model: false
+  model_dtype: float16
+  state_dtype: float32
+  buffer_dtype: float32
+  chunk_bytes: 32MB
+  chunk_max_entries: null
+
+checkpoint:
+  interval: 5
+  save_model: true
+  save_optimizer: true
+  retention: last_and_best
+  monitor: validation.reward_mean
+
+telemetry:
+  # Step diagnostics start after an update; weight/state snapshots include iteration 0.
+  step:
+    interval: 0
+  trained_parameters:
+    interval: 0
+  state:
+    histogram_interval: 0
+    histogram_intervals: {}
+  stdout: true
+  library_output: false
+  profile: "yes"
+  wandb:
+    enabled: false
+    project: null
+
+  training_batch:
+    interval: 1
+    verbose: false
+  validation:
+    interval: 5
+    seed: null
+    verbose: false
+  perturbations:
+    verbose: false
+
+storage:
+  artifact_root: ./

@@ -1,0 +1,37 @@
+# HELENE, published EMNLP 2025 Algorithms 1–2. See docs/HELENE_IMPLEMENTATION.md.
+algorithm:
+  name: helene
+  common:
+    population_size: 2
+    num_steps: 1000
+  sampling:
+    pairing: mirrored
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+  configs:
+    helene:
+      sigma: 0.001
+      learning_rate: 0.00001
+      learning_rate_decay: 1.0
+      beta1: 0.9
+      beta2: 0.99
+      annealing_steps: 1000
+      hessian_interval: 10
+      clipping_radius: 1.0
+      hessian_scale: 1.0
+      denominator_epsilon: 1.0e-8
+evaluation:
+  scorers:
+    - name: log_prob
+      weight: 1.0
+  generation:
+    num_rollouts: 1
+runtime:
+  noise_generation: device
+tensors:
+  indexing: identity
+  noise_sharing: independent
+  noise_dtype: float32
+  buffer_dtype: float32
+  state_dtype: float32

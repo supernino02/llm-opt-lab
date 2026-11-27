@@ -1,0 +1,97 @@
+data:
+  train:
+    file: ../../data/SUPER_GLUE/SST-2/train.parquet
+    max_samples: 256
+  validation:
+    file: ../../data/SUPER_GLUE/SST-2/validation.parquet
+    max_samples: 64
+experiment:
+  name: sst2-fo-baseline
+  seed: 12345
+
+model:
+  id: Qwen/Qwen2.5-0.5B-Instruct
+  lora:
+    path: null
+    alpha: 16
+    rank: 8
+algorithm:
+  family: fo
+  name: grpo
+  common:
+    num_steps: 10
+    per_device_train_batch_size: 1
+    gradient_accumulation_steps: 8
+    per_device_eval_batch_size: 8
+    learning_rate: 0.000005
+    weight_decay: 0.0
+    gradient_clip_norm: 1.0
+    warmup_ratio: 0.1
+    lr_scheduler_type: cosine
+    optimizer: adamw_torch
+    max_prompt_length: null
+    max_target_length: null
+    data_loader_workers: 0
+    gradient_checkpointing: false
+    attention_implementation: null
+    use_liger_kernel: false
+  configs:
+    grpo:
+      generation_batch_size: null
+      steps_per_generation: null
+      policy_iterations: 1
+      kl_coefficient: 0.04
+      clip_epsilon: 0.2
+      epsilon_high: null
+      scale_rewards: true
+      loss_type: bnpo
+      mask_truncated_completions: false
+      disable_dropout: false
+    sft:
+      packing: false
+      padding_free: false
+      pad_to_multiple_of: null
+
+evaluation:
+  scorers:
+    - name: exact_match
+      weight: 1.0
+  timeout_seconds: 10
+  generation:
+    max_response_length: 8
+    temperature: 1.0
+    num_rollouts: 8
+    top_p: 1.0
+    top_k: null
+    min_p: null
+    repetition_penalty: 1.0
+runtime:
+  cpus: 16
+  gpus: 1
+  gpu_ids: null
+  deterministic: true
+
+tensors:
+  model_dtype: float16
+
+checkpoint:
+  interval: 5
+  retention: last
+
+telemetry:
+  logging_interval: 1
+  stdout: true
+  library_output: false
+  wandb:
+    enabled: false
+    project: null
+  training_batch:
+    interval: 0
+    verbose: false
+  validation:
+    interval: 5
+    seed: null
+    verbose: false
+
+storage:
+  artifact_root: ../../artifacts/runs

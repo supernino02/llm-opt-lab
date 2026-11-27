@@ -1,0 +1,43 @@
+experiment:
+  name: trajectory-density
+  seed: 123456
+source:
+  run_dir: null
+  prefer_saved_checkpoints: true
+replay:
+  mode: recorded
+  reuse_resident_anchor: true
+anchors:
+  start: 0
+  stop: null
+  stride: 25
+sampling:
+  points: 1000
+  seed_policy: shared
+  scale:
+    mode: optimizer
+    sigma: null
+task:
+  name: null
+  split: train
+  max_samples: null
+evaluation:
+  scorers: null
+  mini_batch_size: 100
+  temperature: 0.0
+  num_rollouts: 1
+  timeout_seconds: 10
+tensors:
+  anchor_model: true
+runtime:
+  cpus: 6
+  gpus: 2
+  gpu_ids: null
+  ray_object_store_memory: null
+  gpu_memory_utilization: null
+  vram_reserve_gib: 2.0
+telemetry:
+  stdout: true
+  library_output: false
+storage:
+  artifact_root: ../../output

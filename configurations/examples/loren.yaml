@@ -1,0 +1,38 @@
+# Released author implementation, including per-candidate momentum and decay.
+# Complete tensors are required; workspace can exceed chunk_max_entries.
+algorithm:
+  name: loren
+  common:
+    population_size: 6
+  configs:
+    loren:
+      sigma: 0.001
+      learning_rate: 0.00001
+      learning_rate_decay: 1.0
+      sigma_update_rate: 0.001
+      damping: 0.1
+      beta1: 0.9
+      weight_decay: 0.01
+      initialization_seed: 12345
+  sampling:
+    pairing: none
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+
+tensors:
+  model_dtype: float32
+  indexing: identity
+  noise_sharing: independent
+  chunk_max_entries: 1048576
+  state_dtype: float32
+  buffer_dtype: float32
+  noise_dtype: float32
+
+runtime:
+  noise_generation: device
+
+evaluation:
+  scorers:
+    - name: log_prob
+      weight: 1.0

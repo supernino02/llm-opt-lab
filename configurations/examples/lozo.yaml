@@ -1,0 +1,27 @@
+# Merge with configurations/default/es.yaml.
+# The runtime rounds this budget down to complete rows for each matrix.
+algorithm:
+  name: lozo
+  common:
+    population_size: 2
+  configs:
+    lozo:
+      sigma: 0.001
+      learning_rate: 0.000001
+      learning_rate_decay: 1.0
+      rank: 4
+      sampling_interval: 50
+      initialization_seed: 12345
+  sampling:
+    pairing: mirrored
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+runtime:
+  noise_generation: device
+tensors:
+  indexing: identity
+  chunk_max_entries: 1048576
+  noise_dtype: float32
+  buffer_dtype: float32
+  state_dtype: float32

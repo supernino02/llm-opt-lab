@@ -1,0 +1,47 @@
+data:
+  train:
+    file: ../../../data/countdown/train.parquet
+  validation:
+    file: ../../../data/countdown/validation.parquet
+
+experiment:
+  name: countdown-es-and-snes
+  seed: 123456
+source:
+  run_dir: null  # Supply source.run_dir on the command line.
+  prefer_saved_checkpoints: true
+anchors:
+  start: 0
+  stop: 400
+  stride: 2
+sampling:
+  points: 1000
+  seed_policy: shared
+  scale:
+    mode: optimizer
+    sigma: null
+task:
+  name: countdown
+  split: train
+  max_samples: 100
+evaluation:
+  max_response_length: 1024
+  scorers: null
+  mini_batch_size: 100
+  temperature: 0.0
+  num_rollouts: 1
+  timeout_seconds: 10
+tensors:
+  anchor_model: true
+runtime:
+  cpus: 16
+  gpus: 4
+  gpu_ids: null
+  ray_object_store_memory: null
+  gpu_memory_utilization: null
+  vram_reserve_gib: 5.0
+telemetry:
+  stdout: true
+  library_output: false
+storage:
+  artifact_root: ../../output

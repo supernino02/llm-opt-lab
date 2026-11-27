@@ -1,0 +1,599 @@
+{
+  "$defs": {
+    "Anchors": {
+      "additionalProperties": false,
+      "properties": {
+        "start": {
+          "default": 0,
+          "description": "First anchor to measure; preceding transitions are still replayed.",
+          "minimum": 0,
+          "title": "Start",
+          "type": "integer"
+        },
+        "stop": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Last anchor to measure, inclusive; null selects the last committed source anchor.",
+          "title": "Stop"
+        },
+        "stride": {
+          "default": 1,
+          "description": "Measure every N anchors; optimizer still advances through intervening steps.",
+          "exclusiveMinimum": 0,
+          "title": "Stride",
+          "type": "integer"
+        }
+      },
+      "title": "Anchors",
+      "type": "object"
+    },
+    "DataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "train": {
+          "$ref": "#/$defs/TrainingDataConfig",
+          "description": "Prepared training file and record limit."
+        },
+        "validation": {
+          "$ref": "#/$defs/ValidationDataConfig",
+          "description": "Optional prepared validation file and record limit."
+        }
+      },
+      "required": [
+        "train"
+      ],
+      "title": "DataConfig",
+      "type": "object"
+    },
+    "Evaluation": {
+      "additionalProperties": false,
+      "properties": {
+        "max_response_length": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Maximum generated tokens per response. Null inherits the source run setting.",
+          "title": "Max Response Length"
+        },
+        "mini_batch_size": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": 32,
+          "description": "Dataset prompts per inference request, NOT perturbations; -1 means entire selected dataset; final batch can be smaller.",
+          "minimum": -1,
+          "title": "Mini Batch Size",
+          "type": "integer"
+        },
+        "num_rollouts": {
+          "default": 1,
+          "description": "Responses per prompt; more than one requires positive temperature.",
+          "exclusiveMinimum": 0,
+          "title": "Num Rollouts",
+          "type": "integer"
+        },
+        "scorers": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ScorerConfig"
+              },
+              "minItems": 1,
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registered scorer names and positive weights, normalized to sum to one; null inherits source scorers.",
+          "title": "Scorers"
+        },
+        "temperature": {
+          "default": 0,
+          "description": "Generation sampling temperature; zero selects greedy decoding.",
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "timeout_seconds": {
+          "default": 10,
+          "description": "Per-sample scorer timeout in seconds, not generation/job timeout.",
+          "exclusiveMinimum": 0,
+          "title": "Timeout Seconds",
+          "type": "integer"
+        }
+      },
+      "title": "Evaluation",
+      "type": "object"
+    },
+    "Experiment": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "default": "trajectory-density",
+          "description": "Collection directory name beneath storage.artifact_root.",
+          "pattern": "^[a-zA-Z0-9][a-zA-Z0-9_.-]*$",
+          "title": "Name",
+          "type": "string"
+        },
+        "seed": {
+          "default": 123456,
+          "description": "Measurement seed; does not replace source model/optimizer initialization seed.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "title": "Experiment",
+      "type": "object"
+    },
+    "Replay": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "recorded",
+          "description": "Recorded worker blocks or ideal anchor-based algebra, starting from a saved/resident anchor.",
+          "enum": [
+            "recorded",
+            "algebraic"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "reuse_resident_anchor": {
+          "default": true,
+          "description": "Reuse a clean resident model and optimizer anchor when newer than usable disk checkpoints. False starts from saved artifacts or initialization.",
+          "title": "Reuse Resident Anchor",
+          "type": "boolean"
+        }
+      },
+      "title": "Replay",
+      "type": "object"
+    },
+    "Runtime": {
+      "additionalProperties": false,
+      "properties": {
+        "cpus": {
+          "default": 6,
+          "description": "Physical CPU budget, at least the GPU count.",
+          "exclusiveMinimum": 0,
+          "title": "Cpus",
+          "type": "integer"
+        },
+        "gpu_ids": {
+          "anyOf": [
+            {
+              "items": {
+                "type": "integer"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional unique nonnegative physical GPU IDs; length must equal gpus.",
+          "title": "Gpu Ids"
+        },
+        "gpu_memory_utilization": {
+          "anyOf": [
+            {
+              "exclusiveMaximum": 1,
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "vLLM GPU-memory fraction; null derives a safe value including optimizer workspace.",
+          "title": "Gpu Memory Utilization"
+        },
+        "gpus": {
+          "default": 2,
+          "description": "One full-model inference engine per GPU.",
+          "exclusiveMinimum": 0,
+          "title": "Gpus",
+          "type": "integer"
+        },
+        "ray_object_store_memory": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Ray object-store bytes; null uses shared runtime default.",
+          "title": "Ray Object Store Memory"
+        },
+        "vram_reserve_gib": {
+          "default": 2,
+          "description": "Additional GPU memory reserved outside planned workload, in GiB.",
+          "minimum": 0,
+          "title": "Vram Reserve Gib",
+          "type": "number"
+        }
+      },
+      "title": "Runtime",
+      "type": "object"
+    },
+    "Sampling": {
+      "additionalProperties": false,
+      "properties": {
+        "points": {
+          "default": 1000,
+          "description": "K independent Gaussian perturbations per measured anchor; baseline is additional.",
+          "exclusiveMinimum": 0,
+          "maximum": 1000000,
+          "title": "Points",
+          "type": "integer"
+        },
+        "scale": {
+          "$ref": "#/$defs/Scale",
+          "description": "Exactly one neighborhood scale; no normalization or optimizer subspace restriction."
+        },
+        "seed_policy": {
+          "default": "shared",
+          "description": "Reuse standard-normal directions across anchors or derive a fresh set per anchor.",
+          "enum": [
+            "shared",
+            "independent"
+          ],
+          "title": "Seed Policy",
+          "type": "string"
+        }
+      },
+      "title": "Sampling",
+      "type": "object"
+    },
+    "Scale": {
+      "additionalProperties": false,
+      "properties": {
+        "mode": {
+          "default": "fixed",
+          "description": "Fixed scalar Gaussian standard deviation or live scalar/elementwise optimizer sigma.",
+          "enum": [
+            "fixed",
+            "optimizer"
+          ],
+          "title": "Mode",
+          "type": "string"
+        },
+        "sigma": {
+          "anyOf": [
+            {
+              "exclusiveMinimum": 0,
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": 0.0008,
+          "description": "Positive finite Gaussian standard deviation for fixed mode; must be null for optimizer mode.",
+          "title": "Sigma"
+        }
+      },
+      "title": "Scale",
+      "type": "object"
+    },
+    "ScorerConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Registered scorer used for rewards or evaluation.",
+          "title": "Name",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "const": -1,
+              "type": "integer"
+            }
+          ],
+          "default": 1.0,
+          "description": "Non-negative reward weight, normalized over positive weights. 0 keeps diagnostics in every scope; -1 evaluates diagnostics only for scheduled training_batch/validation, not optimization rollouts.",
+          "title": "Weight"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ScorerConfig",
+      "type": "object"
+    },
+    "Source": {
+      "additionalProperties": false,
+      "properties": {
+        "prefer_saved_checkpoints": {
+          "default": true,
+          "description": "Load each available model.pt/optimizer.pt independently instead of replaying that component.",
+          "title": "Prefer Saved Checkpoints",
+          "type": "boolean"
+        },
+        "run_dir": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Existing ES run containing config.yaml and model_tree.json; required for execution. Relative to declaring YAML layer.",
+          "title": "Run Dir"
+        }
+      },
+      "title": "Source",
+      "type": "object"
+    },
+    "Storage": {
+      "additionalProperties": false,
+      "description": "Artifact location; every collection requires a fresh directory.",
+      "properties": {
+        "artifact_root": {
+          "description": "Root directory for run artifacts; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Artifact Root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_root"
+      ],
+      "title": "Storage",
+      "type": "object"
+    },
+    "Task": {
+      "additionalProperties": false,
+      "properties": {
+        "max_samples": {
+          "anyOf": [
+            {
+              "anyOf": [
+                {
+                  "const": -1
+                },
+                {
+                  "minimum": 1
+                }
+              ],
+              "minimum": -1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Loaded prefix size; -1 uses all examples; null inherits the selected source split limit.",
+          "title": "Max Samples"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Registered evaluation task; null inherits source task. A different task requires explicit max_samples.",
+          "title": "Name"
+        },
+        "split": {
+          "default": "train",
+          "description": "Only training or validation split is supported.",
+          "enum": [
+            "train",
+            "validation"
+          ],
+          "title": "Split",
+          "type": "string"
+        }
+      },
+      "title": "Task",
+      "type": "object"
+    },
+    "Telemetry": {
+      "additionalProperties": false,
+      "properties": {
+        "library_output": {
+          "default": false,
+          "description": "Allow third-party library output; requires stdout.",
+          "title": "Library Output",
+          "type": "boolean"
+        },
+        "stdout": {
+          "default": true,
+          "description": "Print collection progress to standard output.",
+          "title": "Stdout",
+          "type": "boolean"
+        }
+      },
+      "title": "Telemetry",
+      "type": "object"
+    },
+    "Tensors": {
+      "additionalProperties": false,
+      "properties": {
+        "anchor_model": {
+          "default": true,
+          "description": "Use the shared exact model-dtype GPU anchor; false retains CPU snapshots. Noise and other tensor dtypes inherit the source ES run.",
+          "title": "Anchor Model",
+          "type": "boolean"
+        }
+      },
+      "title": "Tensors",
+      "type": "object"
+    },
+    "TrainingDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "One prepared training file; relative paths use the YAML layer declaring it. Its data_source identifies the task.",
+          "format": "path",
+          "title": "File",
+          "type": "string"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum training records to load; -1 loads the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "TrainingDataConfig",
+      "type": "object"
+    },
+    "ValidationDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One prepared validation file; null means no validation split. Relative paths use the declaring YAML layer.",
+          "title": "File"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum validation records per pass; -1 uses the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "title": "ValidationDataConfig",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "anchors": {
+      "$ref": "#/$defs/Anchors",
+      "description": "Inclusive measurement range; all required transitions are replayed."
+    },
+    "data": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/DataConfig"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "description": "Prepared files and split limits. Null inherits the source run data settings."
+    },
+    "evaluation": {
+      "$ref": "#/$defs/Evaluation",
+      "description": "Scorers, prompt mini-batches and decoding."
+    },
+    "experiment": {
+      "$ref": "#/$defs/Experiment",
+      "description": "Collection identity and measurement randomness."
+    },
+    "replay": {
+      "$ref": "#/$defs/Replay",
+      "description": "Reconstruction mode and resident-anchor reuse."
+    },
+    "runtime": {
+      "$ref": "#/$defs/Runtime",
+      "description": "Placement and memory controls; replay dtypes/backend remain inherited."
+    },
+    "sampling": {
+      "$ref": "#/$defs/Sampling",
+      "description": "Gaussian neighborhood sampling only; no density statistics."
+    },
+    "source": {
+      "$ref": "#/$defs/Source",
+      "description": "Read-only recorded ES experiment."
+    },
+    "storage": {
+      "$ref": "#/$defs/Storage",
+      "description": "Artifact parent; each collection requires a new output directory."
+    },
+    "task": {
+      "$ref": "#/$defs/Task",
+      "description": "Fixed dataset used for all measured models."
+    },
+    "telemetry": {
+      "$ref": "#/$defs/Telemetry",
+      "description": "Console output only; no W&B or profiler artifacts."
+    },
+    "tensors": {
+      "$ref": "#/$defs/Tensors",
+      "description": "Anchor storage; replay dtypes remain inherited from the source ES run."
+    }
+  },
+  "required": [
+    "storage"
+  ],
+  "title": "Collection",
+  "type": "object"
+}

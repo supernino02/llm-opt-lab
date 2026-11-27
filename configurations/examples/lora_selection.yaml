@@ -1,0 +1,16 @@
+# ES overlay: create and evolve attention adapters only in the last quarter.
+# Merge with an ES base and dataset overlay; placement inherits training selection.
+model:
+  lora:
+    path: null
+    rank: 8
+    alpha: 16
+tensors:
+  selection:
+    min_depth: "75%"
+    max_depth: "100%"
+    include_types:
+      - attention.*
+  indexing: identity
+telemetry:
+  profile: verbose
