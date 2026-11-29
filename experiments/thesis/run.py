@@ -71,7 +71,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list").add_argument(
-        "section", choices=("6.1", "6.2", "6.3"), nargs="?"
+        "section", choices=("6.1", "6.2", "6.3", "6.4"), nargs="?"
     )
     for action in ("show", "local", "slurm"):
         sub = actions.add_parser(action)

@@ -1,0 +1,288 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/sst-5/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/sst-5/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    lora: null
+  algorithm:
+    family: es
+    common:
+      num_steps: 1000
+      batch_size: 256
+      epoch_aware_batching: true
+    sampling:
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    timeout_seconds: 10
+    generation:
+      max_response_length: 8
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 6
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    buffer_dtype: float32
+    noise_dtype: float32
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 10
+      verbose: false
+    validation:
+      interval: 10
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    trained_parameters:
+      interval: 10
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  sst5-05b:
+    model.id: Qwen/Qwen2.5-0.5B-Instruct
+    algorithm.common.mini_batch_size: 256
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    runtime.vram_reserve_gib: 0.5
+    tensors.state_dtype: float32
+    tensors.anchor_model: true
+    telemetry.step.interval: 10000
+  sst5-15b:
+    model.id: Qwen/Qwen2.5-1.5B-Instruct
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: exact_match
+      weight: -1.0
+    runtime.vram_reserve_gib: 0.0
+    tensors.state_dtype: float16
+    tensors.anchor_model: false
+    telemetry.step.interval: 10
+  sst5-3b:
+    model.id: Qwen/Qwen2.5-3B-Instruct
+    algorithm.common.mini_batch_size: 256
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: exact_match
+      weight: -1.0
+    runtime.gpus: 2
+    runtime.vram_reserve_gib: 0.0
+    tensors.state_dtype: float16
+    tensors.anchor_model: false
+    telemetry.step.interval: 10000
+  hizoo:
+    algorithm.name: hizoo
+    algorithm.common.population_size: 3
+    algorithm.configs.hizoo.sigma: 0.001
+    algorithm.configs.hizoo.learning_rate: 5.0e-06
+    algorithm.configs.hizoo.learning_rate_decay: 1.0
+    algorithm.configs.hizoo.hessian_smoothing: 1.0e-08
+    algorithm.sampling.pairing: mirrored_with_anchor
+  hizoo_scalar:
+    algorithm.name: hizoo_scalar
+    algorithm.common.population_size: 3
+    algorithm.configs.hizoo_scalar.sigma: 0.001
+    algorithm.configs.hizoo_scalar.learning_rate: 5.0e-06
+    algorithm.configs.hizoo_scalar.learning_rate_decay: 1.0
+    algorithm.configs.hizoo_scalar.hessian_smoothing: 1.0e-08
+    algorithm.sampling.pairing: mirrored_with_anchor
+  mezo_lr1e-6:
+    algorithm.name: mezo
+    algorithm.common.population_size: 2
+    algorithm.configs.mezo.sigma: 0.001
+    algorithm.configs.mezo.learning_rate: 1.0e-06
+    algorithm.configs.mezo.learning_rate_decay: 1.0
+    algorithm.sampling.pairing: mirrored
+  mezo_lr5e-6:
+    algorithm.name: mezo
+    algorithm.common.population_size: 2
+    algorithm.configs.mezo.sigma: 0.001
+    algorithm.configs.mezo.learning_rate: 5.0e-06
+    algorithm.configs.mezo.learning_rate_decay: 1.0
+    algorithm.sampling.pairing: mirrored
+  mezo_scheduled:
+    algorithm.name: mezo
+    algorithm.common.population_size: 2
+    algorithm.configs.mezo.sigma: 0.001
+    algorithm.configs.mezo.learning_rate: 5.0e-06
+    algorithm.configs.mezo.learning_rate_decay: 0.99932523
+    algorithm.sampling.pairing: mirrored
+cases:
+  s64-sst5-05b-hizoo:
+    family: hizoo-sst5
+    arm: hizoo
+    task: sst5
+    job: 467231
+    use:
+    - sst5-05b
+    - hizoo
+    set:
+      runtime.gpus: 3
+  s64-sst5-05b-hizoo-scalar:
+    family: hizoo-sst5
+    arm: hizoo_scalar
+    task: sst5
+    job: 467239
+    use:
+    - sst5-05b
+    - hizoo_scalar
+    set:
+      runtime.gpus: 3
+  s64-sst5-05b-mezo-lr1e-6:
+    family: hizoo-sst5
+    arm: mezo_lr1e-6
+    task: sst5
+    source_job: 468005
+    origin: configuration from seed 159, reseeded to 123
+    use:
+    - sst5-05b
+    - mezo_lr1e-6
+    set:
+      runtime.gpus: 2
+  s64-sst5-05b-mezo-lr5e-6:
+    family: hizoo-sst5
+    arm: mezo_lr5e-6
+    task: sst5
+    source_job: 468126
+    origin: configuration from seed 159, reseeded to 123
+    use:
+    - sst5-05b
+    - mezo_lr5e-6
+    set:
+      runtime.gpus: 2
+  s64-sst5-05b-mezo-scheduled:
+    family: hizoo-sst5
+    arm: mezo_scheduled
+    task: sst5
+    source_job: 468007
+    origin: configuration from seed 159, reseeded to 123
+    use:
+    - sst5-05b
+    - mezo_scheduled
+    set:
+      runtime.gpus: 2
+  s64-sst5-15b-hizoo:
+    family: hizoo-sst5
+    arm: hizoo
+    task: sst5
+    job: 470987
+    use:
+    - sst5-15b
+    - hizoo
+    set:
+      algorithm.common.mini_batch_size: 256
+      runtime.gpus: 3
+  s64-sst5-15b-mezo-lr1e-6:
+    family: hizoo-sst5
+    arm: mezo_lr1e-6
+    task: sst5
+    job: 471050
+    use:
+    - sst5-15b
+    - mezo_lr1e-6
+    set:
+      algorithm.common.mini_batch_size: 512
+      runtime.gpus: 2
+  s64-sst5-15b-mezo-lr5e-6:
+    family: hizoo-sst5
+    arm: mezo_lr5e-6
+    task: sst5
+    job: 471110
+    use:
+    - sst5-15b
+    - mezo_lr5e-6
+    set:
+      algorithm.common.mini_batch_size: 512
+      runtime.gpus: 2
+  s64-sst5-15b-mezo-scheduled:
+    family: hizoo-sst5
+    arm: mezo_scheduled
+    task: sst5
+    job: 471092
+    use:
+    - sst5-15b
+    - mezo_scheduled
+    set:
+      algorithm.common.mini_batch_size: 512
+      runtime.gpus: 2
+  s64-sst5-3b-hizoo:
+    family: hizoo-sst5
+    arm: hizoo
+    task: sst5
+    job: 468798
+    use:
+    - sst5-3b
+    - hizoo
+  s64-sst5-3b-hizoo-scalar:
+    family: hizoo-sst5
+    arm: hizoo_scalar
+    task: sst5
+    job: 468734
+    use:
+    - sst5-3b
+    - hizoo_scalar
+  s64-sst5-3b-mezo-lr1e-6:
+    family: hizoo-sst5
+    arm: mezo_lr1e-6
+    task: sst5
+    job: 468741
+    use:
+    - sst5-3b
+    - mezo_lr1e-6
+  s64-sst5-3b-mezo-lr5e-6:
+    family: hizoo-sst5
+    arm: mezo_lr5e-6
+    task: sst5
+    job: 468753
+    use:
+    - sst5-3b
+    - mezo_lr5e-6
+  s64-sst5-3b-mezo-scheduled:
+    family: hizoo-sst5
+    arm: mezo_scheduled
+    task: sst5
+    job: 468749
+    use:
+    - sst5-3b
+    - mezo_scheduled

@@ -1,0 +1,177 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/RTE/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/RTE/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    lora: null
+  algorithm:
+    family: es
+    common:
+      batch_size: 256
+      mini_batch_size: 256
+      epoch_aware_batching: true
+    sampling:
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: rte
+      weight: -1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      verbose: false
+    validation:
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    step:
+      interval: 0
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 50
+      histogram_intervals:
+        schedule: 0
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  rte-05b:
+    model.id: Qwen/Qwen2.5-0.5B-Instruct
+    algorithm.common.num_steps: 1365
+    tensors.anchor_model: true
+    telemetry.training_batch.interval: 5
+    telemetry.validation.interval: 5
+  rte-3b:
+    model.id: Qwen/Qwen2.5-3B-Instruct
+    algorithm.common.num_steps: 512
+    tensors.anchor_model: false
+    telemetry.training_batch.interval: 8
+    telemetry.validation.interval: 8
+  hizoo:
+    algorithm.name: hizoo_traced
+    algorithm.common.population_size: 3
+    algorithm.configs.hizoo_traced.sigma: 0.001
+    algorithm.configs.hizoo_traced.learning_rate: 1.0e-06
+    algorithm.configs.hizoo_traced.learning_rate_decay: 1.0
+    algorithm.configs.hizoo_traced.hessian_smoothing: 1.0e-08
+    algorithm.sampling.pairing: mirrored_with_anchor
+    runtime.cpus: 6
+    runtime.gpus: 3
+  hizoo_permuted:
+    algorithm.name: hizoo_permuted
+    algorithm.common.population_size: 3
+    algorithm.configs.hizoo_permuted.sigma: 0.001
+    algorithm.configs.hizoo_permuted.learning_rate: 1.0e-06
+    algorithm.configs.hizoo_permuted.learning_rate_decay: 1.0
+    algorithm.configs.hizoo_permuted.hessian_smoothing: 1.0e-08
+    algorithm.configs.hizoo_permuted.permutation_seed: 12345.0
+    algorithm.sampling.pairing: mirrored_with_anchor
+    runtime.cpus: 6
+    runtime.gpus: 3
+  mezo_constant:
+    algorithm.name: mezo
+    algorithm.common.population_size: 2
+    algorithm.configs.mezo.sigma: 0.001
+    algorithm.configs.mezo.learning_rate: 1.0e-06
+    algorithm.configs.mezo.learning_rate_decay: 1.0
+    algorithm.sampling.pairing: mirrored
+    runtime.cpus: 4
+    runtime.gpus: 2
+cases:
+  s64-rte-05b-hizoo:
+    family: hizoo-rte
+    arm: hizoo
+    task: rte
+    job: 477732
+    use:
+    - rte-05b
+    - hizoo
+  s64-rte-05b-hizoo-permuted:
+    family: hizoo-rte
+    arm: hizoo_permuted
+    task: rte
+    job: 477734
+    use:
+    - rte-05b
+    - hizoo_permuted
+  s64-rte-05b-mezo-constant:
+    family: hizoo-rte
+    arm: mezo_constant
+    task: rte
+    job: 477740
+    use:
+    - rte-05b
+    - mezo_constant
+  s64-rte-3b-hizoo:
+    family: hizoo-rte
+    arm: hizoo
+    task: rte
+    job: 477733
+    use:
+    - rte-3b
+    - hizoo
+  s64-rte-3b-hizoo-permuted:
+    family: hizoo-rte
+    arm: hizoo_permuted
+    task: rte
+    job: 477735
+    use:
+    - rte-3b
+    - hizoo_permuted
+  s64-rte-3b-mezo-constant:
+    family: hizoo-rte
+    arm: mezo_constant
+    task: rte
+    job: 477741
+    use:
+    - rte-3b
+    - mezo_constant

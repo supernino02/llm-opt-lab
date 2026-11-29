@@ -1,0 +1,1523 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/sst-5/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/sst-5/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    common:
+      num_steps: 128
+      population_size: 32
+      batch_size: 256
+      mini_batch_size: 256
+      epoch_aware_batching: true
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    scorers:
+    - name: log_prob
+      weight: 1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 8
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 8
+    gpus: 4
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+    noise_generation: device_agnostic
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    anchor_model: true
+    chunk_bytes: 32MB
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: false
+    validation:
+      interval: 1
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  es_isotropic:
+    algorithm.name: es_isotropic
+    algorithm.configs.es_isotropic.learning_rate_decay: 1.0
+  snes:
+    algorithm.name: snes
+    algorithm.configs.snes.learning_rate_decay: 1.0
+    algorithm.configs.snes.minimum_sigma: 1.0e-12
+cases:
+  s64-sweep-es-lr0.25-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440207
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 0.25
+  s64-sweep-es-lr0.25-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440208
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 0.25
+  s64-sweep-es-lr0.25-s0.001:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440209
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.001
+      algorithm.configs.es_isotropic.learning_rate: 0.25
+  s64-sweep-es-lr0.25-s0.002:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440210
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.002
+      algorithm.configs.es_isotropic.learning_rate: 0.25
+  s64-sweep-es-lr0.5-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440211
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 0.5
+  s64-sweep-es-lr0.5-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440212
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 0.5
+  s64-sweep-es-lr0.5-s0.001:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440213
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.001
+      algorithm.configs.es_isotropic.learning_rate: 0.5
+  s64-sweep-es-lr0.5-s0.002:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440214
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.002
+      algorithm.configs.es_isotropic.learning_rate: 0.5
+  s64-sweep-es-lr0.75-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440215
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 0.75
+  s64-sweep-es-lr0.75-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440216
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 0.75
+  s64-sweep-es-lr0.75-s0.001:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440217
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.001
+      algorithm.configs.es_isotropic.learning_rate: 0.75
+  s64-sweep-es-lr0.75-s0.002:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440218
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.002
+      algorithm.configs.es_isotropic.learning_rate: 0.75
+  s64-sweep-es-lr1-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440219
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s64-sweep-es-lr1-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440220
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s64-sweep-es-lr1-s0.001:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440221
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.001
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s64-sweep-es-lr1-s0.002:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 440222
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.002
+      algorithm.configs.es_isotropic.learning_rate: 1.0
+  s64-sweep-es-lr1.25-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441250
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 1.25
+  s64-sweep-es-lr1.25-s0.000375:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441251
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.000375
+      algorithm.configs.es_isotropic.learning_rate: 1.25
+  s64-sweep-es-lr1.25-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441253
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 1.25
+  s64-sweep-es-lr1.25-s0.00075:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441254
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00075
+      algorithm.configs.es_isotropic.learning_rate: 1.25
+  s64-sweep-es-lr1.5-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441255
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 1.5
+  s64-sweep-es-lr1.5-s0.000375:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441256
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.000375
+      algorithm.configs.es_isotropic.learning_rate: 1.5
+  s64-sweep-es-lr1.5-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441257
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 1.5
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr1.5-s0.00075:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441258
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00075
+      algorithm.configs.es_isotropic.learning_rate: 1.5
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr2-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441259
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 2.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr2-s0.000375:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441260
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.000375
+      algorithm.configs.es_isotropic.learning_rate: 2.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr2-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441261
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 2.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr2-s0.00075:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441262
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00075
+      algorithm.configs.es_isotropic.learning_rate: 2.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr3-s0.00025:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441263
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00025
+      algorithm.configs.es_isotropic.learning_rate: 3.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr3-s0.000375:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441264
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.000375
+      algorithm.configs.es_isotropic.learning_rate: 3.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr3-s0.0005:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441265
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.0005
+      algorithm.configs.es_isotropic.learning_rate: 3.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-es-lr3-s0.00075:
+    family: snes-sweep
+    arm: es_isotropic
+    task: sst5
+    job: 441266
+    use:
+    - es_isotropic
+    set:
+      algorithm.configs.es_isotropic.sigma: 0.00075
+      algorithm.configs.es_isotropic.learning_rate: 3.0
+      tensors.noise_sharing: shared
+      tensors.chunk_max_entries: null
+  s64-sweep-snes-lr0.25-s0.00025-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440324
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.00025-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440325
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.00025-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440326
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.00025-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440327
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.0005-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440328
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.0005-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440329
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.0005-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440330
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.0005-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440331
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.001-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440332
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.001-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440333
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.001-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440335
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.002-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440359
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.002-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440361
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.002-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440362
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.25-s0.002-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440363
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.25
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.00025-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440380
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.00025-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440381
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.00025-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440394
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.00025-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440395
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.0005-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440396
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.0005-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440397
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.0005-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440406
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.0005-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440412
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.001-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440415
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.001-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440418
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.001-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440420
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.001-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440421
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.002-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440424
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.002-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440425
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.002-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440431
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.5-s0.002-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440432
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.5
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.00025-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440436
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.00025-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440437
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.00025-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440438
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.00025-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440439
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.0005-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440440
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.0005-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440441
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.0005-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440442
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.0005-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440444
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.001-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440445
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.001-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440446
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.001-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440454
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.001-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440455
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.002-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440458
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.002-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440459
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.002-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440461
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr0.75-s0.002-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440462
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 0.75
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.00025-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440463
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.00025-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440464
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.00025-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440472
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.00025-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440473
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.00025
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.0005-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440474
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.0005-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440477
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.0005-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440478
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.0005-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440480
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.0005-max1-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440609
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.0005-max1-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440610
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.0005-max1-eta0.5:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440611
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.5
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.001-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440508
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.001-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440509
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.001-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440510
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.001-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440514
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.001-max1-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440614
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.001-max1-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440615
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.001-max1-eta0.5:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440616
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.5
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.001-max1-eta0.75:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440624
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.75
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.001-max1-eta1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440636
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 1.0
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1-s0.002-max0.001-eta0.001:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440515
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.001
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.002-max0.001-eta0.01:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440516
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.01
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.002-max0.001-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440520
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1-s0.002-max0.001-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440521
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.002
+      algorithm.configs.snes.learning_rate: 1.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 0.001
+  s64-sweep-snes-lr1.5-s0.0005-max1-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440637
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.0005-max1-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440638
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.0005-max1-eta0.5:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440639
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.5
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.0005-max1-eta0.75:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440640
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.75
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.0005-max1-eta1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440641
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 1.0
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.001-max1-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440642
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.001-max1-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440652
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.001-max1-eta0.5:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440653
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.5
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.001-max1-eta0.75:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440654
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 0.75
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr1.5-s0.001-max1-eta1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440655
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 1.5
+      algorithm.configs.snes.sigma_update_rate: 1.0
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.0005-max1-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440677
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.0005-max1-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440691
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.0005-max1-eta0.5:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440692
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.5
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.0005-max1-eta0.75:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440693
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.75
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.0005-max1-eta1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440696
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.0005
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 1.0
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.001-max1-eta0.05:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440726
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.05
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.001-max1-eta0.1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440769
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.1
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.001-max1-eta0.5:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440785
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.5
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.001-max1-eta0.75:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440786
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 0.75
+      algorithm.configs.snes.maximum_sigma: 1.0
+  s64-sweep-snes-lr2-s0.001-max1-eta1:
+    family: snes-sweep
+    arm: snes
+    task: sst5
+    job: 440787
+    use:
+    - snes
+    set:
+      algorithm.configs.snes.sigma: 0.001
+      algorithm.configs.snes.learning_rate: 2.0
+      algorithm.configs.snes.sigma_update_rate: 1.0
+      algorithm.configs.snes.maximum_sigma: 1.0
