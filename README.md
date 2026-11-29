@@ -6,7 +6,8 @@ pipeline runs SFT and GRPO with Transformers and TRL. Both use the same prepared
 record format, task definitions, and evaluation metrics.
 
 On the `thesis-configs` branch, the [thesis reproduction guide](experiments/thesis/README.md)
-explains how to regenerate the tables and figures for §§6.1–6.4 or launch a seed-123 run.
+lists the seed-123 configurations for §§6.1–6.5, includes the benchmark results from Table B.3,
+and explains how to regenerate the tables and figures for §§6.1–6.4.
 
 ## Prepare the data
 

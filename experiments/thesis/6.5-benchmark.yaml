@@ -1,0 +1,128 @@
+# Table B.1. Every grid below applies to each task and each model, with run seed 123.
+tasks:
+  snli: {data: SUPER_GLUE/SNLI, score: snli, validation: 1024, tokens: 16, mini_batch: {05b: 512, 15b: 512, 3b: 256}}
+  sst5: {data: SUPER_GLUE/sst-5, score: exact_match, validation: 1024, tokens: 8, mini_batch: {05b: 256, 15b: 256, 3b: 256}}
+  trec: {data: SUPER_GLUE/trec, score: trec, validation: 1024, tokens: 16, mini_batch: {05b: 512, 15b: 512, 3b: 256}}
+  copa: {data: balanced_copa, score: copa_correctness, validation: 500, tokens: 1024, mini_batch: {05b: 256, 15b: 256, 3b: 128}}
+models: {05b: 0.5B, 15b: 1.5B, 3b: 3B}
+# HiZOO uses one mirrored pair plus an anchor at each MeZO step.
+steps:
+  small: {pair: 1365, population: 85, greedy: 680, sft: 100}
+  large: {pair: 512, population: 32, greedy: 256, sft: 100}
+  sst5: {pair: 1000, population: 62, greedy: 500, sft: 100}
+methods:
+  mezo:
+    strategy: mezo
+    budget: pair
+    population: 2
+    pairing: mirrored
+    fixed: {sigma: 0.001, learning_rate_decay: 1.0}
+    grid: {learning_rate: &mezo_rates [1.0e-7, 5.0e-7, 1.0e-6, 5.0e-6, 1.0e-5]}
+  hizoo:
+    strategy: hizoo
+    budget: pair
+    population: 3
+    pairing: mirrored_with_anchor
+    fixed: &hizoo_settings {sigma: 0.001, hessian_smoothing: 1.0e-8, learning_rate_decay: 1.0}
+    grid: {learning_rate: *mezo_rates}
+  hizoo-scalar:
+    strategy: hizoo_scalar
+    budget: pair
+    population: 3
+    pairing: mirrored_with_anchor
+    fixed: *hizoo_settings
+    grid: {learning_rate: *mezo_rates}
+  lozo:
+    strategy: lozo
+    budget: pair
+    population: 2
+    pairing: mirrored
+    fixed: {rank: 2, sampling_interval: 50, initialization_seed: 12345, learning_rate_decay: 1.0}
+    grid: {sigma: [0.0001, 0.001], learning_rate: [1.0e-7, 1.0e-6]}
+  es:
+    strategy: es_yulu
+    budget: population
+    population: 32
+    pairing: none
+    fixed: {learning_rate_decay: 1.0}
+    grid: {sigma: &es_values [0.0005, 0.001, 0.002], learning_rate: *es_values}
+  snes:
+    strategy: snes_zscore
+    budget: population
+    population: 32
+    pairing: none
+    inherit_es: true
+    fixed: {minimum_sigma: 1.0e-12, maximum_sigma: 1.0, learning_rate_decay: 1.0}
+    grid: {sigma_update_rate: [0.001, 0.01, 0.1, 1.0]}
+  greedy:
+    strategy: greedy
+    budget: greedy
+    population: 4
+    pairing: none
+    inherit_es: true
+    grid: {}
+  sft:
+    strategy: sft
+    budget: sft
+    grid: {learning_rate: [5.0e-6, 1.0e-5, 2.0e-5]}
+
+# Selected ES settings identified by the seed-123 benchmark records. For any
+# cell, --best-es can select a case from that cell's nine B.1 configurations.
+best_es:
+  snli-05b: {sigma: 0.0005, learning_rate: 0.0005}
+  snli-15b: {sigma: 0.0005, learning_rate: 0.001}
+  snli-3b:  {sigma: 0.0005, learning_rate: 0.001}
+  sst5-15b: {sigma: 0.0005, learning_rate: 0.002}
+  sst5-3b:  {sigma: 0.001, learning_rate: 0.002}
+  trec-05b: {sigma: 0.0005, learning_rate: 0.001}
+  trec-3b:  {sigma: 0.001, learning_rate: 0.002}
+  copa-05b: {sigma: 0.0005, learning_rate: 0.0005}
+  copa-3b:  {sigma: 0.002, learning_rate: 0.0005}
+
+es:
+  experiment: {seed: 123}
+  model: {lora: null}
+  algorithm:
+    family: es
+    common: {batch_size: 256, epoch_aware_batching: true}
+    sampling: {subspace: {basis_size: 0, basis_seeds: []}}
+  evaluation:
+    generation: {temperature: 0.0, num_rollouts: 1}
+    timeout_seconds: 10
+  runtime: {deterministic: true, noise_generation: device, vram_reserve_gib: 0.5}
+  tensors: {selection: {}, indexing: identity, noise_sharing: shared, model_dtype: float16, state_dtype: float32, buffer_dtype: float32, noise_dtype: float32, chunk_bytes: 32MB}
+  telemetry:
+    training_batch: {verbose: false}
+    validation: {seed: 123, verbose: false}
+    state: {histogram_interval: 10}
+    profile: verbose
+    wandb: {enabled: false, project: null}
+  checkpoint: {interval: 0, save_model: false, save_optimizer: false, monitor: null, retention: null}
+fo:
+  experiment: {seed: 123}
+  model: {lora: null}
+  algorithm:
+    family: fo
+    name: sft
+    common:
+      per_device_train_batch_size: 8
+      gradient_accumulation_steps: 8
+      per_device_eval_batch_size: 16
+      optimizer: adamw_torch
+      lr_scheduler_type: constant
+      warmup_ratio: 0.05
+      weight_decay: 0.0
+      gradient_clip_norm: 1.0
+      gradient_checkpointing: true
+    configs: {sft: {packing: false, padding_free: false}}
+  evaluation:
+    generation: {temperature: 0.0, num_rollouts: 1}
+    timeout_seconds: 10
+  runtime: {cpus: 8, gpus: 4, deterministic: true}
+  tensors: {model_dtype: bfloat16}
+  telemetry:
+    logging_interval: 1
+    training_batch: {interval: 1, verbose: false}
+    validation: {interval: 1, seed: 123, verbose: false}
+    wandb: {enabled: false, project: null}
+  checkpoint: {interval: 0, retention: null}

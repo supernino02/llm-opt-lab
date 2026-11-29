@@ -1,6 +1,6 @@
-# Reproducing thesis sections 6.1–6.4
+# Reproducing thesis sections 6.1–6.5
 
-This branch pairs the release of `llm-opt-lab` with the experiments behind **Objectives and Gradient Estimators** (§6.1), **Population Size and Update Scaling** (§6.2), **Subspace Restrictions** (§6.3), and **Adaptive and Anisotropic Perturbations** (§6.4). There is one training run per distinct configuration: seed **123**. The thesis reports results across repetitions (123, 456, 789); the single-seed tables here have no between-seed standard deviations.
+This branch pairs the release of `llm-opt-lab` with the experiments behind **Objectives and Gradient Estimators** (§6.1), **Population Size and Update Scaling** (§6.2), **Subspace Restrictions** (§6.3), **Adaptive and Anisotropic Perturbations** (§6.4), and **Benchmarking the Methods** (§6.5). There is one training run per distinct configuration: seed **123**. The thesis uses three seeds (123, 456, 789). The measurements bundled for §§6.1–6.4 concern seed 123; [Table B.3](reference/6.5-table-b3.csv) gives the three-seed benchmark results as reported in the thesis.
 
 ## Start with the measured results
 
@@ -139,3 +139,27 @@ python experiments/thesis/anisotropic_results.py
 **Z-score comparisons.** The two campaign manifests identify ten settings. TREC and COPA at 1.5B appear in the thesis figure but have no matching sweep configuration in those manifests. Four documented task, model and rate combinations lack a seed-123 measurement. SST-5 at 0.5B used seed 159 and recorded cross-entropy only. Its five seed-123 recipes preserve the recorded scorers. The table includes all 40 documented comparisons and reports the accuracy difference in percentage points when both runs have a final accuracy. This gives 32 measured differences across nine settings.
 
 **HiZOO.** The SST-5 figure compares runs through iteration 670. Its three 0.5B MeZO controls have recipes from the original smaller, initial and decaying learning rates, but their archive contains other seeds. The dashed schedule is the configured factor `0.99932523 ** iteration`. A missing curve in a legend identifies a control that needs a seed-123 run. In the large-model table the 3B results are the last recorded validations of partial runs. The thesis excludes the diverged 3B SST-5 seed 123 from its diagonal diffusion table. Its validation results remain in the large-model table. The diffusion table measures the spread at the last recorded histogram and counts any missing curvature updates in the walk estimate. The RTE table also reports the initial model from iteration zero and the final effective step factor.
+
+## §6.5 Benchmarking the Methods
+
+[Table B.1](6.5-benchmark.yaml) defines the same 36 configurations for each of SNLI, SST-5, TREC and balanced COPA on Qwen2.5-0.5B, 1.5B and 3B Instruct. The 432 recipes use seed 123. Each run trains on all 256 prompts at every update and measures accuracy on 1,024 validation prompts (500 for COPA). The zeroth-order objective is the log probability of the reference response; SFT minimizes the corresponding cross-entropy for 100 AdamW steps.
+
+| Method | MeZO | HiZOO | Scalar HiZOO | LOZO | ES | SNES | Greedy | SFT |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Settings per task and model | 5 | 5 | 5 | 4 | 9 | 4 | 1 | 3 |
+
+To list the grid or inspect a configuration without starting a run:
+
+```bash
+python experiments/thesis/run.py list 6.5
+python experiments/thesis/run.py show s65-trec-15b-lozo-s0.0001-lr1e-06
+python experiments/thesis/run.py show s65-snli-05b-snes-eta0.01
+```
+
+**Selecting ES for SNES and greedy search.** Both inherit the perturbation scale of the best ES trial for the same task and model. SNES also inherits the ES mean step: the native SNES learning rate is the ES learning rate divided by its scale. With all nine seed-123 ES final validations under `THESIS_OUTPUT`, the launcher selects the highest final accuracy, breaking ties by the higher reference log probability. Otherwise it uses the ES choice recorded in the catalog. Nine choices are recorded; for SST-5 at 0.5B, TREC at 1.5B and COPA at 1.5B, Table B.3 gives the accuracy but does not identify the winning scale and rate. To supply a known choice directly, pass its ES case ID with `--best-es` before the dependent case. For example, using the recorded SNLI 0.5B choice:
+
+```bash
+python experiments/thesis/run.py show --best-es s65-snli-05b-es-s0.0005-lr0.0005 s65-snli-05b-greedy
+```
+
+**Reading Table B.3.** The [reference CSV](reference/6.5-table-b3.csv) transcribes all twelve rows. `pretrained_pct` is the initial accuracy; each method’s `median_pct` and `mad_pct` give the median last-validation accuracy and its median absolute deviation across seeds 123, 456 and 789, in percentage points. A seed-123 run supplies one observation toward that summary. Scalar HiZOO is part of Table B.1; Table B.3 has no separate accuracy column for it.

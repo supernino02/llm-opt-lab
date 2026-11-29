@@ -23,6 +23,11 @@ def catalog(section=None):
     cases = {}
     for path in sorted(HERE.glob(f"{section or '6.'}*.yaml")):
         group = yaml.safe_load(path.read_text())
+        if path.name == "6.5-benchmark.yaml":
+            from benchmark_grid import benchmark_cases
+
+            cases.update(benchmark_cases(group))
+            continue
         for name, entry in group["cases"].items():
             if name in cases:
                 raise ValueError(f"Duplicate case: {name}")
@@ -34,7 +39,7 @@ def catalog(section=None):
     return cases
 
 
-def render(name, case):
+def render(name, case, best_es=None):
     pipeline, base, entry = case
     cfg = deepcopy(base)
     for field, value in entry.get("set", {}).items():
@@ -46,6 +51,18 @@ def render(name, case):
     if "directions" in entry:
         first, last = entry["directions"]
         cfg["landscape"]["basis_seeds"] = [str(n) for n in range(first, last + 1)]
+    if "es_grid" in entry:
+        from benchmark_grid import select_es
+
+        es = select_es(entry, best_es, result_directory)
+        strategy = cfg["algorithm"]["name"]
+        settings = cfg["algorithm"]["configs"][strategy]
+        settings["sigma"] = es["sigma"]
+        if strategy == "snes_zscore":
+            # es_yulu uses a direct rate; the SNES mean step already includes sigma.
+            settings["learning_rate"] = es["learning_rate"] / es["sigma"]
+    elif best_es is not None:
+        raise ValueError("--best-es applies to the §6.5 SNES and greedy recipes.")
     for split in cfg["data"].values():
         split["file"] = str(ROOT / split["file"])
     if pipeline in ("es", "fo"):
@@ -71,10 +88,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list").add_argument(
-        "section", choices=("6.1", "6.2", "6.3", "6.4"), nargs="?"
+        "section", choices=("6.1", "6.2", "6.3", "6.4", "6.5"), nargs="?"
     )
     for action in ("show", "local", "slurm"):
         sub = actions.add_parser(action)
+        sub.add_argument(
+            "--best-es",
+            metavar="CASE",
+            help="use this Table B.1 ES trial for SNES or greedy search",
+        )
         sub.add_argument("case")
         if action == "slurm":
             sub.add_argument(
@@ -93,7 +115,11 @@ def main():
     if args.case not in cases:
         parser.error(f"unknown case {args.case!r}; use list to see case IDs")
     case = cases[args.case]
-    document = yaml.safe_dump(render(args.case, case), sort_keys=False)
+    try:
+        rendered = render(args.case, case, args.best_es)
+    except ValueError as error:
+        parser.error(str(error))
+    document = yaml.safe_dump(rendered, sort_keys=False)
     if args.action == "show":
         print(document, end="")
         return
@@ -116,7 +142,7 @@ def main():
         if pipeline == "es":
             cmd = ["bash", "scripts/launch.sh", "es"]
         elif pipeline == "fo":
-            gpus = render(args.case, case)["runtime"]["gpus"]
+            gpus = rendered["runtime"]["gpus"]
             cmd = [
                 sys.executable,
                 "-m",
