@@ -1,0 +1,19 @@
+# Merge with configurations/default/es.yaml. Select hizoo_rescaled_permuted to shuffle the diagonal.
+algorithm:
+  name: hizoo_rescaled
+  common:
+    population_size: 3
+  configs:
+    hizoo_rescaled:
+      sigma: 0.001
+      learning_rate: 0.000001
+      hessian_smoothing: 1.0e-8
+      anisotropy_smoothing: 3.0e-7
+    hizoo_rescaled_permuted:
+      sigma: 0.001
+      learning_rate: 0.000001
+      hessian_smoothing: 1.0e-8
+      anisotropy_smoothing: 3.0e-7
+      permutation_seed: 12345
+  sampling:
+    pairing: mirrored_with_anchor

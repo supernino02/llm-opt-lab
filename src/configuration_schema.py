@@ -244,8 +244,11 @@ def es_config_schema() -> dict[str, Any]:
                 required.append(setting)
             else:
                 entry["default"] = float(default)
-            if setting in {"learning_rate_decay", "hessian_smoothing"}:
+            if setting in {"learning_rate_decay", "hessian_smoothing", "anisotropy_smoothing"}:
                 entry["maximum"] = 1.0
+            if name == "hizoo_rescaled_permuted" and setting == "permutation_seed":
+                entry.pop("exclusiveMinimum")
+                entry.update(type="integer", minimum=0, maximum=2**32 - 1)
             if setting == "rank" or (name == "lozo" and setting in {"sampling_interval", "initialization_seed"}):
                 entry["type"] = "integer"
                 if setting == "initialization_seed":

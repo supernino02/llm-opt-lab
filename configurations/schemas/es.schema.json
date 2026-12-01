@@ -58,6 +58,8 @@
             "hizoo",
             "hizoo_centered",
             "hizoo_permuted",
+            "hizoo_rescaled",
+            "hizoo_rescaled_permuted",
             "hizoo_scalar",
             "hizoo_traced",
             "loren",
@@ -489,6 +491,97 @@
               },
               "additionalProperties": false,
               "description": "Settings for the registered hizoo_permuted evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo_rescaled": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                },
+                "anisotropy_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the anisotropy_smoothing setting for this evolution strategy.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered hizoo_rescaled evolution strategy.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "hizoo_rescaled_permuted": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                },
+                "anisotropy_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the anisotropy_smoothing setting for this evolution strategy.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                },
+                "permutation_seed": {
+                  "type": "integer",
+                  "description": "Value of the permutation_seed setting for this evolution strategy.",
+                  "default": 12345.0,
+                  "minimum": 0,
+                  "maximum": 4294967295
+                }
+              },
+              "additionalProperties": false,
+              "description": "Settings for the registered hizoo_rescaled_permuted evolution strategy.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -1546,6 +1639,52 @@
               "configs": {
                 "required": [
                   "hizoo_permuted"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo_rescaled",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo_rescaled"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "hizoo_rescaled_permuted",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "hizoo_rescaled_permuted"
                 ],
                 "description": "Settings keyed by registered strategy name; the selected strategy block is required."
               }
