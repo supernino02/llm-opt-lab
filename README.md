@@ -5,6 +5,12 @@ pipeline evaluates parameter perturbations with Ray and vLLM. The first-order
 pipeline runs SFT and GRPO with Transformers and TRL. Both use the same prepared
 record format, task definitions, and evaluation metrics.
 
+## Thesis experiments
+
+The [`thesis-configs` branch](https://github.com/supernino02/llm-opt-lab/tree/thesis-configs/experiments/thesis)
+contains the seed-123 configurations, reference results, and instructions for
+reproducing the thesis experiments.
+
 ## Prepare the data
 
 Run from the repository root on a Linux compute node with NVIDIA GPUs. The
@@ -117,3 +123,8 @@ exporting a supported ES checkpoint to Hugging Face format.
   with `marimo run scripts/configuration_dashboard.py` to inspect and edit YAML. Install
   `marimo` separately to use the browser. With `plotly` installed,
   `marimo run subplan_landscape/scripts/landscape_dashboard.py` opens the landscape viewer.
+
+## Third-party code
+
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for the upstream license of the
+vendored MeZO data preparation script.
