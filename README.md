@@ -92,6 +92,12 @@ model overlays and [`configurations/schemas/`](configurations/schemas/) for JSON
 schemas. Task definitions live in [`src/tasks/`](src/tasks/) and ES strategies in
 [`src/pipelines/es/strategies/`](src/pipelines/es/strategies/).
 
+The [rescaled HiZOO example](configurations/examples/hizoo_rescaled.yaml) uses a
+separate smoothing rate for the spread of the diagonal while matching the
+reference HiZOO mean perturbation variance within each execution block. Select
+`algorithm.name=hizoo_rescaled_permuted` with the same overlay to shuffle the
+updated diagonal within each block.
+
 ## Read the results
 
 Each run saves its resolved `config.yaml`, `manifest.json`, and per-iteration
