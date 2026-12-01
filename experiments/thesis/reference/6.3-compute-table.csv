@@ -1,0 +1,32 @@
+group,method,selection,gpu_seconds_per_step,speedup,accuracy_delta_pp,accuracy_statistic
+type,all,tensors (ref),70.52,1.00,0.0,median at best iteration of mean
+type,all but,token embeddings,66.51,1.06,+2.0,median at best iteration of mean
+type,all but,"attention, query/key/value",67.64,1.04,+1.0,median at best iteration of mean
+type,all but,"attention, output",68.44,1.03,+1.0,median at best iteration of mean
+type,all but,"MLP, gate and up",50.89,1.39,-1.6,median at best iteration of mean
+type,all but,"MLP, down",60.46,1.17,-13.0,median at best iteration of mean
+type,all but,normalizations,70.57,1.00,+1.4,median at best iteration of mean
+type,only,token embeddings,37.07,1.90,-25.2,median at best iteration of mean
+type,only,"attention, query/key/value",35.84,1.97,-7.0,median at best iteration of mean
+type,only,"attention, output",35.50,1.99,-21.5,median at best iteration of mean
+type,only,"MLP, gate and up",51.93,1.36,-14.7,median at best iteration of mean
+type,only,"MLP, down",42.78,1.65,-1.2,median at best iteration of mean
+type,only,normalizations,34.89,2.02,-44.8,median at best iteration of mean
+type,LoRA,every projection,105.72,0.67,-15.0,median at best iteration of mean
+depth,all,blocks (ref),66.51,1.00,0.0,median at best iteration of mean
+depth,all but,first quarter,58.04,1.15,-4.8,median at best iteration of mean
+depth,all but,second quarter,58.16,1.14,-2.0,median at best iteration of mean
+depth,all but,third quarter,58.28,1.14,-2.5,median at best iteration of mean
+depth,all but,fourth quarter,58.16,1.14,-0.5,median at best iteration of mean
+depth,only,first quarter,41.58,1.60,-15.5,median at best iteration of mean
+depth,only,second quarter,41.70,1.60,-17.1,median at best iteration of mean
+depth,only,third quarter,41.67,1.60,-17.9,median at best iteration of mean
+depth,only,fourth quarter,41.72,1.59,-18.0,median at best iteration of mean
+depth,random 75%,drawn once,67.99,0.98,-0.2,median at best iteration of mean
+depth,random 75%,redrawn at every iteration,68.12,0.98,0.0,median at best iteration of mean
+depth,random 25%,drawn once,67.60,0.98,-4.3,median at best iteration of mean
+depth,random 25%,redrawn at every iteration,68.14,0.98,-3.8,mean of individual best iterations
+low rank,MeZO,1e-3 (ref),12.39,1.00,0.0,median at best iteration of mean
+low rank,MeZO,approximately 1.4e-4,12.39,1.00,-2.4,median at best iteration of mean
+low rank,LOZO,approximately 1.4e-4,13.03,0.95,+0.2,median at best iteration of mean
+low rank,LOZO,1e-3,13.46,0.92,-0.5,median at best iteration of mean

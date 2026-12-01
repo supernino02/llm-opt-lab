@@ -135,6 +135,11 @@ cases:
     use:
     - rte-05b
     - hizoo
+    set:
+      checkpoint.interval: 1365
+      checkpoint.save_model: true
+      checkpoint.save_optimizer: true
+      checkpoint.retention: last
   s64-rte-05b-hizoo-permuted:
     family: hizoo-rte
     arm: hizoo_permuted
@@ -143,6 +148,11 @@ cases:
     use:
     - rte-05b
     - hizoo_permuted
+    set:
+      checkpoint.interval: 1365
+      checkpoint.save_model: true
+      checkpoint.save_optimizer: true
+      checkpoint.retention: last
   s64-rte-05b-mezo-constant:
     family: hizoo-rte
     arm: mezo_constant
@@ -175,3 +185,101 @@ cases:
     use:
     - rte-3b
     - mezo_constant
+  s64-rte-05b-hizoo-rescaled-3e-7:
+    family: hizoo-rte
+    arm: hizoo_rescaled
+    task: rte
+    origin: 'Additional Experimental Results: RTE controls'
+    use:
+    - rte-05b
+    set:
+      algorithm.name: hizoo_rescaled
+      algorithm.common.population_size: 3
+      algorithm.configs.hizoo_rescaled:
+        sigma: 0.001
+        learning_rate: 1.0e-06
+        learning_rate_decay: 1.0
+        hessian_smoothing: 1.0e-08
+        anisotropy_smoothing: 3.0e-07
+      algorithm.sampling.pairing: mirrored_with_anchor
+      runtime.gpus: 1
+      runtime.cpus: 6
+      checkpoint.interval: 1365
+      checkpoint.save_model: true
+      checkpoint.save_optimizer: true
+      checkpoint.retention: last
+      checkpoint.monitor: null
+  s64-rte-05b-hizoo-rescaled-1e-6:
+    family: hizoo-rte
+    arm: hizoo_rescaled
+    task: rte
+    origin: 'Additional Experimental Results: RTE controls'
+    use:
+    - rte-05b
+    set:
+      algorithm.name: hizoo_rescaled
+      algorithm.common.population_size: 3
+      algorithm.configs.hizoo_rescaled:
+        sigma: 0.001
+        learning_rate: 1.0e-06
+        learning_rate_decay: 1.0
+        hessian_smoothing: 1.0e-08
+        anisotropy_smoothing: 1.0e-06
+      algorithm.sampling.pairing: mirrored_with_anchor
+      runtime.gpus: 1
+      runtime.cpus: 6
+      checkpoint.interval: 1365
+      checkpoint.save_model: true
+      checkpoint.save_optimizer: true
+      checkpoint.retention: last
+      checkpoint.monitor: null
+  s64-rte-05b-hizoo-rescaled-permuted-3e-7:
+    family: hizoo-rte
+    arm: hizoo_rescaled_permuted
+    task: rte
+    origin: 'Additional Experimental Results: RTE controls'
+    use:
+    - rte-05b
+    set:
+      algorithm.name: hizoo_rescaled_permuted
+      algorithm.common.population_size: 3
+      algorithm.configs.hizoo_rescaled_permuted:
+        sigma: 0.001
+        learning_rate: 1.0e-06
+        learning_rate_decay: 1.0
+        hessian_smoothing: 1.0e-08
+        anisotropy_smoothing: 3.0e-07
+        permutation_seed: 12345
+      algorithm.sampling.pairing: mirrored_with_anchor
+      runtime.gpus: 1
+      runtime.cpus: 6
+      checkpoint.interval: 1365
+      checkpoint.save_model: true
+      checkpoint.save_optimizer: true
+      checkpoint.retention: last
+      checkpoint.monitor: null
+  s64-rte-05b-hizoo-rescaled-permuted-1e-6:
+    family: hizoo-rte
+    arm: hizoo_rescaled_permuted
+    task: rte
+    origin: 'Additional Experimental Results: RTE controls'
+    use:
+    - rte-05b
+    set:
+      algorithm.name: hizoo_rescaled_permuted
+      algorithm.common.population_size: 3
+      algorithm.configs.hizoo_rescaled_permuted:
+        sigma: 0.001
+        learning_rate: 1.0e-06
+        learning_rate_decay: 1.0
+        hessian_smoothing: 1.0e-08
+        anisotropy_smoothing: 1.0e-06
+        permutation_seed: 12345
+      algorithm.sampling.pairing: mirrored_with_anchor
+      runtime.gpus: 1
+      runtime.cpus: 6
+      checkpoint.interval: 1365
+      checkpoint.save_model: true
+      checkpoint.save_optimizer: true
+      checkpoint.retention: last
+      checkpoint.monitor: null

@@ -1,0 +1,729 @@
+pipeline: es
+base:
+  data:
+    validation:
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    lora: null
+  algorithm:
+    family: es
+    common:
+      num_steps: 0
+      epoch_aware_batching: true
+    sampling:
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+  evaluation:
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 6
+    gpus: 1
+    gpu_ids: null
+    deterministic: true
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    noise_generation: device
+  tensors:
+    selection:
+      min_depth: null
+      max_depth: null
+      include_types: []
+      exclude_types: []
+      include_names: []
+      exclude_names: []
+    indexing: identity
+    noise_sharing: shared
+    model_dtype: float16
+    state_dtype: float32
+    buffer_dtype: float32
+    noise_dtype: float32
+    chunk_bytes: 32MB
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: false
+    validation:
+      interval: 1
+      verbose: false
+      seed: 123
+    stdout: true
+    library_output: false
+    wandb:
+      enabled: false
+      project: null
+    trained_parameters:
+      interval: 0
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    perturbations:
+      verbose: false
+    profile: verbose
+presets:
+  snli-05b:
+    data.train.file: data/SUPER_GLUE/SNLI/test.parquet
+    data.train.max_samples: 1000
+    data.validation.file: data/SUPER_GLUE/SNLI/validation.parquet
+    model.id: Qwen/Qwen2.5-0.5B-Instruct
+    algorithm.common.batch_size: 1000
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: snli
+      weight: -1.0
+    runtime.vram_reserve_gib: 0.5
+    tensors.anchor_model: true
+  snli-15b:
+    data.train.file: data/SUPER_GLUE/SNLI/test.parquet
+    data.train.max_samples: 1000
+    data.validation.file: data/SUPER_GLUE/SNLI/validation.parquet
+    model.id: Qwen/Qwen2.5-1.5B-Instruct
+    algorithm.common.batch_size: 1000
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: snli
+      weight: -1.0
+  snli-3b:
+    data.train.file: data/SUPER_GLUE/SNLI/test.parquet
+    data.train.max_samples: 1000
+    data.validation.file: data/SUPER_GLUE/SNLI/validation.parquet
+    model.id: Qwen/Qwen2.5-3B-Instruct
+    algorithm.common.batch_size: 1000
+    algorithm.common.mini_batch_size: 256
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: snli
+      weight: -1.0
+    runtime.vram_reserve_gib: 0.5
+    tensors.anchor_model: false
+  trec-05b:
+    data.train.file: data/SUPER_GLUE/trec/test.parquet
+    data.train.max_samples: 500
+    data.validation.file: data/SUPER_GLUE/trec/validation.parquet
+    model.id: Qwen/Qwen2.5-0.5B-Instruct
+    algorithm.common.batch_size: 500
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: trec
+      weight: -1.0
+    runtime.vram_reserve_gib: 0.5
+    tensors.anchor_model: true
+  trec-3b:
+    data.train.file: data/SUPER_GLUE/trec/test.parquet
+    data.train.max_samples: 500
+    data.validation.file: data/SUPER_GLUE/trec/validation.parquet
+    model.id: Qwen/Qwen2.5-3B-Instruct
+    algorithm.common.batch_size: 500
+    algorithm.common.mini_batch_size: 256
+    evaluation.scorers:
+    - name: log_prob
+      weight: 1.0
+    - name: trec
+      weight: -1.0
+    runtime.vram_reserve_gib: 0.5
+    tensors.anchor_model: false
+cases:
+  s65-heldout-snli-05b-mezo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 5.0e-07
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-05b
+  s65-heldout-snli-05b-hizoo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo
+      algorithm.common.population_size: 3
+      algorithm.common.mini_batch_size: 256
+      algorithm.configs:
+        hizoo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      telemetry.step.interval: 0
+    use:
+    - snli-05b
+  s65-heldout-snli-05b-hizoo-scalar:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo_scalar
+      algorithm.common.population_size: 3
+      algorithm.common.mini_batch_size: 256
+      algorithm.configs:
+        hizoo_scalar:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      telemetry.step.interval: 0
+    use:
+    - snli-05b
+  s65-heldout-snli-05b-lozo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: lozo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        lozo:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+          rank: 1.0
+          sampling_interval: 100.0
+          initialization_seed: 12345.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-05b
+  s65-heldout-snli-05b-es-yulu:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: es_yulu
+      algorithm.common.population_size: 32
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        es_yulu:
+          sigma: 0.0005
+          learning_rate: 0.0005
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: none
+      telemetry.step.interval: 1
+    use:
+    - snli-05b
+  s65-heldout-snli-05b-snes-zscore:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: snes_zscore
+      algorithm.common.population_size: 32
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        snes_zscore:
+          sigma: 0.0005
+          learning_rate: 1.0
+          learning_rate_decay: 1.0
+          sigma_update_rate: 0.1
+          minimum_sigma: 1.0e-12
+          maximum_sigma: 1.0
+      algorithm.sampling.pairing: none
+      telemetry.step.interval: 1
+    use:
+    - snli-05b
+  s65-heldout-snli-05b-pretrained:
+    origin: "\xA76.5 held-out test scoring"
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 5.0e-07
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-05b
+  s65-heldout-snli-15b-mezo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      runtime.vram_reserve_gib: 0.5
+      tensors.anchor_model: false
+      telemetry.step.interval: 0
+    use:
+    - snli-15b
+  s65-heldout-snli-15b-hizoo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo
+      algorithm.common.population_size: 3
+      algorithm.common.mini_batch_size: 128
+      algorithm.configs:
+        hizoo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      runtime.vram_reserve_gib: 0.5
+      tensors.anchor_model: false
+      telemetry.step.interval: 0
+    use:
+    - snli-15b
+  s65-heldout-snli-15b-hizoo-scalar:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo_scalar
+      algorithm.common.population_size: 3
+      algorithm.common.mini_batch_size: 256
+      algorithm.configs:
+        hizoo_scalar:
+          sigma: 0.001
+          learning_rate: 5.0e-07
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      runtime.vram_reserve_gib: 0.5
+      tensors.anchor_model: true
+      telemetry.step.interval: 0
+    use:
+    - snli-15b
+  s65-heldout-snli-15b-lozo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: lozo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 256
+      algorithm.configs:
+        lozo:
+          sigma: 0.0001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          rank: 2.0
+          sampling_interval: 50.0
+          initialization_seed: 12345.0
+      algorithm.sampling.pairing: mirrored
+      runtime.vram_reserve_gib: 1.0
+      tensors.anchor_model: false
+      telemetry.step.interval: 0
+    use:
+    - snli-15b
+  s65-heldout-snli-15b-es-yulu:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: es_yulu
+      algorithm.common.population_size: 32
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        es_yulu:
+          sigma: 0.0005
+          learning_rate: 0.001
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: none
+      runtime.vram_reserve_gib: 0.5
+      tensors.anchor_model: false
+      telemetry.step.interval: 1
+    use:
+    - snli-15b
+  s65-heldout-snli-15b-snes-zscore:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: snes_zscore
+      algorithm.common.population_size: 32
+      algorithm.common.mini_batch_size: 128
+      algorithm.configs:
+        snes_zscore:
+          sigma: 0.0005
+          learning_rate: 2.0
+          learning_rate_decay: 1.0
+          sigma_update_rate: 0.001
+          minimum_sigma: 1.0e-12
+          maximum_sigma: 1.0
+      algorithm.sampling.pairing: none
+      runtime.vram_reserve_gib: 0.5
+      tensors.anchor_model: false
+      telemetry.step.interval: 1
+    use:
+    - snli-15b
+  s65-heldout-snli-15b-pretrained:
+    origin: "\xA76.5 held-out test scoring"
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      runtime.vram_reserve_gib: 0.5
+      tensors.anchor_model: false
+      telemetry.step.interval: 0
+    use:
+    - snli-15b
+  s65-heldout-snli-3b-mezo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-3b
+  s65-heldout-snli-3b-hizoo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-3b
+  s65-heldout-snli-3b-hizoo-scalar:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo_scalar
+      algorithm.common.population_size: 3
+      algorithm.configs:
+        hizoo_scalar:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      telemetry.step.interval: 0
+    use:
+    - snli-3b
+  s65-heldout-snli-3b-lozo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: lozo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        lozo:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+          rank: 2.0
+          sampling_interval: 50.0
+          initialization_seed: 12345.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-3b
+  s65-heldout-snli-3b-es-yulu:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: es_yulu
+      algorithm.common.population_size: 32
+      algorithm.configs:
+        es_yulu:
+          sigma: 0.0005
+          learning_rate: 0.001
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: none
+      telemetry.step.interval: 1
+    use:
+    - snli-3b
+  s65-heldout-snli-3b-snes-zscore:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 1
+    use:
+    - snli-3b
+  s65-heldout-snli-3b-pretrained:
+    origin: "\xA76.5 held-out test scoring"
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-07
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - snli-3b
+  s65-heldout-trec-05b-mezo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-05b
+  s65-heldout-trec-05b-hizoo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo
+      algorithm.common.population_size: 3
+      algorithm.common.mini_batch_size: 256
+      algorithm.configs:
+        hizoo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      telemetry.step.interval: 0
+    use:
+    - trec-05b
+  s65-heldout-trec-05b-hizoo-scalar:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo_scalar
+      algorithm.common.population_size: 3
+      algorithm.common.mini_batch_size: 256
+      algorithm.configs:
+        hizoo_scalar:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      telemetry.step.interval: 0
+    use:
+    - trec-05b
+  s65-heldout-trec-05b-lozo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: lozo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        lozo:
+          sigma: 0.0001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          rank: 2.0
+          sampling_interval: 50.0
+          initialization_seed: 12345.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-05b
+  s65-heldout-trec-05b-es-yulu:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: es_yulu
+      algorithm.common.population_size: 32
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        es_yulu:
+          sigma: 0.0005
+          learning_rate: 0.001
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: none
+      telemetry.step.interval: 1
+    use:
+    - trec-05b
+  s65-heldout-trec-05b-snes-zscore:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: snes_zscore
+      algorithm.common.population_size: 32
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        snes_zscore:
+          sigma: 0.0005
+          learning_rate: 2.0
+          learning_rate_decay: 1.0
+          sigma_update_rate: 0.01
+          minimum_sigma: 1.0e-12
+          maximum_sigma: 1.0
+      algorithm.sampling.pairing: none
+      telemetry.step.interval: 1
+    use:
+    - trec-05b
+  s65-heldout-trec-05b-pretrained:
+    origin: "\xA76.5 held-out test scoring"
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.common.mini_batch_size: 512
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-05b
+  s65-heldout-trec-3b-mezo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-3b
+  s65-heldout-trec-3b-hizoo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-3b
+  s65-heldout-trec-3b-hizoo-scalar:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: hizoo_scalar
+      algorithm.common.population_size: 3
+      algorithm.configs:
+        hizoo_scalar:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          hessian_smoothing: 1.0e-08
+      algorithm.sampling.pairing: mirrored_with_anchor
+      telemetry.step.interval: 0
+    use:
+    - trec-3b
+  s65-heldout-trec-3b-lozo:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: lozo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        lozo:
+          sigma: 0.0001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+          rank: 2.0
+          sampling_interval: 50.0
+          initialization_seed: 12345.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-3b
+  s65-heldout-trec-3b-es-yulu:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: es_yulu
+      algorithm.common.population_size: 32
+      algorithm.configs:
+        es_yulu:
+          sigma: 0.001
+          learning_rate: 0.002
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: none
+      telemetry.step.interval: 1
+    use:
+    - trec-3b
+  s65-heldout-trec-3b-snes-zscore:
+    origin: "\xA76.5 held-out test scoring"
+    requires_model: true
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 1
+    use:
+    - trec-3b
+  s65-heldout-trec-3b-pretrained:
+    origin: "\xA76.5 held-out test scoring"
+    set:
+      algorithm.name: mezo
+      algorithm.common.population_size: 2
+      algorithm.configs:
+        mezo:
+          sigma: 0.001
+          learning_rate: 1.0e-06
+          learning_rate_decay: 1.0
+      algorithm.sampling.pairing: mirrored
+      telemetry.step.interval: 0
+    use:
+    - trec-3b

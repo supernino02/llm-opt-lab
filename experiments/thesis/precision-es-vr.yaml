@@ -1,0 +1,130 @@
+pipeline: es
+base:
+  data:
+    train:
+      file: data/SUPER_GLUE/sst-5/train.parquet
+      max_samples: 256
+    validation:
+      file: data/SUPER_GLUE/sst-5/validation.parquet
+      max_samples: 1024
+  experiment:
+    seed: 123
+  model:
+    id: Qwen/Qwen2.5-0.5B-Instruct
+    lora: null
+  algorithm:
+    family: es
+    name: es_yulu
+    common:
+      population_size: 32
+      num_steps: 100
+      batch_size: 256
+      mini_batch_size: 256
+      epoch_aware_batching: true
+    sampling:
+      pairing: none
+      subspace:
+        basis_size: 0
+        basis_seeds: []
+    configs:
+      es_yulu:
+        learning_rate: 0.001
+        learning_rate_decay: 1.0
+        sigma: 0.0005
+  evaluation:
+    scorers:
+    - name: sst5
+      weight: 1.0
+    - name: log_prob
+      weight: -1.0
+    timeout_seconds: 10
+    generation:
+      max_response_length: 16
+      temperature: 0.0
+      num_rollouts: 1
+  runtime:
+    cpus: 2
+    gpus: 1
+    gpu_ids: null
+    deterministic: true
+    noise_generation: device_agnostic
+    ray_object_store_memory: null
+    gpu_memory_utilization: null
+    vram_reserve_gib: 0.5
+  tensors:
+    selection:
+      max_depth: null
+      min_depth: null
+      exclude_names: []
+      exclude_types: []
+      include_names: []
+      include_types: []
+    indexing: identity
+    noise_dtype: float32
+    state_dtype: float32
+    model_dtype: float16
+    buffer_dtype: float32
+    anchor_model: true
+    chunk_bytes: 1GB
+    noise_sharing: shared
+    chunk_max_entries: null
+  checkpoint:
+    interval: 0
+    save_model: false
+    save_optimizer: false
+    retention: null
+    monitor: null
+  telemetry:
+    training_batch:
+      interval: 1
+      verbose: false
+    validation:
+      interval: 1
+      seed: 123
+      verbose: false
+    trained_parameters:
+      interval: 10
+    state:
+      histogram_interval: 10
+      histogram_intervals: {}
+    stdout: true
+    library_output: false
+    profile: verbose
+    wandb:
+      enabled: false
+      project: null
+    perturbations:
+      verbose: false
+    step:
+      interval: 1
+cases:
+  precision-es-vr-bf16-bf16-walk:
+    origin: 'Additional Experimental Results: numerical precision'
+    set:
+      tensors.model_dtype: bfloat16
+      tensors.buffer_dtype: bfloat16
+      tensors.anchor_model: false
+  precision-es-vr-bf16-bf16-anchor:
+    origin: 'Additional Experimental Results: numerical precision'
+    set:
+      tensors.model_dtype: bfloat16
+      tensors.buffer_dtype: bfloat16
+      tensors.anchor_model: true
+  precision-es-vr-fp16-fp32-walk:
+    origin: 'Additional Experimental Results: numerical precision'
+    set:
+      tensors.model_dtype: float16
+      tensors.buffer_dtype: float32
+      tensors.anchor_model: false
+  precision-es-vr-fp16-fp32-anchor:
+    origin: 'Additional Experimental Results: numerical precision'
+    set:
+      tensors.model_dtype: float16
+      tensors.buffer_dtype: float32
+      tensors.anchor_model: true
+  precision-es-vr-fp32-fp32-anchor:
+    origin: 'Additional Experimental Results: numerical precision'
+    set:
+      tensors.model_dtype: float32
+      tensors.buffer_dtype: float32
+      tensors.anchor_model: true

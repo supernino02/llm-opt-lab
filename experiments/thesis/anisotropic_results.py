@@ -122,17 +122,36 @@ def collect(reference):
                 eta=p.get("sigma_update_rate"),
                 bound=p.get("maximum_sigma"),
                 smoothing=p.get("hessian_smoothing"),
+                anisotropy_smoothing=p.get(
+                    "anisotropy_smoothing", p.get("hessian_smoothing")
+                ),
             )
         )
         if not reference:
             root = result_directory(name, case[0])
             if root:
                 points.extend(read_run(name, entry["task"], cfg, root))
-    curves = (
-        pd.read_csv(HERE / "reference/anisotropic-curves.csv.gz")
-        if reference
-        else pd.DataFrame(points, columns=COLUMNS)
-    )
+    metadata = pd.DataFrame(metadata).set_index("case")
+    if reference:
+        curves = pd.read_csv(HERE / "reference/anisotropic-curves.csv.gz")
+        endpoints = pd.read_csv(
+            HERE / "reference/6.4-rte-curvature-seed123.csv", dtype={"rate": str}
+        )
+        for row in endpoints.itertuples():
+            if row.rate == "1e-8":
+                continue
+            arm = "rescaled" if row.arm == "diag" else "rescaled-permuted"
+            name = f"s64-rte-05b-hizoo-{arm}-{row.rate}"
+            curves.loc[len(curves)] = {
+                "case": name,
+                "iteration": metadata.at[name, "steps"],
+                "val_ce": -row.validation_log_prob,
+                "train_ce": -row.training_log_prob,
+                "accuracy_pct": 100 * row.validation_accuracy,
+                "effective_lr": row.mean_effective_learning_rate,
+            }
+    else:
+        curves = pd.DataFrame(points, columns=COLUMNS)
     numeric_types = {column: float for column in COLUMNS[2:]}
     curves = curves.astype({"iteration": int, **numeric_types}).sort_values(
         ["case", "iteration"]
@@ -142,7 +161,7 @@ def collect(reference):
         or not curves.case.isin(cases).all()
     ):
         raise ValueError("Unexpected or duplicate rows in the section 6.4 measurements")
-    return pd.DataFrame(metadata).set_index("case"), curves
+    return metadata, curves
 
 
 def endpoints(meta, curves):
@@ -518,6 +537,7 @@ def main():
         [
             "model",
             "arm",
+            "anisotropy_smoothing",
             "steps",
             "last_step",
             "val_step",

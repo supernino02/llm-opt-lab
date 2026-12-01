@@ -1,0 +1,16 @@
+method,sigma,learning_rate,final_validation_accuracy_pct,whole_run_hours,selected
+GRPO (full),,1e-6,19.53,1.33,False
+GRPO (full),,5e-6,20.31,1.33,False
+GRPO (full),,1e-5,33.59,1.32,True
+GRPO+LoRA,,1e-5,16.41,2.39,False
+GRPO+LoRA,,5e-5,28.91,2.29,False
+GRPO+LoRA,,1e-4,41.41,2.29,True
+ES (full),1e-3,5e-4,23.44,5.35,False
+ES (full),1.5e-3,7.5e-4,32.03,5.35,True
+ES (full),2e-3,7.5e-4,21.88,5.36,False
+ES+LoRA,1e-3,1e-3,14.84,11.75,False
+ES+LoRA,2.5e-3,7.5e-4,16.41,11.70,False
+ES+LoRA,5e-3,7.5e-4,15.62,11.94,False
+ES+LoRA,1e-2,5e-3,,7.23,False
+ES+LoRA,1.5e-2,7.5e-3,15.62,11.72,False
+ES+LoRA,2e-2,1e-2,25.78,11.71,True

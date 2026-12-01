@@ -1,0 +1,6 @@
+model_dtype,buffer_dtype,restoration,mezo_ce_mean_pct,mezo_ce_sd_pct,es_ce_mean_pct,es_ce_sd_pct,es_vr_mean_pct,es_vr_sd_pct
+bfloat16,bfloat16,walk,35.6,0.4,43.0,0.7,47.7,1.3
+bfloat16,bfloat16,anchor,43.7,0.4,44.1,0.7,47.7,0.8
+float16,float32,walk,43.2,1.2,43.7,0.8,47.1,0.7
+float16,float32,anchor,42.4,0.8,43.8,1.1,47.0,1.1
+float32,float32,anchor,42.7,1.2,43.5,1.1,47.0,0.3

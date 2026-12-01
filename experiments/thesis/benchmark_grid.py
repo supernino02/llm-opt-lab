@@ -111,24 +111,28 @@ def select_es(entry, requested, result_directory):
         directory = result_directory(name, "es")
         if directory is None:
             break
-        recap = (
-            directory
-            / "iterations"
-            / f"iteration_{last:03d}"
-            / "validation"
-            / "recap.json"
-        )
-        if not recap.is_file():
+        iteration_dir = directory / "iterations" / f"iteration_{last:03d}"
+        summary = iteration_dir / "summary.json"
+        recap = iteration_dir / "validation" / "recap.json"
+        if summary.is_file():
+            validation = json.loads(summary.read_text()).get("validation")
+            if validation is None:
+                break
+            components = validation["components"]
+            field = "reward_mean"
+        elif recap.is_file():
+            components = json.loads(recap.read_text())["components_telemetry"]
+            field = "avg_reward"
+        else:
             break
         if (
             safe_load((directory / "config.yaml").read_text())["experiment"]["seed"]
             != 123
         ):
             raise ValueError(f"Expected seed 123 for {name}")
-        comps = json.loads(recap.read_text())["components_telemetry"]
         scores[name] = (
-            comps[entry["accuracy_scorer"]]["avg_reward"],
-            comps["log_prob"]["avg_reward"],
+            components[entry["accuracy_scorer"]][field],
+            components["log_prob"][field],
         )
     if len(scores) == len(candidates):
         return candidates[max(scores, key=scores.get)]

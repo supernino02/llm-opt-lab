@@ -21,7 +21,9 @@ OUTPUT = (
 
 def catalog(section=None):
     cases = {}
-    for path in sorted(HERE.glob(f"{section or '6.'}*.yaml")):
+    prefixes = (section,) if section else ("6.", "precision", "heldout")
+    paths = sorted(path for prefix in prefixes for path in HERE.glob(f"{prefix}*.yaml"))
+    for path in paths:
         group = yaml.safe_load(path.read_text())
         if path.name == "6.5-benchmark.yaml":
             from benchmark_grid import benchmark_cases
@@ -39,7 +41,7 @@ def catalog(section=None):
     return cases
 
 
-def render(name, case, best_es=None):
+def render(name, case, best_es=None, *, model=None, save_final=False):
     pipeline, base, entry = case
     cfg = deepcopy(base)
     for field, value in entry.get("set", {}).items():
@@ -63,6 +65,24 @@ def render(name, case, best_es=None):
             settings["learning_rate"] = es["learning_rate"] / es["sigma"]
     elif best_es is not None:
         raise ValueError("--best-es applies to the §6.5 SNES and greedy recipes.")
+    if entry.get("requires_model"):
+        if model is None:
+            raise ValueError(
+                "Pass --model DIR with the final ES checkpoint or exported model for this case."
+            )
+        model_path = Path(model).expanduser().resolve()
+        if not model_path.is_dir():
+            raise ValueError(f"Model directory does not exist: {model_path}")
+        cfg["model"]["id"] = str(model_path)
+    elif model is not None:
+        raise ValueError("--model applies to held-out cases for fine-tuned models.")
+    if save_final:
+        steps = cfg.get("algorithm", {}).get("common", {}).get("num_steps", 0)
+        if pipeline != "es" or steps <= 0:
+            raise ValueError("--save-final applies to ES training cases.")
+        cfg["checkpoint"].update(
+            interval=steps, save_model=True, retention="last", monitor=None
+        )
     for split in cfg["data"].values():
         split["file"] = str(ROOT / split["file"])
     if pipeline in ("es", "fo"):
@@ -88,7 +108,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list").add_argument(
-        "section", choices=("6.1", "6.2", "6.3", "6.4", "6.5"), nargs="?"
+        "section",
+        choices=("6.1", "6.2", "6.3", "6.4", "6.5", "precision", "heldout"),
+        nargs="?",
     )
     for action in ("show", "local", "slurm"):
         sub = actions.add_parser(action)
@@ -96,6 +118,14 @@ def main():
             "--best-es",
             metavar="CASE",
             help="use this Table B.1 ES trial for SNES or greedy search",
+        )
+        sub.add_argument(
+            "--model", metavar="DIR", help="final model for a held-out evaluation"
+        )
+        sub.add_argument(
+            "--save-final",
+            action="store_true",
+            help="save the final ES model checkpoint",
         )
         sub.add_argument("case")
         if action == "slurm":
@@ -116,7 +146,9 @@ def main():
         parser.error(f"unknown case {args.case!r}; use list to see case IDs")
     case = cases[args.case]
     try:
-        rendered = render(args.case, case, args.best_es)
+        rendered = render(
+            args.case, case, args.best_es, model=args.model, save_final=args.save_final
+        )
     except ValueError as error:
         parser.error(str(error))
     document = yaml.safe_dump(rendered, sort_keys=False)
