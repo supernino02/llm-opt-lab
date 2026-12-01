@@ -1,4 +1,4 @@
-# Merge with configurations/default/es.yaml.
+# Merge with configurations/default/zo.yaml.
 # The runtime rounds this budget down to complete rows for each matrix.
 algorithm:
   name: lozo

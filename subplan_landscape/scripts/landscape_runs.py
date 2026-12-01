@@ -40,7 +40,7 @@ from typing import Any, Iterable, Sequence
 import numpy as np
 
 SUBPLAN_ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_ROOTS = (Path(os.environ.get("REALLMS_SLURM_ROOT", SUBPLAN_ROOT.parent / "artifacts" / "slurm")) / "landscape",)
+DEFAULT_ROOTS = (Path(os.environ.get("LLM_OPT_SLURM_ROOT", SUBPLAN_ROOT.parent / "artifacts" / "slurm")) / "landscape",)
 ARTIFACT_SUBDIR = Path("artifacts") / "subplan_landscape"
 AXIS_KEYS = ("axis", "x", "y")
 CACHE_VERSION = 2
@@ -616,7 +616,7 @@ def select_runs(runs: Sequence[Run], query: str) -> list[Run]:
 
 
 def _pyplot():
-    cache_root = Path(tempfile.gettempdir()) / f"reallms-plot-{os.getuid()}"
+    cache_root = Path(tempfile.gettempdir()) / f"llm-opt-plot-{os.getuid()}"
     os.environ.setdefault("MPLCONFIGDIR", str(cache_root / "matplotlib"))
     Path(os.environ["MPLCONFIGDIR"]).mkdir(parents=True, exist_ok=True)
     import matplotlib

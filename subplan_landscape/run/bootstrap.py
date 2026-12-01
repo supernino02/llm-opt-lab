@@ -8,9 +8,9 @@ from src.core.catalog import load_plugins
 from src.core.errors import CLIArgumentError
 from src.core.evaluation.factory import build_evaluator_from_config
 from src.core.lora import read_adapter_config
-from src.pipelines.es.analysis.evaluation import prepare_data, fixed_batches
+from src.pipelines.zeroth_order.analysis.evaluation import prepare_data, fixed_batches
 from src.core.run.telemetry import Logger
-from src.pipelines.es.bootstrap import (
+from src.pipelines.zeroth_order.bootstrap import (
     _require_homogeneous_gpu_models,
     build_inference_engine,
     configure_tensor_layout,
@@ -34,7 +34,7 @@ def resolve_gpu_memory_utilization_for_workload(
     assumed_vram_bytes: int | None = None,
 ):
     """Plan vLLM memory while charging explicit external model and chunk buffers."""
-    from src.pipelines.es.runtime.capacity import CapacityError, plan_gpu_memory
+    from src.pipelines.zeroth_order.runtime.capacity import CapacityError, plan_gpu_memory
 
     prepare_lora_selection(args)
     if args.gpu_memory_utilization is not None:
@@ -67,8 +67,8 @@ def resolve_gpu_memory_utilization_for_workload(
             max_num_batched_tokens=args.max_num_batched_tokens,
             requires_prompt_logprobs=args.requires_prompt_logprobs,
             persistent_model_copies=int(persistent_model_copies),
-            es_chunk_size=args.es_chunk_size,
-            es_chunk_buffer_count=int(workspace_buffers),
+            zo_chunk_size=args.zo_chunk_size,
+            zo_chunk_buffer_count=int(workspace_buffers),
             runtime_reserve_bytes=int(args.vram_reserve_gib * (1024 ** 3)),
             lora_enabled=args.lora is not None or args.lora_adapter_path is not None,
             assumed_vram_bytes=assumed_vram_bytes,
@@ -100,14 +100,14 @@ def verify_memory_headroom(
 ) -> None:
     """Measure post-vLLM headroom for the strategy-free landscape workload."""
     import ray
-    from src.pipelines.es.runtime.capacity import GIB
+    from src.pipelines.zeroth_order.runtime.capacity import GIB
 
     configure_tensor_layout(args, inference_engine)
     copies = int(persistent_model_copies)
     reports = ray.get([
-        engine.es_memory_report.remote(
+        engine.zo_memory_report.remote(
             copies,
-            args.es_chunk_size,
+            args.zo_chunk_size,
             workspace_buffers,
             None,
         )

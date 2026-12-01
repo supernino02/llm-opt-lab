@@ -65,7 +65,7 @@
             }
           ],
           "default": null,
-          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ES tensors.selection; explicit placement may include frozen adapters."
+          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ZO tensors.selection; explicit placement may include frozen adapters."
         }
       },
       "required": [
@@ -281,7 +281,7 @@
         },
         "noise_generation": {
           "default": "device",
-          "description": "Perturbation RNG backend shared with the ES pipeline.",
+          "description": "Perturbation RNG backend shared with the ZO pipeline.",
           "enum": [
             "cpu",
             "device",

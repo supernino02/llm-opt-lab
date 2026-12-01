@@ -28,7 +28,7 @@ def build_parser():
 def prepare_data(config, source, runtime):
     from src.core.catalog import load_plugins
     from src.core.evaluation.factory import build_evaluator_from_config
-    from src.pipelines.es.analysis.evaluation import prepare_data as prepare_split, fixed_batches
+    from src.pipelines.zeroth_order.analysis.evaluation import prepare_data as prepare_split, fixed_batches
     load_plugins("src.tasks")
     evaluator = build_evaluator_from_config(
         config.evaluation, max_workers=config.runtime.cpus, verbose=False,
@@ -52,7 +52,7 @@ def prepare_data(config, source, runtime):
 def _host_memory_check(runtime, parameter_bytes):
     """Reserve snapshots plus one model/state checkpoint load on the replay actor."""
     import psutil
-    from src.pipelines.es.catalog import load_evolution_strategies
+    from src.pipelines.zeroth_order.catalog import load_evolution_strategies
     slots = load_evolution_strategies()[runtime.evolution_strategy].per_tensor_slot_count()
     # GPU anchors need no host snapshot; only engine 0 loads checkpoint payloads.
     host_copies = 0 if runtime.anchor_model else runtime.num_engines
@@ -96,12 +96,12 @@ def run(args):
 
 
 def execute(config, source, output):
-    from src.pipelines.es import bootstrap
-    from src.pipelines.es.runtime.capacity import derive_inference_capacity
-    from src.pipelines.es.catalog import load_evolution_strategies
+    from src.pipelines.zeroth_order import bootstrap
+    from src.pipelines.zeroth_order.runtime.capacity import derive_inference_capacity
+    from src.pipelines.zeroth_order.catalog import load_evolution_strategies
     from trajectory_density.run.evaluation import collect_anchor
     runtime = make_runtime(source, config)
-    runtime.ray_temp_dir = os.environ.get("REALLMS_RAY_TEMP_DIR")
+    runtime.ray_temp_dir = os.environ.get("LLM_OPT_RAY_TEMP_DIR")
     store = CollectionStore(output, config, source)
     evaluator = engine = env = None
     initialized = False
@@ -124,7 +124,7 @@ def execute(config, source, output):
         for name in ("requires_prompt_logprobs", "max_response_len", "max_model_len", "max_num_seqs", "max_num_batched_tokens"):
             setattr(runtime, name, getattr(caps, name))
         bootstrap.configure_vllm_runtime(runtime, evaluator)
-        bootstrap.resolve_es_chunk_size(runtime)
+        bootstrap.resolve_zo_chunk_size(runtime)
         bootstrap.resolve_gpu_memory_utilization(runtime)
         # Read-only reuse of original adapter; never create adapter assets in output.
         lora = bootstrap.resolve_lora(runtime, store.store) if source.adapter else None
@@ -133,10 +133,10 @@ def execute(config, source, output):
             physical_gpus=runtime.physical_gpus, ray_temp_dir=runtime.ray_temp_dir,
             ray_object_store_memory=runtime.ray_object_store_memory, deterministic=runtime.deterministic)
         initialized = True
-        from src.pipelines.es.analysis.inference import AnalysisEngine, AnalysisLoRaEngine
+        from src.pipelines.zeroth_order.analysis.inference import AnalysisEngine, AnalysisLoRaEngine
         engine = bootstrap.build_inference_engine(runtime, groups, lora,
             engine_class=AnalysisEngine, lora_engine_class=AnalysisLoRaEngine)
-        bootstrap.verify_es_memory_headroom(runtime, engine)
+        bootstrap.verify_zo_memory_headroom(runtime, engine)
         perturbation = bootstrap.create_perturbation_executor(runtime, engine)
         parameter_bytes = perturbation._worker_call(engine.engines[0], "collection_parameter_bytes")
         _host_memory_check(runtime, parameter_bytes)
@@ -151,7 +151,7 @@ def execute(config, source, output):
         evaluator.preload()
         with tqdm(total=len(source.selected), desc="Anchors", unit="anchor", position=0, disable=not config.telemetry.stdout) as progress:
             for iteration in source.selected:
-                from src.pipelines.es.analysis.replay import reconstruct
+                from src.pipelines.zeroth_order.analysis.replay import reconstruct
                 engine.reset_prefix_caches()
                 replay = reconstruct(source, f"anchor/{iteration}", perturbation, engine.engines[0],
                             mode=config.replay.mode, reuse_resident_anchor=config.replay.reuse_resident_anchor)

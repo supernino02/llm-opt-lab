@@ -6,8 +6,8 @@ from tqdm import tqdm
 
 
 def collect_anchor(iteration, config, store, engine, perturbation, data, evaluator, batches):
-    from src.pipelines.es.evaluation_runner import EvaluationRunner
-    from src.pipelines.es.analysis.evaluation import EngineSlice
+    from src.pipelines.zeroth_order.evaluation_runner import EvaluationRunner
+    from src.pipelines.zeroth_order.analysis.evaluation import EngineSlice
     root = store.anchor_path(iteration)
     actors = engine.engines
     # Generate a complete deterministic sample plan before assigning work.

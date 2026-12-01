@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any, Sequence
 
 from src.core.run.telemetry import Logger
-from src.pipelines.es.model_tree import (
+from src.pipelines.zeroth_order.model_tree import (
     IDENTITY_TENSOR,
     ExperimentModelTree,
     ModelTransaction,

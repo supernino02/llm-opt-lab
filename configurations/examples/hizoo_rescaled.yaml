@@ -1,4 +1,4 @@
-# Merge with configurations/default/es.yaml. Select hizoo_rescaled_permuted to shuffle the diagonal.
+# Merge with configurations/default/zo.yaml. Select hizoo_rescaled_permuted to shuffle the diagonal.
 algorithm:
   name: hizoo_rescaled
   common:

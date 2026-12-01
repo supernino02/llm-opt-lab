@@ -27,13 +27,13 @@ def resolve_model_snapshot(model: ModelConfig) -> Path:
         local_path = local_path.resolve()
         if (local_path / "config.json").is_file():
             return local_path
-        from src.core.es_checkpoint_export import (
-            export_es_checkpoint,
-            is_es_checkpoint_directory,
+        from src.core.zo_checkpoint_export import (
+            export_zo_checkpoint,
+            is_zo_checkpoint_directory,
         )
 
-        if is_es_checkpoint_directory(local_path):
-            return export_es_checkpoint(local_path)
+        if is_zo_checkpoint_directory(local_path):
+            return export_zo_checkpoint(local_path)
         return local_path
 
     from huggingface_hub import snapshot_download

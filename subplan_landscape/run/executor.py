@@ -16,8 +16,8 @@ from tqdm import tqdm
 from src.core.configuration import add_config_arguments
 from src.core.run.store import RunStore
 from src.core.run.telemetry import Logger
-from src.pipelines.es.runtime.capacity import (
-    ES_CHUNK_BUFFER_COUNT,
+from src.pipelines.zeroth_order.runtime.capacity import (
+    ZO_CHUNK_BUFFER_COUNT,
     derive_inference_capacity,
 )
 from run import bootstrap
@@ -132,13 +132,13 @@ def _smoke_run(
     if namespace.artifacts_dir is not None or namespace.output_dir is not None:
         output_dir = _output_directory(namespace)
         output_dir.mkdir(parents=True, exist_ok=True)
-        probe = output_dir / ".reallms-write-probe"
+        probe = output_dir / ".llm-opt-write-probe"
         probe.touch(exist_ok=False)
         probe.unlink()
-    elif os.environ.get("REALLMS_ARTIFACT_ROOT"):
-        artifact_root = Path(os.environ["REALLMS_ARTIFACT_ROOT"]).expanduser().resolve()
+    elif os.environ.get("LLM_OPT_ARTIFACT_ROOT"):
+        artifact_root = Path(os.environ["LLM_OPT_ARTIFACT_ROOT"]).expanduser().resolve()
         artifact_root.mkdir(parents=True, exist_ok=True)
-        probe = artifact_root / ".reallms-write-probe"
+        probe = artifact_root / ".llm-opt-write-probe"
         probe.touch(exist_ok=False)
         probe.unlink()
 
@@ -205,7 +205,7 @@ def run(namespace: argparse.Namespace) -> int:
 
 
     active_logger = Logger
-    es_bootstrap = bootstrap
+    zo_bootstrap = bootstrap
     build_evaluator_fn = _build_evaluator
     prepare_data_fn = _prepare_data
     fixed_batches_fn = _fixed_batches
@@ -278,7 +278,7 @@ def run(namespace: argparse.Namespace) -> int:
         )
 
         cuda_prep_started = time.perf_counter()
-        EnvManager = es_bootstrap.prepare_cuda_runtime(runtime)
+        EnvManager = zo_bootstrap.prepare_cuda_runtime(runtime)
         active_logger.info(
             "(%.2fs) CUDA runtime prepared.",
             time.perf_counter() - cuda_prep_started,
@@ -306,15 +306,15 @@ def run(namespace: argparse.Namespace) -> int:
         runtime.max_num_seqs = capacity.max_num_seqs
         runtime.max_num_batched_tokens = capacity.max_num_batched_tokens
 
-        es_bootstrap.configure_vllm_runtime(runtime, evaluator)
-        es_bootstrap.resolve_chunk_size(
+        zo_bootstrap.configure_vllm_runtime(runtime, evaluator)
+        zo_bootstrap.resolve_chunk_size(
             runtime,
-            workspace_buffers=ES_CHUNK_BUFFER_COUNT,
+            workspace_buffers=ZO_CHUNK_BUFFER_COUNT,
         )
-        es_bootstrap.resolve_gpu_memory_utilization_for_workload(
+        zo_bootstrap.resolve_gpu_memory_utilization_for_workload(
             runtime,
             persistent_model_copies=0,
-            workspace_buffers=ES_CHUNK_BUFFER_COUNT,
+            workspace_buffers=ZO_CHUNK_BUFFER_COUNT,
         )
         active_logger.info(
             "(%.2fs) Inference capacity and VRAM budget resolved (gpu_memory_utilization=%.3f).",
@@ -323,7 +323,7 @@ def run(namespace: argparse.Namespace) -> int:
         )
 
         lora_started = time.perf_counter()
-        lora_config = es_bootstrap.resolve_lora(runtime, run_store)
+        lora_config = zo_bootstrap.resolve_lora(runtime, run_store)
         if lora_config is not None:
             active_logger.info(
                 "(%.2fs) LoRA adapter resolved.",
@@ -356,7 +356,7 @@ def run(namespace: argparse.Namespace) -> int:
             "Building inference engine across %d placement group(s).",
             len(placement_groups),
         )
-        inference_engine = es_bootstrap.build_inference_engine(
+        inference_engine = zo_bootstrap.build_inference_engine(
             runtime,
             placement_groups,
             lora_config=lora_config,
@@ -368,11 +368,11 @@ def run(namespace: argparse.Namespace) -> int:
         )
 
         headroom_started = time.perf_counter()
-        es_bootstrap.verify_memory_headroom(
+        zo_bootstrap.verify_memory_headroom(
             runtime,
             inference_engine,
             persistent_model_copies=0,
-            workspace_buffers=ES_CHUNK_BUFFER_COUNT,
+            workspace_buffers=ZO_CHUNK_BUFFER_COUNT,
             workload_name="landscape perturbations",
         )
         active_logger.info(
@@ -381,7 +381,7 @@ def run(namespace: argparse.Namespace) -> int:
         )
 
         perturbation_started = time.perf_counter()
-        perturbation = es_bootstrap.create_perturbation_executor(
+        perturbation = zo_bootstrap.create_perturbation_executor(
             runtime,
             inference_engine,
         )
@@ -434,7 +434,7 @@ def run(namespace: argparse.Namespace) -> int:
                 " ".join(str(s) for s in basis_seeds),
                 len(basis_seeds),
             )
-            basis_info = es_bootstrap.measure_subspace_basis(
+            basis_info = zo_bootstrap.measure_subspace_basis(
                 basis_seeds,
                 perturbation,
                 run_store=None,

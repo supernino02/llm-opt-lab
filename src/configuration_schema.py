@@ -5,7 +5,7 @@ from __future__ import annotations
 from typing import Any
 
 
-_ES_STRATEGY_DESCRIPTIONS = {
+_STRATEGY_DESCRIPTIONS = {
     "eggroll": (
         "EGGROLL Equation (6): raw-fitness updates from independent low-rank "
         "Gaussian factors, normalized by sqrt(rank). Uses whole-tensor execution."
@@ -74,7 +74,7 @@ _ES_STRATEGY_DESCRIPTIONS = {
     ),
 }
 
-_ES_SETTING_DESCRIPTIONS = {
+_STRATEGY_SETTING_DESCRIPTIONS = {
     "annealing_steps": "Positive integer T in HELENE alpha_t = beta1 + (1-beta1)*exp(-t/T), with t starting at 1.",
     "hessian_interval": "Positive integer number of updates between HELENE A-GNB refreshes, starting at the first step.",
     "clipping_radius": "Positive R defining HELENE layer floors lambda_i = R/(2*sqrt(layer parameter count)).",
@@ -141,14 +141,14 @@ def _base_schema(model: type) -> dict[str, Any]:
     return schema
 
 
-def es_config_schema() -> dict[str, Any]:
+def zo_config_schema() -> dict[str, Any]:
     """Describe selected strategy settings and compatible inactive branches."""
-    from src.pipelines.es.catalog import load_evolution_strategies
-    from src.pipelines.es.config import ESExperimentSpec
+    from src.pipelines.zeroth_order.catalog import load_evolution_strategies
+    from src.pipelines.zeroth_order.config import ZOExperimentSpec
 
     strategies = load_evolution_strategies()
-    schema = _base_schema(ESExperimentSpec)
-    algorithm = schema["$defs"]["ESAlgorithmConfig"]
+    schema = _base_schema(ZOExperimentSpec)
+    algorithm = schema["$defs"]["ZOAlgorithmConfig"]
     algorithm["properties"]["name"].update({
         "enum": sorted(strategies),
         "description": "Registered evolution strategy selected for this run.",
@@ -161,7 +161,7 @@ def es_config_schema() -> dict[str, Any]:
             entry: dict[str, Any] = {
                 "type": "number",
                 "exclusiveMinimum": 0,
-                "description": _ES_SETTING_DESCRIPTIONS.get(
+                "description": _STRATEGY_SETTING_DESCRIPTIONS.get(
                     setting,
                     f"Value of the {setting} setting for this evolution strategy.",
                 ),
@@ -280,7 +280,7 @@ def es_config_schema() -> dict[str, Any]:
             "type": "object",
             "properties": properties,
             "additionalProperties": False,
-            "description": _ES_STRATEGY_DESCRIPTIONS.get(
+            "description": _STRATEGY_DESCRIPTIONS.get(
                 name,
                 f"Settings for the registered {name} evolution strategy.",
             ),
@@ -377,4 +377,4 @@ def fo_config_schema() -> dict[str, Any]:
 
 
 def configuration_schemas() -> dict[str, dict[str, Any]]:
-    return {"es": es_config_schema(), "fo": fo_config_schema()}
+    return {"zo": zo_config_schema(), "fo": fo_config_schema()}

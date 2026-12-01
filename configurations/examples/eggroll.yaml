@@ -1,4 +1,4 @@
-# Standalone Eq. (6) estimator; merge with configurations/default/es.yaml.
+# Standalone Eq. (6) estimator; merge with configurations/default/zo.yaml.
 # Raw rewards, no extra sigma multiplier in the update. Mirroring cancels a
 # common reward baseline. Full-tensor scratch is charged by capacity planning.
 algorithm:

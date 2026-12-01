@@ -11,9 +11,9 @@ from uuid import uuid4
 
 DEFAULT_MAX_RUNS = 100
 _COMPACT_PRESET_PREFIXES = (
-    "reallms-perturbation-min-max-v",
-    "reallms-profiler-phase-time-share-v",
-    "reallms-min-mean-max-v",
+    "llm-opt-perturbation-min-max-v",
+    "llm-opt-profiler-phase-time-share-v",
+    "llm-opt-min-mean-max-v",
 )
 
 _WORKSPACES_QUERY = """

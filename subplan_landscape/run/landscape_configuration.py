@@ -24,7 +24,7 @@ from src.core.configuration import (
     load_config,
 )
 from src.core.seeding import MAX_SEED_VALUE
-from src.pipelines.es.config import parse_byte_size
+from src.pipelines.zeroth_order.config import parse_byte_size
 
 
 SUBPLAN_ROOT = Path(__file__).resolve().parents[1]
@@ -219,7 +219,7 @@ class LandscapeRuntimeConfig(RuntimeConfig):
     )
     noise_generation: Literal["cpu", "device", "device_agnostic"] = Field(
         default="device",
-        description="Perturbation RNG backend shared with the ES pipeline.",
+        description="Perturbation RNG backend shared with the ZO pipeline.",
     )
     ray_object_store_memory: int | None = Field(
         default=None,
@@ -377,7 +377,7 @@ class LandscapeRuntime:
     max_model_len: int = 0
     max_num_seqs: int = 0
     max_num_batched_tokens: int = 0
-    es_chunk_size: int = 0
+    zo_chunk_size: int = 0
 
     @classmethod
     def from_spec(cls, spec: LandscapeExperimentSpec) -> "LandscapeRuntime":
@@ -409,7 +409,7 @@ class LandscapeRuntime:
             ),
             lora_rank=lora.rank if isinstance(lora, GeneratedLoraConfig) else None,
             target_modules=(),
-            ray_temp_dir=os.environ.get("REALLMS_RAY_TEMP_DIR"),
+            ray_temp_dir=os.environ.get("LLM_OPT_RAY_TEMP_DIR"),
             geometry=spec.landscape.geometry,
             num_engines=spec.runtime.gpus,
         )

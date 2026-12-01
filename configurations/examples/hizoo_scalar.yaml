@@ -1,4 +1,4 @@
-# Merge with configurations/default/es.yaml.
+# Merge with configurations/default/zo.yaml.
 algorithm:
   name: hizoo_scalar
   common:

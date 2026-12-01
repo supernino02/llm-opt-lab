@@ -1,12 +1,12 @@
 """Collection-specific source inheritance and runtime overrides."""
 from src.core.data.factory import infer_task_name
-from src.pipelines.es.analysis.source import load_source
-from src.pipelines.es.config import ESConfig
-from src.pipelines.es.catalog import load_evolution_strategies
+from src.pipelines.zeroth_order.analysis.source import load_source
+from src.pipelines.zeroth_order.config import ZOConfig
+from src.pipelines.zeroth_order.catalog import load_evolution_strategies
 
 
 def make_runtime(source, config):
-    runtime = ESConfig.from_spec(source.spec)
+    runtime = ZOConfig.from_spec(source.spec)
     runtime.update({
         "num_physical_cpus": config.runtime.cpus,
         "num_physical_gpus": config.runtime.gpus,
