@@ -5,9 +5,12 @@ pipeline evaluates parameter perturbations with Ray and vLLM. The first-order
 pipeline runs SFT and GRPO with Transformers and TRL. Both use the same prepared
 record format, task definitions, and evaluation metrics.
 
-On the `thesis-configs` branch, the [thesis reproduction guide](experiments/thesis/README.md)
-lists the seed-123 recipes for the precision sweep and §§6.1–6.5, including the
-held-out evaluations, and explains how to use the bundled reference results.
+## Thesis experiments
+
+Start with the [thesis reproduction guide](experiments/thesis/README.md) for
+the seed-123 recipes, held-out evaluations, and reference tables. The
+[GPU-hours ledger](experiments/thesis/GPU_HOURS.md) shows the cost of each
+configuration and the totals for the documented repetitions.
 
 ## Prepare the data
 
@@ -121,3 +124,8 @@ exporting a supported ES checkpoint to Hugging Face format.
   with `marimo run scripts/configuration_dashboard.py` to inspect and edit YAML. Install
   `marimo` separately to use the browser. With `plotly` installed,
   `marimo run subplan_landscape/scripts/landscape_dashboard.py` opens the landscape viewer.
+
+## Third-party code
+
+See [Third-party notices](THIRD_PARTY_NOTICES.md) for the upstream license of the
+vendored MeZO data preparation script.
