@@ -23,7 +23,7 @@ app = marimo.App(width="full")
 @app.cell
 def __header(mo):
     mo.md(r"""
-    # 🌀 RealLLMs Trajectory Thicket & Solution Density Visualizer
+    # 🌀 llm-opt-lab Trajectory Thicket & Solution Density Visualizer
     ### *Inquiring Neural Thickets, Solution Density $\delta_t(m)$, and Specialist Emergence along Optimization Trajectories*
 
     Explore the evolution of local optimization landscapes across anchor checkpoints along an optimization trajectory, tracking the empirical **Solution Density** $\delta_t(m)$ as conceptualized in **Gan & Isola (2026)** (*"Neural thickets: diverse task experts are dense around pretrained weights"*).
@@ -1624,7 +1624,7 @@ def __main_layout(
             r"""
     ---
     <div style="text-align: center; color: #94a3b8; font-size: 12.5px; padding: 18px 0;">
-        RealLLMs Trajectory Solution Density Studio · Built with <a href="https://marimo.io" style="color: #3b82f6;">marimo</a> & Plotly · Reproducing Gan & Isola (2026)
+        llm-opt-lab Trajectory Solution Density Studio · Built with <a href="https://marimo.io" style="color: #3b82f6;">marimo</a> & Plotly · Reproducing Gan & Isola (2026)
     </div>
     """
         ),

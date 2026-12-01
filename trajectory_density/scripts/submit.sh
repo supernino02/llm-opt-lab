@@ -13,7 +13,7 @@ for arg in "$@"; do
         caller_cmd+=" '${arg//\'/\'\\\'\'}'"
     fi
 done
-export REALLMS_CALLER_COMMAND="$caller_cmd"
+export LLM_OPT_CALLER_COMMAND="$caller_cmd"
 
 PARTITION=""
 WALLTIME=""
@@ -21,7 +21,7 @@ MEMORY=32G
 ACCOUNT=""
 QOS=""
 GRES_TYPE=""
-COPY_BACK_DIR="${REALLMS_SLURM_ROOT:-${REPOSITORY_ROOT}/artifacts/slurm}/trajectory"
+COPY_BACK_DIR="${LLM_OPT_SLURM_ROOT:-${REPOSITORY_ROOT}/artifacts/slurm}/trajectory"
 JOB_NAME=trajectory-density
 OUTPUT_DIR=""
 INSPECT=0

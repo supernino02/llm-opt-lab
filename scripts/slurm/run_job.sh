@@ -14,7 +14,7 @@ unset -v ${!SLURM_CPU_BIND_@} SLURM_CPU_BIND ${!SLURM_STEP_@} SLURM_STEPID
 RUNS_ROOT="$1"
 RUN_UID="$2"
 JOB_NAME="$3"
-ENV_NAME="$4"
+PIPELINE_NAME="$4"
 CONDA_ENV_NAME="$5"
 ENTRYPOINT="$6"
 NUM_CPUS="$7"
@@ -50,7 +50,7 @@ PIPELINE_ARGS=("$@")
 
 TEMPORARY_FAILURE_EXIT_CODE=75
 MAX_TRANSIENT_ATTEMPTS=3
-TRANSIENT_RETRY_DELAY_SECONDS="${REALLMS_TRANSIENT_RETRY_DELAY_SECONDS:-5}"
+TRANSIENT_RETRY_DELAY_SECONDS="${LLM_OPT_TRANSIENT_RETRY_DELAY_SECONDS:-5}"
 ATTEMPT_COUNT=0
 
 [[ "$TRANSIENT_RETRY_DELAY_SECONDS" =~ ^[0-9]+$ ]] || {
@@ -90,9 +90,9 @@ FINAL_RUN_DIR="${RUNS_ROOT}/${JOB_NAME}_${SLURM_JOB_ID}"
     exit 1
 }
 
-case "$ENV_NAME" in
-    ES)
-        PIPELINE="src.pipelines.es"
+case "$PIPELINE_NAME" in
+    ZO)
+        PIPELINE="src.pipelines.zeroth_order"
         ;;
 
     FO)
@@ -100,7 +100,7 @@ case "$ENV_NAME" in
         ;;
 
     *)
-        echo "Unknown environment: $ENV_NAME" >&2
+        echo "Unknown pipeline: $PIPELINE_NAME" >&2
         exit 1
         ;;
 esac
@@ -119,7 +119,7 @@ fi
 # Scratch layout
 # ---------------------------------------------------------------------------
 
-scratch_root="${REALLMS_SCRATCH_ROOT:-${SLURM_TMPDIR:-${SLURM_SCRATCHDIR:-${TMPDIR:-/tmp}}}}"
+scratch_root="${LLM_OPT_SCRATCH_ROOT:-${SLURM_TMPDIR:-${SLURM_SCRATCHDIR:-${TMPDIR:-/tmp}}}}"
 if [[ ! -d "$scratch_root" || ! -w "$scratch_root" ]]; then
     echo "Scratch directory is missing or unwritable: $scratch_root" >&2
     exit 1
@@ -237,11 +237,11 @@ finalize() {
     # rather than copying transient sockets/object-store/runtime state.
     # -----------------------------------------------------------------------
 
-    if [[ "$ENV_NAME" == "ES" && -d "${SCRATCH_RUN}/ray" ]]; then
+    if [[ "$PIPELINE_NAME" == "ZO" && -d "${SCRATCH_RUN}/ray" ]]; then
 
         mkdir -p "${FINAL_RUN_DIR}/ray"
 
-        for LOG_DIR in "${SCRATCH_RUN}"/ray/real_llms_ray_*/session_[0-9]*/logs; do
+        for LOG_DIR in "${SCRATCH_RUN}"/ray/llm_opt_ray_*/session_[0-9]*/logs; do
 
             [[ -d "$LOG_DIR" ]] || continue
 
@@ -307,10 +307,10 @@ echo "Using project directly: ${PROJECT_DIR}"
 # ---------------------------------------------------------------------------
 
 ENV_ARCHIVE=""
-if [[ -n "${REALLMS_ENV_ARCHIVE_DIR:-}" ]]; then
+if [[ -n "${LLM_OPT_ENV_ARCHIVE_DIR:-}" ]]; then
     archive_name="${CONDA_ENV_NAME##*/}"
     for suffix in tar tar.gz; do
-        candidate="${REALLMS_ENV_ARCHIVE_DIR}/${archive_name}.${suffix}"
+        candidate="${LLM_OPT_ENV_ARCHIVE_DIR}/${archive_name}.${suffix}"
         if [[ -f "$candidate" ]]; then
             ENV_ARCHIVE="$candidate"
             break
@@ -356,10 +356,10 @@ export PYTHONUNBUFFERED=1
 #   ${FINAL_RUN_DIR}/run/wandb/
 #
 if [[ "$ENTRYPOINT" == pipeline ]]; then
-    export REALLMS_RUN_DIR="${PIPELINE_RUN_DIR}"
+    export LLM_OPT_RUN_DIR="${PIPELINE_RUN_DIR}"
     export WANDB_DIR="${FINAL_RUN_DIR}/run"
 else
-    unset REALLMS_RUN_DIR
+    unset LLM_OPT_RUN_DIR
     export WANDB_DIR="${FINAL_RUN_DIR}"
 fi
 
@@ -402,10 +402,10 @@ fi
 #
 # Give each process an equal CPU thread budget.
 #
-# ES manages CPU resources through Ray, so we deliberately do not force a
+# ZO manages CPU resources through Ray, so we deliberately do not force a
 # large OMP/MKL/OpenBLAS thread count there.
 
-if [[ "$ENV_NAME" == "FO" ]]; then
+if [[ "$PIPELINE_NAME" == "FO" ]]; then
 
     if (( NUM_GPUS > 1 )); then
         CPUS_PER_PROCESS=$(( EFFECTIVE_CPUS / NUM_GPUS ))
@@ -419,11 +419,11 @@ if [[ "$ENV_NAME" == "FO" ]]; then
 
 fi
 
-# Every ES process launched inside this allocation must share the short Ray
+# Every ZO process launched inside this allocation must share the short Ray
 # runtime path.  This includes test entrypoints, which can spawn pipeline
 # subprocesses of their own.
-if [[ "$ENV_NAME" == "ES" ]]; then
-    export REALLMS_RAY_TEMP_DIR="$RAY_TEMP_LINK"
+if [[ "$PIPELINE_NAME" == "ZO" ]]; then
+    export LLM_OPT_RAY_TEMP_DIR="$RAY_TEMP_LINK"
     export RAY_TMPDIR="$RAY_TEMP_LINK"
     export RAY_agent_register_timeout_ms="${RAY_agent_register_timeout_ms:-600000}"
     export RAY_enable_worker_prestart="${RAY_enable_worker_prestart:-0}"
@@ -451,15 +451,15 @@ elif [[ "$ENTRYPOINT" == "tests" ]]; then
 
 
 # ===========================================================================
-# ES
+# ZO
 # ===========================================================================
 
-elif [[ "$ENV_NAME" == "ES" ]]; then
+elif [[ "$PIPELINE_NAME" == "ZO" ]]; then
 
     CMD=(
         python
         -m
-        src.pipelines.es
+        src.pipelines.zeroth_order
 
         "${PIPELINE_ARGS[@]}"
     )
@@ -575,7 +575,7 @@ echo '#!/usr/bin/env bash' > "${SCRATCH_RUN}/command.sh"
     echo "staging_elapsed_seconds=${STAGING_ELAPSED_SECONDS}"
     echo "compute_time_minutes=${COMPUTE_TIME_MINUTES}"
 
-    [[ "$ENV_NAME" == "ES" ]] && \
+    [[ "$PIPELINE_NAME" == "ZO" ]] && \
         echo "effective_cpus=${EFFECTIVE_CPUS}"
 
     echo "cuda_visible_devices=${CUDA_VISIBLE_DEVICES:-unset}"
@@ -604,7 +604,7 @@ echo "Partition:              ${SLURM_JOB_PARTITION:-unknown}"
 echo "CPUs:                   ${NUM_CPUS}"
 echo "GPUs:                   ${NUM_GPUS}"
 
-if [[ "$ENV_NAME" == "ES" ]]; then
+if [[ "$PIPELINE_NAME" == "ZO" ]]; then
     echo "Effective CPU workers:  ${EFFECTIVE_CPUS}"
 fi
 

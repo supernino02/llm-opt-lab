@@ -51,7 +51,7 @@ Usage: scripts/slurm/pack_env.sh [options]
   --partition, --account, --qos, --time, --mem
                          Optional scheduler parameters for the packing job
 
-REALLMS_ENV_ARCHIVE_DIR overrides the default archive directory. When no mode
+LLM_OPT_ENV_ARCHIVE_DIR overrides the default archive directory. When no mode
 is specified, packing runs inside the current Slurm allocation or is submitted
 as a separate job.
 EOF
@@ -62,7 +62,7 @@ done
 [[ "$format" == tar || "$format" == tar.gz ]] || { echo 'Use tar or tar.gz.' >&2; exit 2; }
 [[ "$threads" =~ ^[1-9][0-9]*$ ]] || { echo 'Threads must be a positive integer.' >&2; exit 2; }
 environment="${environment%/}"
-archive_dir="${REALLMS_ENV_ARCHIVE_DIR:-${REALLMS_SLURM_ROOT:-${repo}/artifacts/slurm}/envs}"
+archive_dir="${LLM_OPT_ENV_ARCHIVE_DIR:-${LLM_OPT_SLURM_ROOT:-${repo}/artifacts/slurm}/envs}"
 output="$(realpath -m -- "${output:-${archive_dir}/${environment##*/}.${format}}")"
 
 activate_conda_environment "$environment"

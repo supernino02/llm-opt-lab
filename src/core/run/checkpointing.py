@@ -1,4 +1,4 @@
-"""ES binary checkpoint cadence, retention, and symbolic run pointers."""
+"""ZO binary checkpoint cadence, retention, and symbolic run pointers."""
 
 from __future__ import annotations
 

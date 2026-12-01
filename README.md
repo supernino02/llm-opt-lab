@@ -5,6 +5,9 @@ pipeline evaluates parameter perturbations with Ray and vLLM. The first-order
 pipeline runs SFT and GRPO with Transformers and TRL. Both use the same prepared
 record format, task definitions, and evaluation metrics.
 
+Choose `zo` for zeroth-order optimization or `fo` for first-order optimization.
+The ZO pipeline includes MeZO, HiZOO, LOZO, ES, and SNES.
+
 ## Thesis experiments
 
 The [`thesis-configs` branch](https://github.com/supernino02/llm-opt-lab/tree/thesis-configs/experiments/thesis)
@@ -32,23 +35,23 @@ matching overlay from [`configurations/datasets/`](configurations/datasets/).
 Set `evaluation.scorers` to the metrics for that task. Each pipeline takes one
 prepared file per split through `data.train.file` and `data.validation.file`.
 Conciseness and USPTO-50K require existing prepared Parquet files and manifests.
-The Conciseness overlay selects two training samples. For ES, pass
+The Conciseness overlay selects two training samples. For ZO, pass
 `algorithm.common.batch_size=2 algorithm.common.mini_batch_size=2`.
 
 ## Run training
 
 ```bash
-scripts/launch.sh es
+scripts/launch.sh zo
 scripts/launch.sh fo
 scripts/launch.sh fo algorithm.name=sft
 ```
 
-The [local launcher](scripts/launch.sh) starts `src.pipelines.es` or
-`src.pipelines.first_order`. The defaults run ES and GRPO on one GPU. For
+The [local launcher](scripts/launch.sh) starts `src.pipelines.zeroth_order` or
+`src.pipelines.first_order`. The defaults run ES (ZO) and GRPO (FO) on one GPU. For
 first-order training the launcher uses `torchrun` to set up the process rank
 that colocated GRPO requires, even on a single GPU.
 Set `runtime.gpus` to select the GPU count
-for ES. For a local first-order run on two GPUs, use
+for ZO. For a local first-order run on two GPUs, use
 `accelerate launch --multi_gpu --num_processes 2 --module src.pipelines.first_order runtime.gpus=2`. Append
 `--smoke-run` to validate and preload a configuration before training.
 
@@ -57,7 +60,7 @@ for ES. For a local first-order run on two GPUs, use
 From the repository root, use the [Slurm launcher](scripts/slurm/submit.sh):
 
 ```bash
-scripts/slurm/submit.sh --pipeline es --env ES --time 01:00:00 -- \
+scripts/slurm/submit.sh --pipeline zo --env ES --time 01:00:00 -- \
   --config configurations/datasets/sst2.yaml
 ```
 
@@ -69,30 +72,31 @@ results from scratch to `artifacts/slurm/`. Use `--no-smoke` for configuration
 resolution without loading model or data assets before submission. Run the default
 preflight from an allocation if your cluster restricts work on login nodes.
 
-Override the shared results directory with `REALLMS_SLURM_ROOT` and the Hugging
-Face cache with `REALLMS_HF_CACHE_ROOT`. Scratch uses `REALLMS_SCRATCH_ROOT` if
+Override the shared results directory with `LLM_OPT_SLURM_ROOT` and the Hugging
+Face cache with `LLM_OPT_HF_CACHE_ROOT`. Scratch uses `LLM_OPT_SCRATCH_ROOT` if
 set, then Slurm's scratch directory or the system temporary directory. Conda
 environment packing is optional. Run `scripts/slurm/pack_env.sh --help` for
-manual packaging, or set `REALLMS_AUTO_PACK=1` to enable packing dependencies
-for submissions. Use `REALLMS_ENV_ARCHIVE_DIR` to stage a prebuilt archive.
+manual packaging, or set `LLM_OPT_AUTO_PACK=1` to enable packing dependencies
+for submissions. Use `LLM_OPT_ENV_ARCHIVE_DIR` to stage a prebuilt archive.
+The Conda environment name is independent of the pipeline selector.
 
 ## Configure a run
 
-The [ES defaults](configurations/default/es.yaml) and
+The [ZO defaults](configurations/default/zo.yaml) and
 [first-order defaults](configurations/default/fo.yaml) show the configuration
 fields. Apply YAML overlays with repeated `--config` flags. The files merge from
 left to right, followed by any dotted `key=value` overrides. A relative path in
 a YAML file resolves from that file's directory.
 
 ```bash
-scripts/launch.sh es --config configurations/datasets/sst2.yaml \
+scripts/launch.sh zo --config configurations/datasets/sst2.yaml \
   algorithm.name=greedy experiment.seed=123
 ```
 
 See [`configurations/examples/`](configurations/examples/) for algorithm and
 model overlays and [`configurations/schemas/`](configurations/schemas/) for JSON
-schemas. Task definitions live in [`src/tasks/`](src/tasks/) and ES strategies in
-[`src/pipelines/es/strategies/`](src/pipelines/es/strategies/).
+schemas. Task definitions live in [`src/tasks/`](src/tasks/) and ZO strategies in
+[`src/pipelines/zeroth_order/strategies/`](src/pipelines/zeroth_order/strategies/).
 
 The [rescaled HiZOO example](configurations/examples/hizoo_rescaled.yaml) uses a
 separate smoothing rate for the spread of the diagonal while matching the
@@ -106,8 +110,9 @@ Each run saves its resolved `config.yaml`, `manifest.json`, and per-iteration
 metrics under `artifacts/runs/<experiment>/<run-id>/` by default with the local
 launcher. Slurm runs save them in `artifacts/slurm/<job-name>_<job-id>/run/`.
 Checkpoints are saved according to the run configuration. Use
-`python scripts/models/export_es_checkpoint.py --help` to see the options for
-exporting a supported ES checkpoint to Hugging Face format.
+`python scripts/models/export_zo_checkpoint.py --help` to see the options for
+exporting a supported ZO checkpoint to Hugging Face format. Archived version-4
+checkpoint fields and saved `family: es` configs remain readable.
 
 ## Analysis tools
 
@@ -117,7 +122,7 @@ exporting a supported ES checkpoint to Hugging Face format.
   `python subplan_landscape/scripts/landscape_runs.py show RUN_DIR`. To plot it,
   use `python subplan_landscape/scripts/plot_landscape.py RUN_DIR`.
 - Use [trajectory analysis](trajectory_density/) to evaluate sampled
-  neighborhoods along a recorded ES run. Run `python -m trajectory_density.run
+  neighborhoods along a recorded ZO run. Run `python -m trajectory_density.run
   --help` locally, or use `trajectory_density/scripts/submit.sh` on Slurm.
 - Use the optional [configuration browser](scripts/configuration_dashboard.py)
   with `marimo run scripts/configuration_dashboard.py` to inspect and edit YAML. Install

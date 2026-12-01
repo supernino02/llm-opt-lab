@@ -21,7 +21,7 @@ class Experiment(FrozenConfig):
 
 
 class Source(FrozenConfig):
-    run_dir: Path | None = Field(default=None, description="Existing ES run containing config.yaml and model_tree.json; required for execution. Relative to declaring YAML layer.")
+    run_dir: Path | None = Field(default=None, description="Existing ZO run containing config.yaml and model_tree.json; required for execution. Relative to declaring YAML layer.")
     prefer_saved_checkpoints: bool = Field(default=True, description="Load each available model.pt/optimizer.pt independently instead of replaying that component.")
 
 
@@ -102,7 +102,7 @@ class Runtime(FrozenConfig):
 class Tensors(FrozenConfig):
     anchor_model: bool = Field(
         default=True,
-        description="Use the shared exact model-dtype GPU anchor; false retains CPU snapshots. Noise and other tensor dtypes inherit the source ES run.",
+        description="Use the shared exact model-dtype GPU anchor; false retains CPU snapshots. Noise and other tensor dtypes inherit the source ZO run.",
     )
 
 
@@ -124,13 +124,13 @@ class Collection(FrozenConfig):
     data: DataConfig | None = Field(default=None, description="Prepared files and split limits. Null inherits the source run data settings.")
     experiment: Experiment = Field(default_factory=Experiment, description="Collection identity and measurement randomness.")
     replay: Replay = Field(default_factory=Replay, description="Reconstruction mode and resident-anchor reuse.")
-    source: Source = Field(default_factory=Source, description="Read-only recorded ES experiment.")
+    source: Source = Field(default_factory=Source, description="Read-only recorded ZO experiment.")
     anchors: Anchors = Field(default_factory=Anchors, description="Inclusive measurement range; all required transitions are replayed.")
     sampling: Sampling = Field(default_factory=Sampling, description="Gaussian neighborhood sampling only; no density statistics.")
     task: Task = Field(default_factory=Task, description="Fixed dataset used for all measured models.")
     evaluation: Evaluation = Field(default_factory=Evaluation, description="Scorers, prompt mini-batches and decoding.")
     runtime: Runtime = Field(default_factory=Runtime, description="Placement and memory controls; replay dtypes/backend remain inherited.")
-    tensors: Tensors = Field(default_factory=Tensors, description="Anchor storage; replay dtypes remain inherited from the source ES run.")
+    tensors: Tensors = Field(default_factory=Tensors, description="Anchor storage; replay dtypes remain inherited from the source ZO run.")
     telemetry: Telemetry = Field(default_factory=Telemetry, description="Console output only; no W&B or profiler artifacts.")
     storage: Storage = Field(description="Artifact parent; each collection requires a new output directory.")
 

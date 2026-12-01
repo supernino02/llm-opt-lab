@@ -1,4 +1,4 @@
-"""Strict YAML configuration I/O shared by the ES and first-order entrypoints."""
+"""Strict YAML configuration I/O shared by the ZO and first-order entrypoints."""
 
 from __future__ import annotations
 
@@ -210,7 +210,7 @@ class GeneratedLoraConfig(FrozenConfig):
     )
     placement: TensorSelectionConfig | None = Field(
         default=None,
-        description="Optional explicit packed-module adapter placement. Omitted or empty placement inherits ES tensors.selection; explicit placement may include frozen adapters.",
+        description="Optional explicit packed-module adapter placement. Omitted or empty placement inherits ZO tensors.selection; explicit placement may include frozen adapters.",
     )
 
 
@@ -320,7 +320,7 @@ class ValidationScopeConfig(EvaluationScopeConfig):
 class PerturbationScopeConfig(FrozenConfig):
     verbose: bool = Field(
         default=False,
-        description="Emit per-perturbation diagnostic details during ES evaluation.",
+        description="Emit per-perturbation diagnostic details during ZO evaluation.",
     )
 
 
@@ -403,7 +403,7 @@ class TelemetryConfig(FrozenConfig):
     validation: ValidationScopeConfig = Field(default_factory=ValidationScopeConfig, description="Periodic evaluation and logging on data.validation; its sample limit is data.validation.max_samples.")
     stdout: bool = Field(
         default=True,
-        description="Write RealLLMs logs and metrics to standard output.",
+        description="Write llm-opt-lab logs and metrics to standard output.",
     )
     library_output: bool = Field(
         default=False,
@@ -701,7 +701,7 @@ def load_config(
 
     storage = getattr(parsed, "storage", None)
     if storage is not None:
-        configured_artifact_root = os.environ.get("REALLMS_ARTIFACT_ROOT")
+        configured_artifact_root = os.environ.get("LLM_OPT_ARTIFACT_ROOT")
         if incoming.artifact_root_directory is not None:
             artifact_value = storage.artifact_root
             artifact_base = incoming.artifact_root_directory
@@ -731,7 +731,7 @@ def canonical_config_payload(config: BaseModel) -> dict[str, Any]:
     """Return the portable, replayable form persisted for one resolved run.
 
     Defaults remain materialized, but inactive algorithm branches are discarded.
-    Runtime-only placement such as ``REALLMS_RUN_DIR`` is deliberately
+    Runtime-only placement such as ``LLM_OPT_RUN_DIR`` is deliberately
     absent because it never mutates the validated configuration.
     """
     payload = config.model_dump(mode="json")

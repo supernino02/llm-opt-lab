@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
 configure_model_cache() {
-    [[ -n "${REALLMS_HF_CACHE_ROOT:-}" ]] || return 0
-    if [[ "$REALLMS_HF_CACHE_ROOT" != /* ]]; then
-        echo "REALLMS_HF_CACHE_ROOT must be an absolute path." >&2
+    [[ -n "${LLM_OPT_HF_CACHE_ROOT:-}" ]] || return 0
+    if [[ "$LLM_OPT_HF_CACHE_ROOT" != /* ]]; then
+        echo "LLM_OPT_HF_CACHE_ROOT must be an absolute path." >&2
         return 1
     fi
-    export HF_HOME="$REALLMS_HF_CACHE_ROOT"
+    export HF_HOME="$LLM_OPT_HF_CACHE_ROOT"
     mkdir -p -- "$HF_HOME"
 }
 

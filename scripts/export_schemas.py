@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write or verify the tracked ES and first-order JSON Schema artifacts.
+"""Write or verify the tracked ZO and FO JSON Schema artifacts.
 
 This utility lives beside the configuration dashboard, while its output is kept
 in configurations/schemas so consumers can inspect the public configuration

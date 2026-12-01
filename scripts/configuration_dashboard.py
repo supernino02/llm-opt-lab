@@ -59,11 +59,11 @@ def _():
     NEW_CONFIG = "(new configuration)"
 
     PIPELINES = {
-        "es": {
-            "label": "Evolution Strategies (ES)",
-            "module": "src.pipelines.es",
-            "schema": "es.schema.json",
-            "default": "es.yaml",
+        "zo": {
+            "label": "Zeroth-order (ZO)",
+            "module": "src.pipelines.zeroth_order",
+            "schema": "zo.schema.json",
+            "default": "zo.yaml",
         },
         "fo": {
             "label": "First Order (FO)",
@@ -183,7 +183,7 @@ def _():
             lowered = filename.lower()
             if "/fo" in lowered or lowered.startswith("fo") or "first_order" in lowered:
                 return "fo"
-        return "es"
+        return "zo"
 
     def discover_names(pattern: str, fallback: list[str]) -> list[str]:
         values = set()
@@ -492,7 +492,7 @@ def _():
         current_config: Mapping[str, Any],
         mo_module: Any,
         yaml_module: Any,
-        pipeline: str = "es",
+        pipeline: str = "zo",
         registered_scorers: list[str] | None = None,
     ):
         """Build controls for the schema and return a schema-aware normalizer."""
@@ -1017,7 +1017,7 @@ def _():
         generation = evaluation.get("generation", {}) if isinstance(evaluation, Mapping) else {}
         validation = config.get("telemetry", {}).get("validation", {})
         name = experiment.get("name") or "(derived at runtime)"
-        if pipeline == "es":
+        if pipeline == "zo":
             b_val = common.get('batch_size', '—')
             b_disp = "all (-1)" if b_val == -1 else b_val
             optimizer = (
@@ -1221,10 +1221,10 @@ def _():
 def _(CONFIG_ROOT, SCHEMA_ROOT, WORKSPACE_ROOT, display_path, mo):
     mo.md(
         f"""
-        # RealLLMs configuration dashboard
+        # llm-opt-lab configuration dashboard
 
         Build, inspect, validate, and save the YAML overlay that will be supplied to
-        an ES or first-order run. The dashboard loads the tracked JSON Schema artifacts
+        a ZO or FO run. The dashboard loads the tracked JSON Schema artifacts
         directly from {display_path(SCHEMA_ROOT)}; it does not depend on the launch directory or on
         importing a pipeline just to render the form.
 
@@ -1596,7 +1596,7 @@ def _(config_form, html, schema_accordion, mo):
                             kind="warn"
                         )
                         
-            # 4. Sampling Settings (ES)
+            # 4. Sampling Settings (ZO)
             if "sampling" in algo_elements:
                 algorithm_sections["Sampling"] = sampling_display(algo_elements["sampling"])
                 

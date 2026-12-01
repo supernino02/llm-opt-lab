@@ -10,7 +10,7 @@ from typing import Any
 
 PHASE_TABLE = "profile/phase_times"
 PHASE_CHART = "profile/phase_time_share"
-PHASE_CHART_PRESET = "reallms-profiler-phase-time-share-v2"
+PHASE_CHART_PRESET = "llm-opt-profiler-phase-time-share-v2"
 PHASE_COLUMNS = ("iteration", "phase", "seconds", "percent", "phase_order")
 PHASE_FIELDS = {name: name for name in PHASE_COLUMNS}
 PHASE_CHART_SPEC = {

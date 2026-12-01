@@ -14,7 +14,7 @@ usage() {
     cat <<'EOF'
 Usage: scripts/slurm/submit.sh [options] -- [pipeline arguments]
 
-  --pipeline es|fo           Pipeline to run (default: es)
+  --pipeline zo|fo           Pipeline to run (default: zo)
   --env NAME                 Conda environment or prefix (default: ES)
   --partition NAME           Slurm partition (default: scheduler default)
   --account NAME             Slurm account
@@ -40,12 +40,12 @@ The launcher derives GPU count from runtime.gpus and allocates runtime.cpus + 2
 logical CPUs. Slurm controls GPU visibility. Command jobs take their command
 after -- and can refer to {artifacts}, {meta_dir}, and {logs_dir} in arguments.
 
-Set REALLMS_SLURM_ROOT to change the base results directory and
-REALLMS_HF_CACHE_ROOT to override the Hugging Face cache root.
+Set LLM_OPT_SLURM_ROOT to change the base results directory and
+LLM_OPT_HF_CACHE_ROOT to override the Hugging Face cache root.
 EOF
 }
 
-ENV_NAME="ES"
+PIPELINE_NAME="ZO"
 CONDA_ENV_NAME="ES"
 PARTITION=""
 NUM_GPUS="0"
@@ -68,7 +68,7 @@ ARTIFACTS_LINK=""
 SLURM_DEPENDENCY=""
 
 PROJECT_DIR="$(cd -- "${SCRIPT_DIR}/../.." && pwd -P)"
-SLURM_ROOT="${REALLMS_SLURM_ROOT:-${PROJECT_DIR}/artifacts/slurm}"
+SLURM_ROOT="${LLM_OPT_SLURM_ROOT:-${PROJECT_DIR}/artifacts/slurm}"
 COPY_BACK_DIR="$SLURM_ROOT"
 PIPELINE_ARGS=()
 
@@ -79,7 +79,7 @@ while [[ $# -gt 0 ]]; do
             ;;
     esac
     case "$1" in
-        --pipeline)        ENV_NAME="${2^^}"; shift 2 ;;
+        --pipeline)        PIPELINE_NAME="${2^^}"; shift 2 ;;
         --env)             CONDA_ENV_NAME="$2"; shift 2 ;;
         --partition)       PARTITION="$2"; shift 2 ;;
         --gpus)            NUM_GPUS="$2"; GPUS_EXPLICIT=1; shift 2 ;;
@@ -120,16 +120,16 @@ if [[ "$(pwd -P)" != "$PROJECT_DIR" ]]; then
     exit 1
 fi
 if [[ "$SLURM_ROOT" != /* ]]; then
-    echo "REALLMS_SLURM_ROOT must be an absolute path." >&2
+    echo "LLM_OPT_SLURM_ROOT must be an absolute path." >&2
     exit 1
 fi
 if [[ "$COPY_BACK_DIR" != /* ]]; then
     COPY_BACK_DIR="${SLURM_ROOT}/${COPY_BACK_DIR}"
 fi
 
-case "$ENV_NAME" in
-    ES|FO) ;;
-    *) echo "--pipeline must be es or fo" >&2; exit 1 ;;
+case "$PIPELINE_NAME" in
+    ZO|FO) ;;
+    *) echo "--pipeline must be zo or fo" >&2; exit 1 ;;
 esac
 [[ "$JOB_NAME" =~ ^[A-Za-z0-9][A-Za-z0-9._-]*$ ]] || {
     echo "--job-name must use letters, numbers, dots, underscores, or hyphens." >&2
@@ -205,16 +205,16 @@ preflight_vram_gib() {
 }
 
 if [[ "$ENTRYPOINT" == pipeline ]]; then
-    case "$ENV_NAME" in
-        ES) PIPELINE_MODULE="src.pipelines.es" ;;
+    case "$PIPELINE_NAME" in
+        ZO) PIPELINE_MODULE="src.pipelines.zeroth_order" ;;
         FO) PIPELINE_MODULE="src.pipelines.first_order" ;;
     esac
     activate_conda_environment "$CONDA_ENV_NAME"
     SMOKE_PYTHON="${CONDA_PREFIX}/bin/python"
-    if [[ "$ENV_NAME" == ES && -z "${REALLMS_PREFLIGHT_VRAM_GB:-}" ]]; then
+    if [[ "$PIPELINE_NAME" == ZO && -z "${LLM_OPT_PREFLIGHT_VRAM_GB:-}" ]]; then
         vram_gib="$(preflight_vram_gib "$PARTITION" "$GRES_TYPE")"
         if [[ -n "$vram_gib" ]]; then
-            export REALLMS_PREFLIGHT_VRAM_GB="$vram_gib"
+            export LLM_OPT_PREFLIGHT_VRAM_GB="$vram_gib"
         fi
     fi
     rewrite_artifact_root_override
@@ -224,7 +224,7 @@ if [[ "$ENTRYPOINT" == pipeline ]]; then
         SMOKE_OUTPUT="$("$SMOKE_PYTHON" -c '
 import importlib, json, sys
 module = importlib.import_module(sys.argv[1] + ".main")
-parse = module.parse_global_arguments if sys.argv[1] == "src.pipelines.es" else module.parse_arguments
+parse = module.parse_global_arguments if sys.argv[1] == "src.pipelines.zeroth_order" else module.parse_arguments
 config, _ = parse(sys.argv[2:])
 payload = config.serialized_config()
 print(json.dumps({
@@ -237,7 +237,7 @@ print(json.dumps({
             exit 1
         }
     else
-        SMOKE_OUTPUT="$(REALLMS_ARTIFACT_ROOT="$COPY_BACK_DIR" \
+        SMOKE_OUTPUT="$(LLM_OPT_ARTIFACT_ROOT="$COPY_BACK_DIR" \
             "$SMOKE_PYTHON" -m "$PIPELINE_MODULE" \
             "${PIPELINE_ARGS[@]}" --smoke-run --output-format json)" || {
             echo "Configuration smoke run failed; no Slurm job was submitted." >&2
@@ -315,7 +315,7 @@ if (( NUM_CPUS < NUM_GPUS )); then
     exit 1
 fi
 
-if [[ "$ENV_NAME" == "FO" ]] && (( NUM_GPUS > 1 )); then
+if [[ "$PIPELINE_NAME" == "FO" ]] && (( NUM_GPUS > 1 )); then
     FO_CPU_BUDGET="$NUM_CPUS"
     if [[ "$ENTRYPOINT" == pipeline ]]; then
         FO_CPU_BUDGET=$(( NUM_CPUS - 2 ))
@@ -446,11 +446,11 @@ trap cancel_held_job_on_error EXIT
 
 PACK_DEP_JOB=""
 PACK_DEPENDENCY_ARGS=()
-if [[ "${REALLMS_AUTO_PACK:-0}" == 1 ]]; then
-    export REALLMS_ENV_ARCHIVE_DIR="${REALLMS_ENV_ARCHIVE_DIR:-${SLURM_ROOT}/envs}"
+if [[ "${LLM_OPT_AUTO_PACK:-0}" == 1 ]]; then
+    export LLM_OPT_ENV_ARCHIVE_DIR="${LLM_OPT_ENV_ARCHIVE_DIR:-${SLURM_ROOT}/envs}"
     PACK_OPTIONS=(--submit --parsable --auto-if-stale --env "$CONDA_ENV_NAME")
-    if [[ -n "${REALLMS_PACK_PARTITION:-}" ]]; then
-        PACK_OPTIONS+=(--partition "$REALLMS_PACK_PARTITION")
+    if [[ -n "${LLM_OPT_PACK_PARTITION:-}" ]]; then
+        PACK_OPTIONS+=(--partition "$LLM_OPT_PACK_PARTITION")
     fi
     if [[ -n "$ACCOUNT" ]]; then PACK_OPTIONS+=(--account "$ACCOUNT"); fi
     PACK_DEP_JOB="$("${SCRIPT_DIR}/pack_env.sh" "${PACK_OPTIONS[@]}")"
@@ -491,7 +491,7 @@ if ! SBATCH_RESULT="$(
         "$RUNS_ROOT" \
         "$RUN_UID" \
         "$JOB_NAME" \
-        "$ENV_NAME" \
+        "$PIPELINE_NAME" \
         "$CONDA_ENV_NAME" \
         "$ENTRYPOINT" \
         "$NUM_CPUS" \
@@ -562,7 +562,7 @@ fi
     [[ -n "$ARCHIVED_RUN_DIR" ]] && \
         echo "previous_run_archived_to=${ARCHIVED_RUN_DIR}"
     echo "environment=${CONDA_ENV_NAME}"
-    echo "pipeline=${ENV_NAME,,}"
+    echo "pipeline=${PIPELINE_NAME,,}"
     echo "entrypoint=${ENTRYPOINT}"
     echo "partition=${PARTITION}"
     echo "qos=${QOS}"
@@ -614,8 +614,8 @@ REPLAY_SCRIPT="${FINAL_RUN_DIR}/submit_replay.sh"
     echo "# Replay submission for Slurm run: ${JOB_NAME}"
     echo "# Original Slurm job ID: ${JOB_ID}"
     echo "# Submitted at: ${SUBMITTED_AT}"
-    if [[ -n "${REALLMS_CALLER_COMMAND:-}" ]]; then
-        printf '# Originally called via: %q\n' "$REALLMS_CALLER_COMMAND"
+    if [[ -n "${LLM_OPT_CALLER_COMMAND:-}" ]]; then
+        printf '# Originally called via: %q\n' "$LLM_OPT_CALLER_COMMAND"
     fi
     echo ""
     echo "cd $(clean_shell_quote "$PROJECT_DIR")"
@@ -702,7 +702,7 @@ if [[ "$OUTPUT_FORMAT" == json ]]; then
     jq -n \
         --arg job_id "$JOB_ID" --arg run_directory "$FINAL_RUN_DIR" \
         --arg project_directory "$PROJECT_DIR" --arg copy_back_directory "$COPY_BACK_DIR" \
-        --arg entrypoint "$ENTRYPOINT" --arg environment "$CONDA_ENV_NAME" --arg pipeline "${ENV_NAME,,}" \
+        --arg entrypoint "$ENTRYPOINT" --arg environment "$CONDA_ENV_NAME" --arg pipeline "${PIPELINE_NAME,,}" \
         --arg partition "$PARTITION" --arg qos "$QOS" --arg account "$ACCOUNT" \
         --arg gpus "$NUM_GPUS" --arg cpus "$NUM_CPUS" --arg memory "$MEMORY" \
         --arg walltime "$WALLTIME" --arg gres "$GRES_SPEC" \

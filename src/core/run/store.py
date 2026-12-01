@@ -117,7 +117,7 @@ class RunStore:
         num_iterations: int,
     ) -> "RunStore":
         """Create the one canonical local or launcher-prepared run."""
-        explicit = os.environ.get("REALLMS_RUN_DIR")
+        explicit = os.environ.get("LLM_OPT_RUN_DIR")
         if explicit:
             path = Path(explicit).expanduser().resolve()
             path.mkdir(parents=True, exist_ok=True)

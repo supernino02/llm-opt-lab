@@ -497,7 +497,7 @@
         },
         "stdout": {
           "default": true,
-          "description": "Write RealLLMs logs and metrics to standard output.",
+          "description": "Write llm-opt-lab logs and metrics to standard output.",
           "title": "Stdout",
           "type": "boolean"
         },
@@ -675,7 +675,7 @@
             }
           ],
           "default": null,
-          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ES tensors.selection; explicit placement may include frozen adapters."
+          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ZO tensors.selection; explicit placement may include frozen adapters."
         }
       },
       "required": [

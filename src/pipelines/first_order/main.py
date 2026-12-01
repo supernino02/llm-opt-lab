@@ -132,7 +132,7 @@ def _smoke_run(config: FirstOrderConfig, output_format: str) -> int:
         evaluator.close()
     smoke_progress("FO", "checking the artifact directory")
     config.runs_dir.mkdir(parents=True, exist_ok=True)
-    probe = config.runs_dir / ".reallms-write-probe"
+    probe = config.runs_dir / ".llm-opt-write-probe"
     probe.touch(exist_ok=False)
     probe.unlink()
     report = {

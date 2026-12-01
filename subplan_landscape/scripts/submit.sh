@@ -32,7 +32,7 @@ if [[ "$LANDSCAPE_CONFIG" != /* ]]; then
         LANDSCAPE_CONFIG="${PWD}/${LANDSCAPE_CONFIG}"
     fi
 fi
-COPY_BACK_DIR="${COPY_BACK_DIR:-${REALLMS_SLURM_ROOT:-${REPOSITORY_ROOT}/artifacts/slurm}/landscape}"
+COPY_BACK_DIR="${COPY_BACK_DIR:-${LLM_OPT_SLURM_ROOT:-${REPOSITORY_ROOT}/artifacts/slurm}/landscape}"
 source "$REPOSITORY_ROOT/scripts/slurm/common.sh"
 
 cd -- "$REPOSITORY_ROOT"
@@ -130,7 +130,7 @@ spec = load_landscape_spec(config=args.config, config_yaml=args.config_yaml)
 print(spec.model_dump_json())
 ' "$SUBPLAN_DIR" "${EXTRA_OPTS[@]}" "${CONFIG_ARGS[@]}" > "${TEMP_DIR}/config.yaml"
 else
-    export REALLMS_ARTIFACT_ROOT="${REALLMS_ARTIFACT_ROOT:-$COPY_BACK_DIR}"
+    export LLM_OPT_ARTIFACT_ROOT="${LLM_OPT_ARTIFACT_ROOT:-$COPY_BACK_DIR}"
     SMOKE_OUTPUT="$("$PYTHON_BIN" "$SUBPLAN_DIR/run" "${EXTRA_OPTS[@]}" "${CONFIG_ARGS[@]}" --smoke-run --output-format json)"
     tail -n 1 <<< "$SMOKE_OUTPUT" > "${TEMP_DIR}/smoke_run.json"
     jq -e 'select(.status == "ok") | .config | select(type == "object")' \
@@ -160,7 +160,7 @@ for arg in "${ORIGINAL_CALLER_ARGS[@]}"; do
         caller_cmd+="${caller_cmd:+ }'${arg//\'/\'\\\'\'}'"
     fi
 done
-export REALLMS_CALLER_COMMAND="$caller_cmd"
+export LLM_OPT_CALLER_COMMAND="$caller_cmd"
 
 SLURM_OPTIONS=()
 if [[ -n "$PARTITION" ]]; then SLURM_OPTIONS+=(--partition "$PARTITION"); fi

@@ -355,7 +355,7 @@
             }
           ],
           "default": null,
-          "description": "Existing ES run containing config.yaml and model_tree.json; required for execution. Relative to declaring YAML layer.",
+          "description": "Existing ZO run containing config.yaml and model_tree.json; required for execution. Relative to declaring YAML layer.",
           "title": "Run Dir"
         }
       },
@@ -456,7 +456,7 @@
       "properties": {
         "anchor_model": {
           "default": true,
-          "description": "Use the shared exact model-dtype GPU anchor; false retains CPU snapshots. Noise and other tensor dtypes inherit the source ES run.",
+          "description": "Use the shared exact model-dtype GPU anchor; false retains CPU snapshots. Noise and other tensor dtypes inherit the source ZO run.",
           "title": "Anchor Model",
           "type": "boolean"
         }
@@ -572,7 +572,7 @@
     },
     "source": {
       "$ref": "#/$defs/Source",
-      "description": "Read-only recorded ES experiment."
+      "description": "Read-only recorded ZO experiment."
     },
     "storage": {
       "$ref": "#/$defs/Storage",
@@ -588,7 +588,7 @@
     },
     "tensors": {
       "$ref": "#/$defs/Tensors",
-      "description": "Anchor storage; replay dtypes remain inherited from the source ES run."
+      "description": "Anchor storage; replay dtypes remain inherited from the source ZO run."
     }
   },
   "required": [

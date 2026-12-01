@@ -6,8 +6,8 @@ import logging
 from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Sequence
 
-from src.pipelines.es.model_tree import ExperimentModelTree
-from src.pipelines.es.analysis.evaluation import EngineSlice
+from src.pipelines.zeroth_order.model_tree import ExperimentModelTree
+from src.pipelines.zeroth_order.analysis.evaluation import EngineSlice
 from run.grid import GridPoint, partition_grid_points
 from run.perturbation import (
     point_terms,
@@ -58,7 +58,7 @@ def _evaluate_grid(
 ) -> list[dict[str, Any]]:
     """Evaluate balanced contiguous grid slices concurrently."""
     if evaluation_runner_type is None:
-        from src.pipelines.es.evaluation_runner import EvaluationRunner
+        from src.pipelines.zeroth_order.evaluation_runner import EvaluationRunner
 
         evaluation_runner_type = EvaluationRunner
 

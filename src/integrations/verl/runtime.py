@@ -47,7 +47,7 @@ def configure(config, algorithm):
             },
         )
         hooks = build_verl_overrides(reward_config, data=prepared)
-        # VERL owns its multi-file Hydra interface independently of ES/FO YAML.
+        # VERL owns its multi-file Hydra interface independently of ZO/FO YAML.
         hooks["data"]["train_files"] = training_files
         hooks["data"]["val_files"] = validation_files
         # Keep VERL's explicit validation limit when no native validation scope is given.

@@ -11,7 +11,7 @@ from src.core.run.telemetry.profile_chart import ensure_chart_preset
 WALLTIME_AXIS = "_absolute_runtime"
 ITERATION_WALLTIME_METRIC = "debug/iteration_by_walltime"
 REWARD_CHART = "debug/perturbation_min_max"
-REWARD_PRESET = "reallms-perturbation-min-max-v3"
+REWARD_PRESET = "llm-opt-perturbation-min-max-v3"
 REWARD_METRICS = (
     "perturbations/max", "perturbations/min", "perturbations/mean", "iteration",
 )
@@ -88,7 +88,7 @@ REWARD_CHART_SPEC = {
     "resolve": {"scale": {"y": "shared"}},
 }
 
-PARAMETER_PRESET = "reallms-min-mean-max-v1"
+PARAMETER_PRESET = "llm-opt-min-mean-max-v1"
 PARAMETER_CHART_SPEC = {
     "$schema": "https://vega.github.io/schema/vega-lite/v4.json",
     "description": "Native line-series data with only a plot rectangle and title.",
