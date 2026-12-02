@@ -19,7 +19,7 @@ such estimates. Both sides must evaluate the same objective/training batch.
 Independent rollout randomness can still add noise to the reward difference.
 
 MeZO's memory saving comes from regenerating z from its seed during the update,
-not from a different gradient formula. The ES worker already does this.
+not from a different gradient formula. The ZO worker already does this.
 No model-sized gradient or momentum state is allocated by this strategy.
 """
 

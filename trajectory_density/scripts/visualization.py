@@ -855,7 +855,7 @@ def __tab_trajectory_studio(
         _fig_trajectory_dens.update_yaxes(title_text=f"Anchor Model Score s(θ)", secondary_y=True, showgrid=False)
 
         _card_plot_1 = make_plot_card(
-            what_seeing="Evolution of the empirical <b>Solution Density $\\delta_t(m)$</b> (left axis) alongside the <b>Anchor Baseline Model Score $s(\\theta_t)$</b> (right axis) as training proceeds along the ES optimization trajectory. Each point represents the hit rate of 1000 Gaussian perturbations centered exactly at checkpoint $\\theta_t$.",
+            what_seeing="Evolution of the empirical <b>Solution Density $\\delta_t(m)$</b> (left axis) alongside the <b>Anchor Baseline Model Score $s(\\theta_t)$</b> (right axis) as training proceeds along the ZO optimization trajectory. Each point represents the hit rate of 1000 Gaussian perturbations centered exactly at checkpoint $\\theta_t$.",
             how_to_read="The bold blue curve shows your currently active margin $m$. The lighter dashed lines show benchmark margins from $-5\\%$ (near-optimal) to $+10\\%$ (exceptional specialist). The dark dashed line displays the central model's performance trajectory. Notice whether $\\delta_t(m)$ rises, plateaus, or contracts as the baseline improves.",
             takeaway=f"Across the trajectory, solution density for margin {margin_val:+.1f} shifts from {_first_dens:.1f}% (at Step {_steps.min()}) to {_latest_dens:.1f}% (at Step {_steps.max()}). The highest concentration of random experts was observed at {_peak_dens_row['anchor_label']} ({_peak_dens_row['density_pct']:.1f}%).",
             plot_ui=_fig_trajectory_dens,
@@ -1525,7 +1525,7 @@ def __tab_persistence_view(
             _card_flow = make_plot_card(
                 what_seeing="Because this run configured <code>sampling.seed_policy: shared</code>, perturbation $i$ uses the <b>exact same random Gaussian weight displacement vector</b> $\\epsilon_i$ at every single anchor checkpoint. This plot traces how the performance of individual directions evolves as the central model $\\theta_t$ moves.",
                 how_to_read="The faint gray spaghetti background shows 250 shared directions. The colored lines highlight the top 12 peak specialists discovered across the run. Follow a colored line from left to right: does an early winner remain dominant, or does the optimal direction drift?",
-                takeaway="Directional ranking rotates significantly across anchors, proving that the local basin of experts rotates in weight space as gradient/ES steps accumulate.",
+                takeaway="Directional ranking rotates significantly across anchors, proving that the local basin of experts rotates in weight space as gradient/ZO steps accumulate.",
                 plot_ui=_fig_flow,
             )
 

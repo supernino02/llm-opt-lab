@@ -1,6 +1,6 @@
 """Deterministic first-order model evaluation using shared task evaluators.
 
-The metrics dictionary returned here has the same shape the ES pipeline's
+The metrics dictionary returned here has the same shape the ZO pipeline's
 ``aggregate_minibatch_futures`` produces, so both pipelines feed the same
 ``evaluation_metrics()`` and therefore emit identical ``training_batch/`` and
 ``validation/`` series.

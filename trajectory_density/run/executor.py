@@ -13,7 +13,7 @@ from trajectory_density.run.storage import CollectionStore, output_lock
 
 
 def build_parser():
-    parser = argparse.ArgumentParser(description="Collect Gaussian neighborhood evaluations along a recorded ES trajectory.", allow_abbrev=False)
+    parser = argparse.ArgumentParser(description="Collect Gaussian neighborhood evaluations along a recorded ZO trajectory.", allow_abbrev=False)
     add_config_arguments(parser, include_smoke=True)
     parser._option_string_actions["--smoke-run"].help = (
         "Run a bounded collection on the selected GPU (<=4 points/examples, <=2 anchors)."

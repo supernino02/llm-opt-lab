@@ -1,4 +1,4 @@
-"""Token-exact reference-continuation inputs shared by ES and FO."""
+"""Token-exact reference-continuation inputs shared by ZO and FO."""
 
 from __future__ import annotations
 

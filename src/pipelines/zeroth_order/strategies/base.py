@@ -74,7 +74,7 @@ class StateScope(Enum):
 
 @dataclass(frozen=True)
 class StateVariable:
-    """One persistent value required to explore or advance the ES optimizer.
+    """One persistent value required to explore or advance the ZO optimizer.
 
     ``setting`` names the positive configured value used for ordinary initialization.
     ``initializer`` constructs arbitrary structured values. Set ``model_derived``

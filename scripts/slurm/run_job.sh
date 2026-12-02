@@ -296,7 +296,7 @@ trap 'exit 130' INT
 
 
 # ---------------------------------------------------------------------------
-# Run from the submitted project; only the environment and runtime use scratch
+# Run from the submitted project and keep runtime files in scratch
 # ---------------------------------------------------------------------------
 
 echo "Using project directly: ${PROJECT_DIR}"
@@ -306,32 +306,7 @@ echo "Using project directly: ${PROJECT_DIR}"
 # Conda environment
 # ---------------------------------------------------------------------------
 
-ENV_ARCHIVE=""
-if [[ -n "${LLM_OPT_ENV_ARCHIVE_DIR:-}" ]]; then
-    archive_name="${CONDA_ENV_NAME##*/}"
-    for suffix in tar tar.gz; do
-        candidate="${LLM_OPT_ENV_ARCHIVE_DIR}/${archive_name}.${suffix}"
-        if [[ -f "$candidate" ]]; then
-            ENV_ARCHIVE="$candidate"
-            break
-        fi
-    done
-fi
-if [[ -n "$ENV_ARCHIVE" ]]; then
-    export CONDA_PREFIX="${SCRATCH_RUN}/environment"
-    export CONDA_DEFAULT_ENV="$CONDA_ENV_NAME"
-    mkdir -p "$CONDA_PREFIX"
-    tar -xf "$ENV_ARCHIVE" -C "$CONDA_PREFIX"
-    export PATH="${CONDA_PREFIX}/bin:${PATH}"
-    if [[ -f "$CONDA_PREFIX/bin/activate" ]]; then
-        source "$CONDA_PREFIX/bin/activate"
-    fi
-    if [[ -x "$CONDA_PREFIX/bin/conda-unpack" ]]; then
-        "$CONDA_PREFIX/bin/conda-unpack"
-    fi
-else
-    activate_conda_environment "$CONDA_ENV_NAME"
-fi
+activate_conda_environment "$CONDA_ENV_NAME"
 
 
 # ---------------------------------------------------------------------------

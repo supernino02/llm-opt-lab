@@ -8,7 +8,7 @@ Momentum applies only to matrices, and uses loss gradients (reward = -loss).
 
 Whole physical tensors are executed together so packed logical projections
 can each reduce over their complete layer. Memory planning reserves their full
-workspace. The model delta is saved explicitly for ES model-tree replay; this
+workspace. The model delta is saved explicitly for ZO model-tree replay; this
 extra state is an adapter cost, not part of the authors' optimizer.
 """
 import math
@@ -242,7 +242,7 @@ class LORENEvolutionStrategy(EvolutionStrategy):
             raise ValueError("LOREN requires native Gaussian noise, identity indexing, and independent noise")
 
     def sample_noise(self, target, generator):
-        # The reference uses randn_like(param), irrespective of ES buffer dtype.
+        # The reference uses randn_like(param), irrespective of ZO buffer dtype.
         return torch.randn(target.shape, generator=generator, device=generator.device,
                            dtype=target.dtype).to(target.device)
 

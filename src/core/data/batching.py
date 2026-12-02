@@ -155,7 +155,7 @@ class BatchedDataset:
         Samples the deterministic global batch for the current training iteration.
 
         ``order_by_prompt_length`` changes only the order of the already-sampled
-        membership. It is intended for ES, where consecutive inference minibatches
+        membership. It is intended for ZO, where consecutive inference minibatches
         can be length-bucketed without changing the population objective. First-order
         optimizers must leave it disabled so each SGD minibatch remains stochastic.
         """

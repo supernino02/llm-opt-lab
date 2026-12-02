@@ -439,7 +439,7 @@ def run_pipeline(config: FirstOrderConfig) -> Any:
     # ``runtime.cpus`` is a job-wide FO evaluator budget. Most GRPO runs reuse
     # the response evaluator for deterministic passes. A diagnostic-only evaluator
     # (currently log_prob) requires a separate response-only reward tree, so its
-    # process allowance is divided again. ES construction remains unchanged.
+    # process allowance is divided again. ZO construction remains unchanged.
     distinct_training_evaluator = (
         config.algorithm == "grpo"
         and _requires_distinct_training_evaluator(config)
@@ -551,7 +551,7 @@ def run_pipeline(config: FirstOrderConfig) -> Any:
         for scope in scopes:
             sample_indices = None
             if scope == "training_batch":
-                # Match ES's independent iteration-zero train sample without
+                # Match ZO's independent iteration-zero train sample without
                 # consuming or changing the native Trainer's sampling state.
                 records = handler.get_dataset("train")
                 sample_indices = random.Random(config.validation_seed).sample(
