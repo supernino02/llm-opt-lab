@@ -9,6 +9,20 @@ EVOLUTION_STRATEGY_REGISTRY: Dict[str, Type] = {}
 EVOLUTION_STRATEGY_PACKAGE = "src.pipelines.zeroth_order.strategies"
 
 
+# Names written by releases before the thesis terminology was adopted.
+_PREVIOUS_NAMES = {
+    "hizoo_scalar": "s-hizoo",
+    "hizoo_permuted": "p-hizoo",
+    "lozo_matched": "n-lozo",
+    "snes_zscore": "z-snes",
+    "snes_permuted": "p-snes",
+}
+
+
+def canonical_strategy_name(name: str) -> str:
+    return _PREVIOUS_NAMES.get(name, name)
+
+
 def load_evolution_strategies() -> Dict[str, Type]:
     """Discover strategy modules lazily so decorator imports remain acyclic."""
     import_package_modules(EVOLUTION_STRATEGY_PACKAGE)

@@ -34,6 +34,505 @@
       "title": "DataConfig",
       "type": "object"
     },
+    "EvaluationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "verbose": {
+          "default": false,
+          "description": "Emit per-sample details when this evaluation scope runs.",
+          "title": "Verbose",
+          "type": "boolean"
+        }
+      },
+      "title": "EvaluationScopeConfig",
+      "type": "object"
+    },
+    "ExperimentConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "anyOf": [
+            {
+              "maxLength": 120,
+              "minLength": 1,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional experiment run name. When null, the selected pipeline derives a deterministic name from the optimization settings.",
+          "title": "Name"
+        },
+        "seed": {
+          "description": "Global random seed for reproducibility.",
+          "maximum": 1000000,
+          "minimum": 0,
+          "title": "Seed",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "seed"
+      ],
+      "title": "ExperimentConfig",
+      "type": "object"
+    },
+    "GeneratedLoraConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "default": null,
+          "description": "Null generates a new adapter; set a directory path to load an existing adapter instead.",
+          "title": "Path",
+          "type": "null"
+        },
+        "alpha": {
+          "description": "LoRA scaling factor applied to the low-rank update.",
+          "exclusiveMinimum": 0,
+          "title": "Alpha",
+          "type": "integer"
+        },
+        "rank": {
+          "description": "Rank of the generated low-rank adapter matrices.",
+          "exclusiveMinimum": 0,
+          "title": "Rank",
+          "type": "integer"
+        },
+        "placement": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/TensorSelectionConfig"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ZO tensors.selection; explicit placement may include frozen adapters."
+        }
+      },
+      "required": [
+        "alpha",
+        "rank"
+      ],
+      "title": "GeneratedLoraConfig",
+      "type": "object"
+    },
+    "GenerationConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "max_response_length": {
+          "description": "Maximum generated response tokens.",
+          "exclusiveMinimum": 0,
+          "title": "Max Response Length",
+          "type": "integer"
+        },
+        "temperature": {
+          "description": "Response sampling temperature; zero selects greedy generation.",
+          "minimum": 0,
+          "title": "Temperature",
+          "type": "number"
+        },
+        "num_rollouts": {
+          "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two.",
+          "exclusiveMinimum": 0,
+          "title": "Num Rollouts",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "max_response_length",
+        "temperature",
+        "num_rollouts"
+      ],
+      "title": "GenerationConfig",
+      "type": "object",
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "num_rollouts": {
+                "minimum": 2,
+                "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two."
+              }
+            },
+            "required": [
+              "num_rollouts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "temperature": {
+                "exclusiveMinimum": 0,
+                "description": "Response sampling temperature; zero selects greedy generation."
+              }
+            }
+          }
+        }
+      ]
+    },
+    "ModelConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "description": "Hugging Face model ID or path.",
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "lora": {
+          "anyOf": [
+            {
+              "oneOf": [
+                {
+                  "$ref": "#/$defs/GeneratedLoraConfig"
+                },
+                {
+                  "$ref": "#/$defs/AdapterLoraConfig"
+                }
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Null uses native parameters. An object with path:null generates an adapter using rank/alpha; a directory path loads saved adapter coverage, rank, and alpha.",
+          "title": "Lora"
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "title": "ModelConfig",
+      "type": "object"
+    },
+    "PerturbationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "verbose": {
+          "default": false,
+          "description": "Emit per-perturbation diagnostic details during ZO evaluation.",
+          "title": "Verbose",
+          "type": "boolean"
+        }
+      },
+      "title": "PerturbationScopeConfig",
+      "type": "object"
+    },
+    "ScorerConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "name": {
+          "description": "Registered scorer used for rewards or evaluation.",
+          "title": "Name",
+          "type": "string"
+        },
+        "weight": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "number"
+            },
+            {
+              "const": -1,
+              "type": "integer"
+            }
+          ],
+          "default": 1.0,
+          "description": "Non-negative reward weight, normalized over positive weights. 0 keeps diagnostics in every scope; -1 evaluates diagnostics only for scheduled training_batch/validation, not optimization rollouts.",
+          "title": "Weight"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ScorerConfig",
+      "type": "object"
+    },
+    "StateTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "histogram_interval": {
+          "default": 0,
+          "description": "Compute tensor-state summaries and histograms every N iterations, including iteration 0; 0 disables them. Scalar state is inspected every iteration.",
+          "minimum": 0,
+          "title": "Histogram Interval",
+          "type": "integer"
+        },
+        "histogram_intervals": {
+          "additionalProperties": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "description": "Per-state-variable overrides of histogram_interval, keyed by variable name.",
+          "title": "Histogram Intervals",
+          "type": "object"
+        }
+      },
+      "title": "StateTelemetryConfig",
+      "type": "object"
+    },
+    "StepTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Compute model-step summaries and histograms every N completed updates; 0 disables them. Preview restores device-local optimizer state one chunk or owner at a time.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        }
+      },
+      "title": "StepTelemetryConfig",
+      "type": "object"
+    },
+    "StorageConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "artifact_root": {
+          "description": "Root directory for run artifacts; relative paths use the YAML layer that declares this field.",
+          "format": "path",
+          "title": "Artifact Root",
+          "type": "string"
+        }
+      },
+      "required": [
+        "artifact_root"
+      ],
+      "title": "StorageConfig",
+      "type": "object"
+    },
+    "TensorSelectionConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "min_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or percentage lower boundary; global tensors are unaffected.",
+          "title": "Min Depth"
+        },
+        "max_depth": {
+          "anyOf": [
+            {
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Inclusive zero-based block index, or exclusive percentage upper boundary; global tensors are unaffected.",
+          "title": "Max Depth"
+        },
+        "include_types": {
+          "default": [],
+          "description": "Logical packed-module include patterns, shared by native and LoRA modes: embedding.token, attention.qkv, attention.out, mlp.gate_up, mlp.down, norm.input, norm.post_attention, norm.final, output_head. Families and glob patterns are accepted; empty selects all eligible tensors.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Types",
+          "type": "array"
+        },
+        "exclude_types": {
+          "default": [],
+          "description": "Logical packed-module exclude patterns; Q/K/V, gate/up, and adapter factors cannot be selected separately.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Types",
+          "type": "array"
+        },
+        "include_names": {
+          "default": [],
+          "description": "Logical name include patterns: blocks.<depth>.<type> or global.<type>; empty imposes no restriction.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Include Names",
+          "type": "array"
+        },
+        "exclude_names": {
+          "default": [],
+          "description": "Logical packed-module name exclude patterns.",
+          "items": {
+            "type": "string"
+          },
+          "title": "Exclude Names",
+          "type": "array"
+        }
+      },
+      "title": "TensorSelectionConfig",
+      "type": "object"
+    },
+    "TrainedParametersTelemetryConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Compute selected-weight summaries and histograms every N iterations, including iteration 0; 0 disables them.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        }
+      },
+      "title": "TrainedParametersTelemetryConfig",
+      "type": "object"
+    },
+    "TrainingDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "description": "One prepared training file; relative paths use the YAML layer declaring it. Its data_source identifies the task.",
+          "format": "path",
+          "title": "File",
+          "type": "string"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum training records to load; -1 loads the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "file"
+      ],
+      "title": "TrainingDataConfig",
+      "type": "object"
+    },
+    "ValidationDataConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "file": {
+          "anyOf": [
+            {
+              "format": "path",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "One prepared validation file; null means no validation split. Relative paths use the declaring YAML layer.",
+          "title": "File"
+        },
+        "max_samples": {
+          "anyOf": [
+            {
+              "const": -1
+            },
+            {
+              "minimum": 1
+            }
+          ],
+          "default": -1,
+          "description": "Maximum validation records per pass; -1 uses the complete file.",
+          "minimum": -1,
+          "title": "Max Samples",
+          "type": "integer"
+        }
+      },
+      "title": "ValidationDataConfig",
+      "type": "object"
+    },
+    "ValidationScopeConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "interval": {
+          "default": 0,
+          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
+          "minimum": 0,
+          "title": "Interval",
+          "type": "integer"
+        },
+        "verbose": {
+          "default": false,
+          "description": "Emit per-sample details when this evaluation scope runs.",
+          "title": "Verbose",
+          "type": "boolean"
+        },
+        "seed": {
+          "anyOf": [
+            {
+              "maximum": 1000000,
+              "minimum": 0,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Validation sampling seed; null reuses experiment.seed.",
+          "title": "Seed"
+        }
+      },
+      "title": "ValidationScopeConfig",
+      "type": "object"
+    },
+    "WandbConfig": {
+      "additionalProperties": false,
+      "properties": {
+        "enabled": {
+          "default": false,
+          "description": "Send run telemetry to Weights & Biases.",
+          "title": "Enabled",
+          "type": "boolean"
+        },
+        "project": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Weights & Biases project name; required when wandb.enabled is true.",
+          "title": "Project"
+        }
+      },
+      "title": "WandbConfig",
+      "type": "object"
+    },
     "ZOAlgorithmConfig": {
       "additionalProperties": false,
       "properties": {
@@ -57,26 +556,26 @@
             "helene",
             "hizoo",
             "hizoo_centered",
-            "hizoo_permuted",
             "hizoo_rescaled",
             "hizoo_rescaled_permuted",
-            "hizoo_scalar",
             "hizoo_traced",
             "loren",
             "loren_decoupled",
             "lozo",
-            "lozo_matched",
             "mezo",
             "mezo_random_support",
             "mezo_replay",
             "mezo_replay_lr",
             "mezo_replay_noise",
+            "n-lozo",
+            "p-hizoo",
+            "p-snes",
+            "s-hizoo",
             "snes",
             "snes_linear",
             "snes_linear_zscore",
-            "snes_permuted",
             "snes_permuted_zscore",
-            "snes_zscore",
+            "z-snes",
             "zo_sgd",
             "zo_sgd_mmt",
             "zo_sgd_sign"
@@ -455,47 +954,6 @@
                 "learning_rate"
               ]
             },
-            "hizoo_permuted": {
-              "type": "object",
-              "properties": {
-                "sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
-                },
-                "learning_rate": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
-                },
-                "learning_rate_decay": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
-                  "default": 1.0,
-                  "maximum": 1.0
-                },
-                "hessian_smoothing": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
-                  "default": 1e-08,
-                  "maximum": 1.0
-                },
-                "permutation_seed": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Value of the permutation_seed setting for this evolution strategy.",
-                  "default": 12345.0
-                }
-              },
-              "additionalProperties": false,
-              "description": "Settings for the registered hizoo_permuted evolution strategy.",
-              "required": [
-                "sigma",
-                "learning_rate"
-              ]
-            },
             "hizoo_rescaled": {
               "type": "object",
               "properties": {
@@ -582,41 +1040,6 @@
               },
               "additionalProperties": false,
               "description": "Settings for the registered hizoo_rescaled_permuted evolution strategy.",
-              "required": [
-                "sigma",
-                "learning_rate"
-              ]
-            },
-            "hizoo_scalar": {
-              "type": "object",
-              "properties": {
-                "sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
-                },
-                "learning_rate": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
-                },
-                "learning_rate_decay": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
-                  "default": 1.0,
-                  "maximum": 1.0
-                },
-                "hessian_smoothing": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
-                  "default": 1e-08,
-                  "maximum": 1.0
-                }
-              },
-              "additionalProperties": false,
-              "description": "HiZOO with scalar Hessian adaptation. Requires mirrored_with_anchor and population_size 3; model updates use the new Hessian.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -809,58 +1232,6 @@
                 "learning_rate"
               ]
             },
-            "lozo_matched": {
-              "type": "object",
-              "properties": {
-                "sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
-                },
-                "learning_rate": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
-                },
-                "learning_rate_decay": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
-                  "default": 1.0,
-                  "maximum": 1.0
-                },
-                "rank": {
-                  "type": "integer",
-                  "exclusiveMinimum": 0,
-                  "description": "Positive integer factor width of each low-rank Gaussian matrix direction.",
-                  "default": 4.0
-                },
-                "sampling_interval": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Positive integer number of LOZO updates between right-factor refreshes.",
-                  "default": 50.0
-                },
-                "initialization_seed": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Value of the initialization_seed setting for this evolution strategy.",
-                  "default": 12345.0
-                },
-                "target_noise_variance": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Value of the target_noise_variance setting for this evolution strategy."
-                }
-              },
-              "additionalProperties": false,
-              "description": "Settings for the registered lozo_matched evolution strategy.",
-              "required": [
-                "sigma",
-                "learning_rate",
-                "target_noise_variance"
-              ]
-            },
             "mezo": {
               "type": "object",
               "properties": {
@@ -1043,6 +1414,180 @@
                 "learning_rate"
               ]
             },
+            "n-lozo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "rank": {
+                  "type": "integer",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer factor width of each low-rank Gaussian matrix direction.",
+                  "default": 4.0
+                },
+                "sampling_interval": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Positive integer number of LOZO updates between right-factor refreshes.",
+                  "default": 50.0
+                },
+                "initialization_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the initialization_seed setting for this evolution strategy.",
+                  "default": 12345.0
+                },
+                "target_noise_variance": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the target_noise_variance setting for this evolution strategy."
+                }
+              },
+              "additionalProperties": false,
+              "description": "n-LOZO matches the mean perturbation variance and mean update scale at every factor refresh.",
+              "required": [
+                "sigma",
+                "learning_rate",
+                "target_noise_variance"
+              ]
+            },
+            "p-hizoo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                },
+                "permutation_seed": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Value of the permutation_seed setting for this evolution strategy.",
+                  "default": 12345.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "p-HiZOO permutes the updated curvature diagonal within each execution block.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "p-snes": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Step size used to adapt each per-parameter perturbation scale.",
+                  "default": 0.1
+                },
+                "minimum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Lower bound for SNES sigma at initialization and after updates; the state dtype's smallest normal value also applies.",
+                  "default": 1e-12
+                },
+                "maximum_sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Upper bound for SNES sigma at initialization and after updates, limited to the state dtype's largest finite value.",
+                  "default": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "p-SNES permutes rank utilities for the scale update only.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "s-hizoo": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "hessian_smoothing": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Constant Hessian EMA coefficient alpha in (0, 1]; the model step uses the updated positive diagonal. No clipping or damping is added.",
+                  "default": 1e-08,
+                  "maximum": 1.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "s-HiZOO with scalar Hessian adaptation. Requires mirrored_with_anchor and population_size 3; model updates use the new Hessian.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
             "snes": {
               "type": "object",
               "properties": {
@@ -1117,7 +1662,7 @@
                 }
               },
               "additionalProperties": false,
-              "description": "Use z-scored rewards and an additive per-parameter sigma update.",
+              "description": "Use rank-shaped utilities and a linearized additive per-parameter sigma update.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -1152,52 +1697,6 @@
               },
               "additionalProperties": false,
               "description": "Use population-normalized z-score utilities and a linearized additive per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
-              "required": [
-                "sigma",
-                "learning_rate"
-              ]
-            },
-            "snes_permuted": {
-              "type": "object",
-              "properties": {
-                "sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
-                },
-                "learning_rate": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
-                },
-                "learning_rate_decay": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
-                  "default": 1.0,
-                  "maximum": 1.0
-                },
-                "sigma_update_rate": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Step size used to adapt each per-parameter perturbation scale.",
-                  "default": 0.1
-                },
-                "minimum_sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Lower bound for SNES sigma at initialization and after updates; the state dtype's smallest normal value also applies.",
-                  "default": 1e-12
-                },
-                "maximum_sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Upper bound for SNES sigma at initialization and after updates, limited to the state dtype's largest finite value.",
-                  "default": 1.0
-                }
-              },
-              "additionalProperties": false,
-              "description": "Settings for the registered snes_permuted evolution strategy.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -1249,7 +1748,7 @@
                 "learning_rate"
               ]
             },
-            "snes_zscore": {
+            "z-snes": {
               "type": "object",
               "properties": {
                 "sigma": {
@@ -1289,7 +1788,7 @@
                 }
               },
               "additionalProperties": false,
-              "description": "Use population-normalized z-score utilities and a multiplicative per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
+              "description": "z-SNES uses population-normalized z-score utilities and a multiplicative per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -1626,29 +2125,6 @@
           "if": {
             "properties": {
               "name": {
-                "const": "hizoo_permuted",
-                "description": "Registered evolution strategy selected for this run."
-              }
-            },
-            "required": [
-              "name"
-            ]
-          },
-          "then": {
-            "properties": {
-              "configs": {
-                "required": [
-                  "hizoo_permuted"
-                ],
-                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "name": {
                 "const": "hizoo_rescaled",
                 "description": "Registered evolution strategy selected for this run."
               }
@@ -1685,29 +2161,6 @@
               "configs": {
                 "required": [
                   "hizoo_rescaled_permuted"
-                ],
-                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "name": {
-                "const": "hizoo_scalar",
-                "description": "Registered evolution strategy selected for this run."
-              }
-            },
-            "required": [
-              "name"
-            ]
-          },
-          "then": {
-            "properties": {
-              "configs": {
-                "required": [
-                  "hizoo_scalar"
                 ],
                 "description": "Settings keyed by registered strategy name; the selected strategy block is required."
               }
@@ -1800,29 +2253,6 @@
               "configs": {
                 "required": [
                   "lozo"
-                ],
-                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "name": {
-                "const": "lozo_matched",
-                "description": "Registered evolution strategy selected for this run."
-              }
-            },
-            "required": [
-              "name"
-            ]
-          },
-          "then": {
-            "properties": {
-              "configs": {
-                "required": [
-                  "lozo_matched"
                 ],
                 "description": "Settings keyed by registered strategy name; the selected strategy block is required."
               }
@@ -1948,6 +2378,98 @@
           "if": {
             "properties": {
               "name": {
+                "const": "n-lozo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "n-lozo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "p-hizoo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "p-hizoo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "p-snes",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "p-snes"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "s-hizoo",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "s-hizoo"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
                 "const": "snes",
                 "description": "Registered evolution strategy selected for this run."
               }
@@ -2017,29 +2539,6 @@
           "if": {
             "properties": {
               "name": {
-                "const": "snes_permuted",
-                "description": "Registered evolution strategy selected for this run."
-              }
-            },
-            "required": [
-              "name"
-            ]
-          },
-          "then": {
-            "properties": {
-              "configs": {
-                "required": [
-                  "snes_permuted"
-                ],
-                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "name": {
                 "const": "snes_permuted_zscore",
                 "description": "Registered evolution strategy selected for this run."
               }
@@ -2063,7 +2562,7 @@
           "if": {
             "properties": {
               "name": {
-                "const": "snes_zscore",
+                "const": "z-snes",
                 "description": "Registered evolution strategy selected for this run."
               }
             },
@@ -2075,7 +2574,7 @@
             "properties": {
               "configs": {
                 "required": [
-                  "snes_zscore"
+                  "z-snes"
                 ],
                 "description": "Settings keyed by registered strategy name; the selected strategy block is required."
               }
@@ -2624,505 +3123,6 @@
         }
       },
       "title": "ZOTensorConfig",
-      "type": "object"
-    },
-    "EvaluationScopeConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "interval": {
-          "default": 0,
-          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
-          "minimum": 0,
-          "title": "Interval",
-          "type": "integer"
-        },
-        "verbose": {
-          "default": false,
-          "description": "Emit per-sample details when this evaluation scope runs.",
-          "title": "Verbose",
-          "type": "boolean"
-        }
-      },
-      "title": "EvaluationScopeConfig",
-      "type": "object"
-    },
-    "ExperimentConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "anyOf": [
-            {
-              "maxLength": 120,
-              "minLength": 1,
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Optional experiment run name. When null, the selected pipeline derives a deterministic name from the optimization settings.",
-          "title": "Name"
-        },
-        "seed": {
-          "description": "Global random seed for reproducibility.",
-          "maximum": 1000000,
-          "minimum": 0,
-          "title": "Seed",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "seed"
-      ],
-      "title": "ExperimentConfig",
-      "type": "object"
-    },
-    "GeneratedLoraConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "path": {
-          "default": null,
-          "description": "Null generates a new adapter; set a directory path to load an existing adapter instead.",
-          "title": "Path",
-          "type": "null"
-        },
-        "alpha": {
-          "description": "LoRA scaling factor applied to the low-rank update.",
-          "exclusiveMinimum": 0,
-          "title": "Alpha",
-          "type": "integer"
-        },
-        "rank": {
-          "description": "Rank of the generated low-rank adapter matrices.",
-          "exclusiveMinimum": 0,
-          "title": "Rank",
-          "type": "integer"
-        },
-        "placement": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/TensorSelectionConfig"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Optional explicit packed-module adapter placement. Omitted or empty placement inherits ZO tensors.selection; explicit placement may include frozen adapters."
-        }
-      },
-      "required": [
-        "alpha",
-        "rank"
-      ],
-      "title": "GeneratedLoraConfig",
-      "type": "object"
-    },
-    "GenerationConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "max_response_length": {
-          "description": "Maximum generated response tokens.",
-          "exclusiveMinimum": 0,
-          "title": "Max Response Length",
-          "type": "integer"
-        },
-        "temperature": {
-          "description": "Response sampling temperature; zero selects greedy generation.",
-          "minimum": 0,
-          "title": "Temperature",
-          "type": "number"
-        },
-        "num_rollouts": {
-          "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two.",
-          "exclusiveMinimum": 0,
-          "title": "Num Rollouts",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "max_response_length",
-        "temperature",
-        "num_rollouts"
-      ],
-      "title": "GenerationConfig",
-      "type": "object",
-      "allOf": [
-        {
-          "if": {
-            "properties": {
-              "num_rollouts": {
-                "minimum": 2,
-                "description": "Independent responses generated for each prompt; multiple rollouts require positive temperature. GRPO requires at least two."
-              }
-            },
-            "required": [
-              "num_rollouts"
-            ]
-          },
-          "then": {
-            "properties": {
-              "temperature": {
-                "exclusiveMinimum": 0,
-                "description": "Response sampling temperature; zero selects greedy generation."
-              }
-            }
-          }
-        }
-      ]
-    },
-    "ModelConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "id": {
-          "description": "Hugging Face model ID or path.",
-          "minLength": 1,
-          "title": "Id",
-          "type": "string"
-        },
-        "lora": {
-          "anyOf": [
-            {
-              "oneOf": [
-                {
-                  "$ref": "#/$defs/GeneratedLoraConfig"
-                },
-                {
-                  "$ref": "#/$defs/AdapterLoraConfig"
-                }
-              ]
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Null uses native parameters. An object with path:null generates an adapter using rank/alpha; a directory path loads saved adapter coverage, rank, and alpha.",
-          "title": "Lora"
-        }
-      },
-      "required": [
-        "id"
-      ],
-      "title": "ModelConfig",
-      "type": "object"
-    },
-    "PerturbationScopeConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "verbose": {
-          "default": false,
-          "description": "Emit per-perturbation diagnostic details during ZO evaluation.",
-          "title": "Verbose",
-          "type": "boolean"
-        }
-      },
-      "title": "PerturbationScopeConfig",
-      "type": "object"
-    },
-    "ScorerConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "name": {
-          "description": "Registered scorer used for rewards or evaluation.",
-          "title": "Name",
-          "type": "string"
-        },
-        "weight": {
-          "anyOf": [
-            {
-              "minimum": 0,
-              "type": "number"
-            },
-            {
-              "const": -1,
-              "type": "integer"
-            }
-          ],
-          "default": 1.0,
-          "description": "Non-negative reward weight, normalized over positive weights. 0 keeps diagnostics in every scope; -1 evaluates diagnostics only for scheduled training_batch/validation, not optimization rollouts.",
-          "title": "Weight"
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "title": "ScorerConfig",
-      "type": "object"
-    },
-    "StateTelemetryConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "histogram_interval": {
-          "default": 0,
-          "description": "Compute tensor-state summaries and histograms every N iterations, including iteration 0; 0 disables them. Scalar state is inspected every iteration.",
-          "minimum": 0,
-          "title": "Histogram Interval",
-          "type": "integer"
-        },
-        "histogram_intervals": {
-          "additionalProperties": {
-            "minimum": 0,
-            "type": "integer"
-          },
-          "description": "Per-state-variable overrides of histogram_interval, keyed by variable name.",
-          "title": "Histogram Intervals",
-          "type": "object"
-        }
-      },
-      "title": "StateTelemetryConfig",
-      "type": "object"
-    },
-    "StepTelemetryConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "interval": {
-          "default": 0,
-          "description": "Compute model-step summaries and histograms every N completed updates; 0 disables them. Preview restores device-local optimizer state one chunk or owner at a time.",
-          "minimum": 0,
-          "title": "Interval",
-          "type": "integer"
-        }
-      },
-      "title": "StepTelemetryConfig",
-      "type": "object"
-    },
-    "StorageConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "artifact_root": {
-          "description": "Root directory for run artifacts; relative paths use the YAML layer that declares this field.",
-          "format": "path",
-          "title": "Artifact Root",
-          "type": "string"
-        }
-      },
-      "required": [
-        "artifact_root"
-      ],
-      "title": "StorageConfig",
-      "type": "object"
-    },
-    "TensorSelectionConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "min_depth": {
-          "anyOf": [
-            {
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Inclusive zero-based block index, or percentage lower boundary; global tensors are unaffected.",
-          "title": "Min Depth"
-        },
-        "max_depth": {
-          "anyOf": [
-            {
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "pattern": "^[0-9]+(?:\\.[0-9]+)?%$",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Inclusive zero-based block index, or exclusive percentage upper boundary; global tensors are unaffected.",
-          "title": "Max Depth"
-        },
-        "include_types": {
-          "default": [],
-          "description": "Logical packed-module include patterns, shared by native and LoRA modes: embedding.token, attention.qkv, attention.out, mlp.gate_up, mlp.down, norm.input, norm.post_attention, norm.final, output_head. Families and glob patterns are accepted; empty selects all eligible tensors.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Include Types",
-          "type": "array"
-        },
-        "exclude_types": {
-          "default": [],
-          "description": "Logical packed-module exclude patterns; Q/K/V, gate/up, and adapter factors cannot be selected separately.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Exclude Types",
-          "type": "array"
-        },
-        "include_names": {
-          "default": [],
-          "description": "Logical name include patterns: blocks.<depth>.<type> or global.<type>; empty imposes no restriction.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Include Names",
-          "type": "array"
-        },
-        "exclude_names": {
-          "default": [],
-          "description": "Logical packed-module name exclude patterns.",
-          "items": {
-            "type": "string"
-          },
-          "title": "Exclude Names",
-          "type": "array"
-        }
-      },
-      "title": "TensorSelectionConfig",
-      "type": "object"
-    },
-    "TrainedParametersTelemetryConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "interval": {
-          "default": 0,
-          "description": "Compute selected-weight summaries and histograms every N iterations, including iteration 0; 0 disables them.",
-          "minimum": 0,
-          "title": "Interval",
-          "type": "integer"
-        }
-      },
-      "title": "TrainedParametersTelemetryConfig",
-      "type": "object"
-    },
-    "TrainingDataConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "file": {
-          "description": "One prepared training file; relative paths use the YAML layer declaring it. Its data_source identifies the task.",
-          "format": "path",
-          "title": "File",
-          "type": "string"
-        },
-        "max_samples": {
-          "anyOf": [
-            {
-              "const": -1
-            },
-            {
-              "minimum": 1
-            }
-          ],
-          "default": -1,
-          "description": "Maximum training records to load; -1 loads the complete file.",
-          "minimum": -1,
-          "title": "Max Samples",
-          "type": "integer"
-        }
-      },
-      "required": [
-        "file"
-      ],
-      "title": "TrainingDataConfig",
-      "type": "object"
-    },
-    "ValidationDataConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "file": {
-          "anyOf": [
-            {
-              "format": "path",
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "One prepared validation file; null means no validation split. Relative paths use the declaring YAML layer.",
-          "title": "File"
-        },
-        "max_samples": {
-          "anyOf": [
-            {
-              "const": -1
-            },
-            {
-              "minimum": 1
-            }
-          ],
-          "default": -1,
-          "description": "Maximum validation records per pass; -1 uses the complete file.",
-          "minimum": -1,
-          "title": "Max Samples",
-          "type": "integer"
-        }
-      },
-      "title": "ValidationDataConfig",
-      "type": "object"
-    },
-    "ValidationScopeConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "interval": {
-          "default": 0,
-          "description": "Run this evaluation scope every N optimization steps; 0 disables it.",
-          "minimum": 0,
-          "title": "Interval",
-          "type": "integer"
-        },
-        "verbose": {
-          "default": false,
-          "description": "Emit per-sample details when this evaluation scope runs.",
-          "title": "Verbose",
-          "type": "boolean"
-        },
-        "seed": {
-          "anyOf": [
-            {
-              "maximum": 1000000,
-              "minimum": 0,
-              "type": "integer"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Validation sampling seed; null reuses experiment.seed.",
-          "title": "Seed"
-        }
-      },
-      "title": "ValidationScopeConfig",
-      "type": "object"
-    },
-    "WandbConfig": {
-      "additionalProperties": false,
-      "properties": {
-        "enabled": {
-          "default": false,
-          "description": "Send run telemetry to Weights & Biases.",
-          "title": "Enabled",
-          "type": "boolean"
-        },
-        "project": {
-          "anyOf": [
-            {
-              "type": "string"
-            },
-            {
-              "type": "null"
-            }
-          ],
-          "default": null,
-          "description": "Weights & Biases project name; required when wandb.enabled is true.",
-          "title": "Project"
-        }
-      },
-      "title": "WandbConfig",
       "type": "object"
     }
   },

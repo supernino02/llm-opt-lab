@@ -1,7 +1,7 @@
 """HiZOO controls with a faster per-coordinate diagonal and HiZOO's own schedule.
 
 The diagonal of HiZOO moves at the rate hessian_smoothing (1 - beta, 1e-8 in the paper), so that after a few
-thousand iterations its coordinates differ by a few percent only: permuting them (hizoo_permuted) cannot change a
+thousand iterations its coordinates differ by a few percent only: permuting them (p-HiZOO) cannot change a
 run, whatever information they carry. These controls let the diagonal spread at a larger rate,
 anisotropy_smoothing (1 - beta'), while keeping the schedule of HiZOO:
 
@@ -13,7 +13,7 @@ anisotropy_smoothing (1 - beta'), while keeping the schedule of HiZOO:
 The block's mean noise variance follows the reference transition. Permuting the new diagonal can also change the
 effective mean step because the perturbation uses the old diagonal and the update uses the new one. With anisotropy_smoothing == hessian_smoothing the strategy is HiZOO
 (hizoo_traced) exactly. hizoo_rescaled_permuted additionally reassigns the rescaled diagonal within each block, as
-hizoo_permuted does: if the diagonal carried information about single coordinates, only the unpermuted control could
+p-HiZOO does: if the diagonal carried information about single coordinates, only the unpermuted control could
 use it.
 """
 

@@ -37,7 +37,7 @@ class _PermutedHessianUpdate(_HessianUpdate):
 
 @register_evolution_strategy
 class PermutedHiZOOEvolutionStrategy(HiZOOTraceMixin, HiZOOEvolutionStrategy):
-    strategy_name = "hizoo_permuted"
+    strategy_name = "p-hizoo"
     state_spec = (*HiZOOEvolutionStrategy.state_spec, *TRACE_STATE)
     setting_defaults = {**HiZOOEvolutionStrategy.setting_defaults, "permutation_seed": 12345}
 

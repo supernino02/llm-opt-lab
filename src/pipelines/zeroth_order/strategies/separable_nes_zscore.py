@@ -18,4 +18,4 @@ from src.pipelines.zeroth_order.strategies.separable_nes import SeparableNESEvol
 class ZScoreSeparableNESEvolutionStrategy(_ZScoreSNESMixin, SeparableNESEvolutionStrategy):
     """Z-score SNES with the canonical exponential scale update."""
 
-    strategy_name = "snes_zscore"
+    strategy_name = "z-snes"

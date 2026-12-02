@@ -461,7 +461,15 @@ def config_override_arguments(value: Mapping[str, Any]) -> list[str]:
     return arguments
 
 
+def _unchanged_layer(layer):
+    return layer
+
+
 class _ConfigOverridesAction(argparse.Action):
+    def __init__(self, *args, normalize_layer, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.normalize_layer = normalize_layer
+
     def __call__(self, parser, namespace, values, option_string=None):
         merged: dict[str, Any] = {}
         for assignment in values:
@@ -478,7 +486,7 @@ class _ConfigOverridesAction(argparse.Action):
             layer = value
             for part in reversed(parts):
                 layer = {part: layer}
-            merged = deep_merge(merged, layer)
+            merged = deep_merge(merged, self.normalize_layer(layer))
         # Keep the programmatic configuration loader independent of CLI syntax.
         namespace.config_yaml = yaml.safe_dump(merged) if values else None
         setattr(namespace, self.dest, values)
@@ -488,6 +496,7 @@ def add_config_arguments(
     parser: argparse.ArgumentParser,
     *,
     include_smoke: bool = True,
+    normalize_layer=_unchanged_layer,
 ) -> None:
     group = parser.add_argument_group("configuration")
     group.add_argument(
@@ -504,6 +513,7 @@ def add_config_arguments(
         nargs="*",
         metavar="KEY=VALUE",
         action=_ConfigOverridesAction,
+        normalize_layer=normalize_layer,
         help=(
             "Dotted configuration assignments applied after every --config layer, "
             "from left to right. Values use YAML types. "
@@ -562,6 +572,7 @@ def read_config_input(
     *,
     config: str | Sequence[str] | None,
     config_yaml: str | None,
+    normalize_layer=_unchanged_layer,
 ) -> ConfigInput:
     sources = _config_sources(config)
     if not sources and config_yaml is None:
@@ -591,7 +602,7 @@ def read_config_input(
                 raise ValueError(f"could not read configuration {layer_path}: {exc}") from exc
 
         layer = resolve_data_paths(_read_yaml_text_mapping(text, label), layer_directory)
-        merged_value = deep_merge(merged_value, layer)
+        merged_value = deep_merge(merged_value, normalize_layer(layer))
         source_path = layer_path
         source_directory = layer_directory
         if _declares_nested_key(layer, "storage", "artifact_root"):
@@ -602,7 +613,7 @@ def read_config_input(
     if config_yaml is not None:
         layer_directory = Path.cwd().resolve()
         layer = resolve_data_paths(_read_yaml_text_mapping(config_yaml, "raw YAML"), layer_directory)
-        merged_value = deep_merge(merged_value, layer)
+        merged_value = deep_merge(merged_value, normalize_layer(layer))
         source_directory = layer_directory
         if _declares_nested_key(layer, "storage", "artifact_root"):
             artifact_root_directory = layer_directory
@@ -694,7 +705,10 @@ def load_config(
             value={},
         )
     else:
-        incoming = read_config_input(config=config, config_yaml=config_yaml)
+        incoming = read_config_input(
+            config=config, config_yaml=config_yaml,
+            normalize_layer=getattr(model, "normalize_layer", _unchanged_layer),
+        )
     defaults = resolve_data_paths(_read_yaml_mapping(default_path), default_path.parent)
     parsed = model.model_validate(deep_merge(defaults, incoming.value))
     updates: dict[str, Any] = {}

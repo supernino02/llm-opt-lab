@@ -38,7 +38,7 @@ class _RefreshMatchedFactors(_RefreshRightFactors):
 
 @register_evolution_strategy
 class MatchedLOZOEvolutionStrategy(LOZOEvolutionStrategy):
-    strategy_name = "lozo_matched"
+    strategy_name = "n-lozo"
     setting_defaults = {**LOZOEvolutionStrategy.setting_defaults,
                         "target_noise_variance": None}
     state_spec = (

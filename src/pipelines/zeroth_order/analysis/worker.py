@@ -1,5 +1,6 @@
 """Shared frozen-anchor operations and recorded model/optimizer replay."""
 import torch
+from src.pipelines.zeroth_order.catalog import canonical_strategy_name
 from src.pipelines.zeroth_order.state_values import encode_value, decode_value, clone_value, validate_like, map_value
 import copy
 import json
@@ -129,7 +130,7 @@ class AnalysisWorkerMixin:
         if optimizer is not None:
             if set(optimizer) != {"evolution_strategy", "es_state_schema", "es_state"} | layout_keys:
                 raise ValueError("invalid optimizer checkpoint payload")
-            if optimizer["evolution_strategy"] != self._zo_strategy.strategy_name or tuple(map(tuple, optimizer["es_state_schema"])) != self._zo_strategy.state_schema():
+            if canonical_strategy_name(optimizer["evolution_strategy"]) != self._zo_strategy.strategy_name or tuple(map(tuple, optimizer["es_state_schema"])) != self._zo_strategy.state_schema():
                 raise ValueError("checkpoint optimizer strategy/schema mismatch")
             slots = decode_value(optimizer["es_state"])
             validate_like(slots, self._zo_state.slots)

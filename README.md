@@ -6,7 +6,7 @@ pipeline runs SFT and GRPO with Transformers and TRL. Both use the same prepared
 record format, task definitions, and evaluation metrics.
 
 Choose `zo` for zeroth-order optimization or `fo` for first-order optimization.
-The ZO pipeline includes MeZO, HiZOO, LOZO, ES, and SNES.
+Browse the [full list of ZO strategies](#zeroth-order-strategies) for their configuration names.
 
 ## Thesis experiments
 
@@ -102,6 +102,51 @@ separate smoothing rate for the spread of the diagonal while matching the
 reference HiZOO mean perturbation variance within each execution block. Select
 `algorithm.name=hizoo_rescaled_permuted` with the same overlay to shuffle the
 updated diagonal within each block.
+
+### Zeroth-order strategies
+
+Set `algorithm.name` to a selector below. Put its settings under the same key in
+`algorithm.configs`. For example, `scripts/launch.sh zo --config configurations/examples/s-hizoo.yaml`
+selects s-HiZOO with a mirrored pair and an evaluation at the current model.
+
+| Method | `algorithm.name` | Update or control |
+| --- | --- | --- |
+| MeZO | `mezo` | Estimate a directional derivative from a mirrored pair. |
+| MeZO with random support | `mezo_random_support` | Apply MeZO to a sampled subset of coordinates. |
+| MeZO with schedule replay | `mezo_replay` | Replay both the effective learning rate and the noise variance from a recorded run. |
+| MeZO with learning rate replay | `mezo_replay_lr` | Replay only the effective learning rate. |
+| MeZO with noise replay | `mezo_replay_noise` | Replay only the noise variance. |
+| AdaMeZO | `adamezo` | Reconstruct truncated Adam moments after an SGD warmup. |
+| ZO-SGD | `zo_sgd` | Apply the projected finite-difference gradient. |
+| ZO-SGD with momentum | `zo_sgd_mmt` | Accumulate projected gradients with momentum. |
+| ZO-SGD with sign updates | `zo_sgd_sign` | Use the sign of the directional derivative. |
+| HiZOO | `hizoo` | Adapt a diagonal curvature estimate from a mirrored pair and the current model. |
+| s-HiZOO | `s-hizoo` | Use one curvature estimate shared by all coordinates. |
+| p-HiZOO | `p-hizoo` | Permute the updated diagonal across coordinates within each execution block. |
+| Centered HiZOO | `hizoo_centered` | Use the centered curvature estimator. |
+| Traced HiZOO | `hizoo_traced` | Record aggregate learning rates and noise variances for schedule replay. |
+| Rescaled HiZOO | `hizoo_rescaled` | Vary the diagonal spread while matching the reference mean noise variance per block. |
+| Rescaled p-HiZOO | `hizoo_rescaled_permuted` | Also permute the rescaled diagonal within each block. |
+| LOZO | `lozo` | Use low-rank perturbations and periodically refresh the right factor. |
+| n-LOZO | `n-lozo` | Normalize perturbation variance and mean update scale at initialization and each factor refresh. |
+| EGGROLL | `eggroll` | Weight low-rank Gaussian perturbations by raw fitness. |
+| ES with a direct learning rate | `es_yulu` | Weight noise by reward z-scores and apply the configured learning rate directly. |
+| ES with a scale-dependent step | `es_isotropic` | Multiply the mean update by the perturbation scale. |
+| ES with random support | `es_yulu_random_support` | Apply the direct-rate ES update to a sampled subset of coordinates. |
+| SNES | `snes` | Use rank weights for the mean and multiplicative updates to coordinate scales. |
+| z-SNES | `z-snes` | Replace rank weights with population z-scores. |
+| p-SNES | `p-snes` | Permute rank weights for the scale update and keep the original weights for the mean. |
+| Permuted z-SNES | `snes_permuted_zscore` | Permute z-score weights for the scale update. |
+| Linear SNES | `snes_linear` | Use rank weights with a linearized scale update. |
+| Linear z-SNES | `snes_linear_zscore` | Use z-score weights with a linearized scale update. |
+| LOREN | `loren` | Model curvature per layer and update the parameters after each candidate. |
+| Decoupled LOREN | `loren_decoupled` | Use separate primed rates for the model and covariance updates. |
+| HELENE | `helene` | Combine annealed momentum with curvature estimates and layerwise floors. |
+| Greedy search | `greedy` | Adopt the best candidate when its reward exceeds the best recorded reward. |
+
+Earlier YAML overlays and saved runs can still use `hizoo_scalar`, `hizoo_permuted`,
+`lozo_matched`, `snes_zscore`, and `snes_permuted`. New run configurations record
+the selectors in the table.
 
 ## Read the results
 

@@ -45,7 +45,7 @@ algorithm:
       learning_rate_decay: 1.0
       sigma: 0.0008
       sigma_update_rate: 0.05
-    snes_zscore:
+    z-snes:
       learning_rate: 0.5
       learning_rate_decay: 1.0
       sigma: 0.001

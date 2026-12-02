@@ -30,10 +30,13 @@ _STRATEGY_DESCRIPTIONS = {
         "HiZOO with Equation (4)'s centered u^2-1 Hessian estimator. Requires "
         "mirrored_with_anchor and population_size 3; model updates use the new Hessian."
     ),
-    "hizoo_scalar": (
-        "HiZOO with scalar Hessian adaptation. Requires "
+    "s-hizoo": (
+        "s-HiZOO with scalar Hessian adaptation. Requires "
         "mirrored_with_anchor and population_size 3; model updates use the new Hessian."
     ),
+    "p-hizoo": "p-HiZOO permutes the updated curvature diagonal within each execution block.",
+    "p-snes": "p-SNES permutes rank utilities for the scale update only.",
+    "n-lozo": "n-LOZO matches the mean perturbation variance and mean update scale at every factor refresh.",
     "loren": (
         "Mirror the released LOREN optimizer: flattened layer curvature, sequential "
         "candidate updates, matrix-only heavyball momentum and decoupled weight decay."
@@ -54,10 +57,10 @@ _STRATEGY_DESCRIPTIONS = {
         "Use rank-shaped utilities and a multiplicative per-parameter sigma update."
     ),
     "snes_linear": (
-        "Use z-scored rewards and an additive per-parameter sigma update."
+        "Use rank-shaped utilities and a linearized additive per-parameter sigma update."
     ),
-    "snes_zscore": (
-        "Use population-normalized z-score utilities and a multiplicative "
+    "z-snes": (
+        "z-SNES uses population-normalized z-score utilities and a multiplicative "
         "per-parameter sigma update. Zero sigma_update_rate matches es_isotropic."
     ),
     "snes_linear_zscore": (
@@ -261,7 +264,7 @@ def zo_config_schema() -> dict[str, Any]:
                 entry["minimum"] = 0.
                 if setting == "beta1":
                     entry["exclusiveMaximum"] = 1.
-            if name in {"snes_zscore", "snes_linear_zscore", "snes_permuted_zscore"} and setting == "sigma_update_rate":
+            if name in {"z-snes", "snes_linear_zscore", "snes_permuted_zscore"} and setting == "sigma_update_rate":
                 entry.pop("exclusiveMinimum")
                 entry["minimum"] = 0.
                 entry["description"] = (

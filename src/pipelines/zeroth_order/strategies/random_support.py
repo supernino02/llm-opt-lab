@@ -14,7 +14,7 @@ mask ``m`` of the current support::
 where ``w_j`` are the unchanged es_yulu and mezo coefficients. Coordinates outside
 the support are neither perturbed nor updated, and ``p = 1`` reproduces es_yulu and
 mezo exactly. ``sigma`` and ``learning_rate`` are used as given: to keep MeZO's mean
-per-coordinate noise variance and mean step, as ``lozo_matched`` does, configure
+per-coordinate noise variance and mean step, as ``n-lozo`` does, configure
 ``sigma / sqrt(p)`` and ``learning_rate / p``.
 
 The mask is never stored. ``m_i`` is a counter-based 32-bit integer hash of

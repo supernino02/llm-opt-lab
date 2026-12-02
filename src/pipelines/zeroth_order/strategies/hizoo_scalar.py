@@ -16,7 +16,7 @@ from src.pipelines.zeroth_order.strategies.hizoo import HiZOOEvolutionStrategy
 class HiZOOGlobalScalarEvolutionStrategy(HiZOOEvolutionStrategy):
     """HiZOO with a single global scalar instead of a Hessian diagonal."""
 
-    strategy_name = "hizoo_scalar"
+    strategy_name = "s-hizoo"
 
     state_spec = (
         StateVariable("sigma", StateScope.GLOBAL, setting="sigma", operator=SCALAR),
