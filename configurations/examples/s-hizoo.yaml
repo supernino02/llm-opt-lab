@@ -1,0 +1,23 @@
+# Merge with configurations/default/zo.yaml.
+algorithm:
+  name: s-hizoo
+  common:
+    population_size: 3
+  configs:
+    s-hizoo:
+      sigma: 0.001
+      learning_rate: 0.000001
+      learning_rate_decay: 1.0
+      hessian_smoothing: 1.0e-8
+  sampling:
+    pairing: mirrored_with_anchor
+    subspace:
+      basis_size: 0
+      basis_seeds: []
+runtime:
+  noise_generation: device
+tensors:
+  indexing: identity
+  noise_dtype: float32
+  buffer_dtype: float32
+  state_dtype: float32

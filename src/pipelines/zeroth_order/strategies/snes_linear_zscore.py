@@ -1,6 +1,6 @@
 """Z-score SNES with the first-order additive approximation to sigma adaptation.
 
-Uses u_j = z_j / N and the same sigma-scaled mean update as snes_zscore:
+Uses u_j = z_j / N and the same sigma-scaled mean update as z-snes:
 
     sigma' = sigma + sigma_update_rate / 2 * sigma * sum_j(u_j * (epsilon_j**2 - 1))
 """

@@ -13,7 +13,7 @@ from src.pipelines.zeroth_order.strategies.separable_nes import (
 class SeparableNESPermutedEvolutionStrategy(SeparableNESEvolutionStrategy):
     """Canonical diagonal SNES with permuted utilities for the sigma update."""
 
-    strategy_name = "snes_permuted"
+    strategy_name = "p-snes"
 
     def optimizer_update(self, prepared):
         utilities = prepared["utilities"]

@@ -9,7 +9,7 @@ from numbers import Integral
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import BeforeValidator, Field, field_validator, model_validator
 
 from src.core.configuration import (
     AdapterLoraConfig,
@@ -27,6 +27,7 @@ from src.core.configuration import (
     canonical_config_payload,
     scorer_entries,
 )
+from src.pipelines.zeroth_order.catalog import canonical_strategy_name
 from src.pipelines.zeroth_order.tensor_layout import TensorSelectionConfig
 from src.core.seeding import MAX_SEED_VALUE
 from src.core.run.naming import lora_name_parameters, run_name
@@ -158,6 +159,18 @@ class ZOSamplingConfig(FrozenConfig):
     )
 
 
+def canonical_strategy_blocks(blocks):
+    if not isinstance(blocks, dict):
+        return blocks
+    result = {}
+    for name, settings in blocks.items():
+        key = canonical_strategy_name(name)
+        if key in result:
+            raise ValueError(f"multiple configurations for strategy {key!r} in one layer")
+        result[key] = settings
+    return result
+
+
 class ZOAlgorithmConfig(FrozenConfig):
     family: Literal["zo"] = Field(
         description="Pipeline discriminator; must be zo for this configuration."
@@ -166,7 +179,7 @@ class ZOAlgorithmConfig(FrozenConfig):
     common: ZOCommonAlgorithmConfig = Field(
         description="Settings shared by every evolution strategy."
     )
-    configs: dict[str, dict[str, Any]] = Field(
+    configs: Annotated[dict[str, dict[str, Any]], BeforeValidator(canonical_strategy_blocks)] = Field(
         description="Settings keyed by registered evolution-strategy name."
     )
     sampling: ZOSamplingConfig = Field(
@@ -182,9 +195,9 @@ class ZOAlgorithmConfig(FrozenConfig):
     @field_validator("name")
     @classmethod
     def normalized_strategy_name(cls, value: str) -> str:
-        normalized = value.strip().lower()
-        if not re.fullmatch(r"[a-z][a-z0-9_]*", normalized):
-            raise ValueError("strategy name must use lowercase letters, digits, and underscores")
+        normalized = canonical_strategy_name(value.strip().lower())
+        if not re.fullmatch(r"[a-z][a-z0-9_-]*", normalized):
+            raise ValueError("strategy name must use lowercase letters, digits, underscores, or hyphens")
         return normalized
 
     @model_validator(mode="after")
@@ -387,6 +400,15 @@ class ZOTelemetryConfig(TelemetryConfig):
 
 
 class ZOExperimentSpec(FrozenConfig):
+    @staticmethod
+    def normalize_layer(layer):
+        """Resolve old block names before defaults and successive overlays are merged."""
+        algorithm = layer.get("algorithm")
+        if not isinstance(algorithm, dict) or "configs" not in algorithm:
+            return layer
+        blocks = canonical_strategy_blocks(algorithm["configs"])
+        return {**layer, "algorithm": {**algorithm, "configs": blocks}}
+
     data: DataConfig = Field(description="One prepared file and sample limit per training/validation split; task identity comes from record data_source.")
     experiment: ExperimentConfig = Field(description="Experiment identity and random seed.")
     model: ModelConfig = Field(description="Base model and optional LoRA configuration.")

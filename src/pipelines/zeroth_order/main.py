@@ -50,7 +50,7 @@ def build_parser() -> argparse.ArgumentParser:
         description="Run zeroth-order optimization from a strict YAML configuration.",
         allow_abbrev=False,
     )
-    add_config_arguments(parser)
+    add_config_arguments(parser, normalize_layer=ZOExperimentSpec.normalize_layer)
     return parser
 
 
