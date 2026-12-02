@@ -340,7 +340,7 @@ class LandscapeExperimentSpec(FrozenConfig):
 
 @dataclass
 class LandscapeRuntime:
-    """Lean adapter consumed by the shared ES inference primitives."""
+    """Lean adapter consumed by the shared ZO inference primitives."""
 
     spec: LandscapeExperimentSpec
     global_seed: int

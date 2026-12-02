@@ -276,7 +276,7 @@ def resolve_layout(catalog, selection=None, indexing: Literal['identity', 'by_ty
     groups, by_type, mapping = [], {}, []
     for index, tensor in enumerate(selected):
         if tensor.tensor is not None and (not tensor.tensor.is_contiguous() or not tensor.tensor.is_floating_point()):
-            raise ValueError(f'ES requires contiguous floating tensors: {tensor.runtime_name}')
+            raise ValueError(f'ZO requires contiguous floating tensors: {tensor.runtime_name}')
         key = "__global__" if indexing == "global" else tensor.tensor_type if indexing == 'by_type' and tensor.depth is not None else None
         if indexing == "by_type" and key is not None and tensor.family == 'other':
             raise ValueError(f'Cannot share an unclassified tensor: {tensor.runtime_name}')

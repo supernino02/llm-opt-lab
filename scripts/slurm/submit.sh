@@ -444,27 +444,9 @@ cancel_held_job_on_error() {
 
 trap cancel_held_job_on_error EXIT
 
-PACK_DEP_JOB=""
-PACK_DEPENDENCY_ARGS=()
-if [[ "${LLM_OPT_AUTO_PACK:-0}" == 1 ]]; then
-    export LLM_OPT_ENV_ARCHIVE_DIR="${LLM_OPT_ENV_ARCHIVE_DIR:-${SLURM_ROOT}/envs}"
-    PACK_OPTIONS=(--submit --parsable --auto-if-stale --env "$CONDA_ENV_NAME")
-    if [[ -n "${LLM_OPT_PACK_PARTITION:-}" ]]; then
-        PACK_OPTIONS+=(--partition "$LLM_OPT_PACK_PARTITION")
-    fi
-    if [[ -n "$ACCOUNT" ]]; then PACK_OPTIONS+=(--account "$ACCOUNT"); fi
-    PACK_DEP_JOB="$("${SCRIPT_DIR}/pack_env.sh" "${PACK_OPTIONS[@]}")"
-    if [[ -n "$PACK_DEP_JOB" ]]; then
-        PACK_DEPENDENCY_ARGS=(--dependency="afterok:${PACK_DEP_JOB}")
-    fi
-fi
-
+DEPENDENCY_ARGS=()
 if [[ -n "$SLURM_DEPENDENCY" ]]; then
-    if [[ -n "$PACK_DEP_JOB" ]]; then
-        PACK_DEPENDENCY_ARGS=(--dependency="${SLURM_DEPENDENCY},afterok:${PACK_DEP_JOB}")
-    else
-        PACK_DEPENDENCY_ARGS=(--dependency="${SLURM_DEPENDENCY}")
-    fi
+    DEPENDENCY_ARGS=(--dependency="$SLURM_DEPENDENCY")
 fi
 
 if ! SBATCH_RESULT="$(
@@ -477,7 +459,7 @@ if ! SBATCH_RESULT="$(
         --hold \
         --job-name="$JOB_NAME" \
         "${SCHEDULER_OPTIONS[@]}" \
-        "${PACK_DEPENDENCY_ARGS[@]}" \
+        "${DEPENDENCY_ARGS[@]}" \
         --nodes=1 \
         --ntasks=1 \
         --cpus-per-task="$NUM_CPUS" \
@@ -575,7 +557,6 @@ fi
     echo "walltime_seconds=${WALLTIME_SECONDS}"
     echo "copy_back_reserve_seconds=${COPY_BACK_RESERVE_SECONDS}"
     echo "job_name=${JOB_NAME}"
-    [[ -n "$PACK_DEP_JOB" ]] && echo "depends_on_pack_job=${PACK_DEP_JOB}"
 
     echo
     echo "entrypoint_arguments:"

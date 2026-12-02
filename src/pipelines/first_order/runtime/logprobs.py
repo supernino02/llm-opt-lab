@@ -1,6 +1,6 @@
 """Reference scoring for evaluators that need log-probabilities.
 
-The ES pipeline has to ask vLLM for prompt logprobs in a second request because its
+The ZO pipeline has to ask vLLM for prompt logprobs in a second request because its
 engine is inference-only. Here the model is in-process, so the same quantity is one
 forward pass over ``[prompt][reference]``.
 """
@@ -31,7 +31,7 @@ def reference_logprobs(
 ) -> list[list[float]]:
     """Returns one per-token log-probability list per prompt, over its reference text.
 
-    The sequences are built by the same shared helper the ES workers use, so both
+    The sequences are built by the same shared helper the ZO workers use, so both
     pipelines score exactly the same tokens.
     """
     sequences, prefix_lengths = build_logprob_inputs(tokenizer, list(prompts), list(targets))

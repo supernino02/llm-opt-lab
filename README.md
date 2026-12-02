@@ -74,11 +74,9 @@ preflight from an allocation if your cluster restricts work on login nodes.
 
 Override the shared results directory with `LLM_OPT_SLURM_ROOT` and the Hugging
 Face cache with `LLM_OPT_HF_CACHE_ROOT`. Scratch uses `LLM_OPT_SCRATCH_ROOT` if
-set, then Slurm's scratch directory or the system temporary directory. Conda
-environment packing is optional. Run `scripts/slurm/pack_env.sh --help` for
-manual packaging, or set `LLM_OPT_AUTO_PACK=1` to enable packing dependencies
-for submissions. Use `LLM_OPT_ENV_ARCHIVE_DIR` to stage a prebuilt archive.
-The Conda environment name is independent of the pipeline selector.
+set, then Slurm's scratch directory or the system temporary directory.
+Slurm jobs activate the Conda environment selected with `--env`. Choose a name
+or path that is available on both the submit host and the compute nodes.
 
 ## Configure a run
 

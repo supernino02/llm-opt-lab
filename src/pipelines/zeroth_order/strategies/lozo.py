@@ -50,7 +50,7 @@ def _factor_birth(birth, *, model):
     columns = theta.shape[1] if theta.ndim == 2 else 0
     if columns:
         if rank > columns:
-            raise ValueError("LOZO rank must not exceed a matrix's column count in this ES adapter.")
+            raise ValueError("LOZO rank must not exceed a matrix's column count in this ZO adapter.")
         if any(width % columns for width in birth.block_widths):
             raise ValueError(
                 "LOZO state allocation requires the strategy's complete-row execution blocks.")
