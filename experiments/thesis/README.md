@@ -203,4 +203,4 @@ python experiments/thesis/run.py show --save-final s65-trec-05b-lozo-s0.0001-lr1
 python experiments/thesis/run.py show --model /path/to/final/checkpoint s65-heldout-trec-05b-lozo
 ```
 
-Use the same options with `local` or `slurm` to run a recipe. `--save-final` retains the last native ES model checkpoint. `--model` accepts that checkpoint directory from its original run or a Hugging Face model export. Use the final model of the corresponding training case. The evaluation recipes preserve the archived single-GPU settings, including the lighter state allocation used to score 3B HiZOO and SNES. Batch composition and GPU numerics can affect greedy decoding.
+Use the same options with `local` or `slurm` to run a recipe. `--save-final` retains the last native ZO model checkpoint. `--model` accepts that checkpoint directory from its original run or a Hugging Face model export. Use the final model of the corresponding training case. The evaluation recipes preserve the archived single-GPU settings, including the lighter state allocation used to score 3B HiZOO and SNES. Batch composition and GPU numerics can affect greedy decoding.
