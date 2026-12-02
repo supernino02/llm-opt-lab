@@ -96,7 +96,7 @@ class AdditiveSigmaUpdate(OptimizerUpdate):
 class SeparableNESLinearEvolutionStrategy(EvolutionStrategy):
     """SNES with canonical rank utilities and a linearized sigma update."""
 
-    strategy_name = "snes_linear"
+    strategy_name = "snes-linear"
     requires_memberwise_noise = True
     state_spec = (StateVariable("sigma", StateScope.PER_TENSOR, setting="sigma", operator=DIAGONAL),)
     setting_defaults = {

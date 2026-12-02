@@ -16,6 +16,8 @@ _PREVIOUS_NAMES = {
     "lozo_matched": "n-lozo",
     "snes_zscore": "z-snes",
     "snes_permuted": "p-snes",
+    "snes_linear": "snes-linear",
+    "snes_linear_zscore": "z-snes-linear",
 }
 
 

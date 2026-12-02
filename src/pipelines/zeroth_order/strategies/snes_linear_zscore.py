@@ -16,4 +16,4 @@ class ZScoreSeparableNESLinearEvolutionStrategy(
 ):
     """Z-score SNES with a linearized scale update."""
 
-    strategy_name = "snes_linear_zscore"
+    strategy_name = "z-snes-linear"

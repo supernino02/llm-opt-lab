@@ -137,16 +137,21 @@ selects s-HiZOO with a mirrored pair and an evaluation at the current model.
 | z-SNES | `z-snes` | Replace rank weights with population z-scores. |
 | p-SNES | `p-snes` | Permute rank weights for the scale update and keep the original weights for the mean. |
 | Permuted z-SNES | `snes_permuted_zscore` | Permute z-score weights for the scale update. |
-| Linear SNES | `snes_linear` | Use rank weights with a linearized scale update. |
-| Linear z-SNES | `snes_linear_zscore` | Use z-score weights with a linearized scale update. |
+| SNES-linear | `snes-linear` | Use rank weights with a linearized scale update. |
+| z-SNES-linear | `z-snes-linear` | Use reward z-scores with a linearized scale update. |
 | LOREN | `loren` | Model curvature per layer and update the parameters after each candidate. |
 | Decoupled LOREN | `loren_decoupled` | Use separate primed rates for the model and covariance updates. |
 | HELENE | `helene` | Combine annealed momentum with curvature estimates and layerwise floors. |
 | Greedy search | `greedy` | Adopt the best candidate when its reward exceeds the best recorded reward. |
 
+For SNES, `z-` selects reward z-scores and `-linear` selects the scale update.
+Given a scale adjustment $g$ for one coordinate, `snes` and `z-snes` multiply
+its scale by $\exp(g)$, while `snes-linear` and `z-snes-linear` multiply it by
+$1+g$ before applying the scale floor.
+
 Earlier YAML overlays and saved runs can still use `hizoo_scalar`, `hizoo_permuted`,
-`lozo_matched`, `snes_zscore`, and `snes_permuted`. New run configurations record
-the selectors in the table.
+`lozo_matched`, `snes_zscore`, `snes_permuted`, `snes_linear`, and
+`snes_linear_zscore`. New run configurations record the selectors in the table.
 
 ## Read the results
 

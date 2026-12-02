@@ -1,0 +1,9 @@
+# Z-score SNES with linearized sigma adaptation.
+algorithm:
+  name: z-snes-linear
+  configs:
+    z-snes-linear:
+      learning_rate: 0.5
+      learning_rate_decay: 1.0
+      sigma: 0.001
+      sigma_update_rate: 0.05
