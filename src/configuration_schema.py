@@ -56,14 +56,14 @@ _STRATEGY_DESCRIPTIONS = {
     "snes": (
         "Use rank-shaped utilities and a multiplicative per-parameter sigma update."
     ),
-    "snes_linear": (
+    "snes-linear": (
         "Use rank-shaped utilities and a linearized additive per-parameter sigma update."
     ),
     "z-snes": (
         "z-SNES uses population-normalized z-score utilities and a multiplicative "
         "per-parameter sigma update. Zero sigma_update_rate matches es_isotropic."
     ),
-    "snes_linear_zscore": (
+    "z-snes-linear": (
         "Use population-normalized z-score utilities and a linearized additive "
         "per-parameter sigma update. Zero sigma_update_rate matches es_isotropic."
     ),
@@ -264,7 +264,7 @@ def zo_config_schema() -> dict[str, Any]:
                 entry["minimum"] = 0.
                 if setting == "beta1":
                     entry["exclusiveMaximum"] = 1.
-            if name in {"z-snes", "snes_linear_zscore", "snes_permuted_zscore"} and setting == "sigma_update_rate":
+            if name in {"z-snes", "z-snes-linear", "snes_permuted_zscore"} and setting == "sigma_update_rate":
                 entry.pop("exclusiveMinimum")
                 entry["minimum"] = 0.
                 entry["description"] = (

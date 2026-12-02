@@ -572,10 +572,10 @@
             "p-snes",
             "s-hizoo",
             "snes",
-            "snes_linear",
-            "snes_linear_zscore",
+            "snes-linear",
             "snes_permuted_zscore",
             "z-snes",
+            "z-snes-linear",
             "zo_sgd",
             "zo_sgd_mmt",
             "zo_sgd_sign"
@@ -1634,7 +1634,7 @@
                 "learning_rate"
               ]
             },
-            "snes_linear": {
+            "snes-linear": {
               "type": "object",
               "properties": {
                 "sigma": {
@@ -1663,40 +1663,6 @@
               },
               "additionalProperties": false,
               "description": "Use rank-shaped utilities and a linearized additive per-parameter sigma update.",
-              "required": [
-                "sigma",
-                "learning_rate"
-              ]
-            },
-            "snes_linear_zscore": {
-              "type": "object",
-              "properties": {
-                "sigma": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
-                },
-                "learning_rate": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
-                },
-                "learning_rate_decay": {
-                  "type": "number",
-                  "exclusiveMinimum": 0,
-                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
-                  "default": 1.0,
-                  "maximum": 1.0
-                },
-                "sigma_update_rate": {
-                  "type": "number",
-                  "description": "Nonnegative sigma adaptation rate; 0 freezes the configured sigma without clipping and gives the es_isotropic mean update.",
-                  "default": 0.1,
-                  "minimum": 0.0
-                }
-              },
-              "additionalProperties": false,
-              "description": "Use population-normalized z-score utilities and a linearized additive per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -1789,6 +1755,40 @@
               },
               "additionalProperties": false,
               "description": "z-SNES uses population-normalized z-score utilities and a multiplicative per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
+              "required": [
+                "sigma",
+                "learning_rate"
+              ]
+            },
+            "z-snes-linear": {
+              "type": "object",
+              "properties": {
+                "sigma": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Initial perturbation standard deviation used for candidate realization and committed model updates."
+                },
+                "learning_rate": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Multiplier applied to the reward-weighted evolution direction; perturbation sigma is applied separately when the update is committed to the model."
+                },
+                "learning_rate_decay": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Per-update learning-rate multiplier in (0, 1]; 1 disables decay. Update t (zero-based) uses learning_rate * learning_rate_decay**t.",
+                  "default": 1.0,
+                  "maximum": 1.0
+                },
+                "sigma_update_rate": {
+                  "type": "number",
+                  "description": "Nonnegative sigma adaptation rate; 0 freezes the configured sigma without clipping and gives the es_isotropic mean update.",
+                  "default": 0.1,
+                  "minimum": 0.0
+                }
+              },
+              "additionalProperties": false,
+              "description": "Use population-normalized z-score utilities and a linearized additive per-parameter sigma update. Zero sigma_update_rate matches es_isotropic.",
               "required": [
                 "sigma",
                 "learning_rate"
@@ -2493,7 +2493,7 @@
           "if": {
             "properties": {
               "name": {
-                "const": "snes_linear",
+                "const": "snes-linear",
                 "description": "Registered evolution strategy selected for this run."
               }
             },
@@ -2505,30 +2505,7 @@
             "properties": {
               "configs": {
                 "required": [
-                  "snes_linear"
-                ],
-                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
-              }
-            }
-          }
-        },
-        {
-          "if": {
-            "properties": {
-              "name": {
-                "const": "snes_linear_zscore",
-                "description": "Registered evolution strategy selected for this run."
-              }
-            },
-            "required": [
-              "name"
-            ]
-          },
-          "then": {
-            "properties": {
-              "configs": {
-                "required": [
-                  "snes_linear_zscore"
+                  "snes-linear"
                 ],
                 "description": "Settings keyed by registered strategy name; the selected strategy block is required."
               }
@@ -2575,6 +2552,29 @@
               "configs": {
                 "required": [
                   "z-snes"
+                ],
+                "description": "Settings keyed by registered strategy name; the selected strategy block is required."
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "name": {
+                "const": "z-snes-linear",
+                "description": "Registered evolution strategy selected for this run."
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "then": {
+            "properties": {
+              "configs": {
+                "required": [
+                  "z-snes-linear"
                 ],
                 "description": "Settings keyed by registered strategy name; the selected strategy block is required."
               }
