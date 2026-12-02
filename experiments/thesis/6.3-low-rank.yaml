@@ -1,4 +1,4 @@
-pipeline: es
+pipeline: zo
 base:
   data:
     train:
@@ -12,7 +12,7 @@ base:
   model:
     lora: null
   algorithm:
-    family: es
+    family: zo
     common:
       population_size: 2
       batch_size: 256

@@ -228,8 +228,8 @@ def save_estimate(path, model, samples, names, halves, squares, done, data):
 
 def load_diagonal(path, config):
     """Final HiZOO diagonal (Hessian estimate), Hugging Face names, float32 on CPU."""
-    from src.core.es_checkpoint_export import unpack_vllm_decoder_state_dict
-    from src.pipelines.es.state_values import decode_value
+    from src.core.zo_checkpoint_export import unpack_vllm_decoder_state_dict
+    from src.pipelines.zeroth_order.state_values import decode_value
 
     document = torch.load(path, map_location="cpu", weights_only=False)
     state = decode_value(document["es_state"])

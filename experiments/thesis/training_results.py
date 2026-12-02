@@ -198,9 +198,9 @@ def main():
             curves = [r for r in csv.DictReader(stream) if r["case"] in cases]
     else:
         for name, case in cases.items():
-            if case[0] == "es":
+            if case[0] == "zo":
                 row, points = read_case(
-                    name, render(name, case), result_directory(name, "es")
+                    name, render(name, case), result_directory(name, "zo")
                 )
                 rows.append(row)
                 curves.extend(points)

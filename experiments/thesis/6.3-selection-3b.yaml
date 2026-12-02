@@ -1,4 +1,4 @@
-pipeline: es
+pipeline: zo
 base:
   data:
     train:
@@ -12,7 +12,7 @@ base:
   model:
     id: Qwen/Qwen2.5-3B-Instruct
   algorithm:
-    family: es
+    family: zo
     common:
       num_steps: 100
       population_size: 32

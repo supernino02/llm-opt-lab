@@ -1,4 +1,4 @@
-pipeline: es
+pipeline: zo
 base:
   data:
     validation:
@@ -8,7 +8,7 @@ base:
   model:
     lora: null
   algorithm:
-    family: es
+    family: zo
     common:
       num_steps: 0
       epoch_aware_batching: true

@@ -29,7 +29,7 @@ def benchmark_cases(spec):
             candidates[case_id(cell, "es", params)] = params
         for method, definition in spec["methods"].items():
             strategy = definition["strategy"]
-            pipeline = "fo" if method == "sft" else "es"
+            pipeline = "fo" if method == "sft" else "zo"
             cfg = deepcopy(spec[pipeline])
             algorithm = cfg["algorithm"]
             cfg["model"]["id"] = f"Qwen/Qwen2.5-{model}-Instruct"
@@ -53,7 +53,7 @@ def benchmark_cases(spec):
             cfg["evaluation"]["generation"]["max_response_length"] = dataset["tokens"]
             common = algorithm["common"]
             common["num_steps"] = spec["steps"][budget][definition["budget"]]
-            if pipeline == "es":
+            if pipeline == "zo":
                 pop = definition["population"]
                 gpus = min(pop, 4)
                 if task == "sst5" and size == "3b" and pop == 3:
@@ -108,7 +108,7 @@ def select_es(entry, requested, result_directory):
     scores = {}
     last = entry["es_steps"]
     for name in candidates:
-        directory = result_directory(name, "es")
+        directory = result_directory(name, "zo")
         if directory is None:
             break
         iteration_dir = directory / "iterations" / f"iteration_{last:03d}"

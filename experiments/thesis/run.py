@@ -68,7 +68,7 @@ def render(name, case, best_es=None, *, model=None, save_final=False):
     if entry.get("requires_model"):
         if model is None:
             raise ValueError(
-                "Pass --model DIR with the final ES checkpoint or exported model for this case."
+                "Pass --model DIR with the final ZO checkpoint or exported model for this case."
             )
         model_path = Path(model).expanduser().resolve()
         if not model_path.is_dir():
@@ -78,14 +78,14 @@ def render(name, case, best_es=None, *, model=None, save_final=False):
         raise ValueError("--model applies to held-out cases for fine-tuned models.")
     if save_final:
         steps = cfg.get("algorithm", {}).get("common", {}).get("num_steps", 0)
-        if pipeline != "es" or steps <= 0:
-            raise ValueError("--save-final applies to ES training cases.")
+        if pipeline != "zo" or steps <= 0:
+            raise ValueError("--save-final applies to ZO training cases.")
         cfg["checkpoint"].update(
             interval=steps, save_model=True, retention="last", monitor=None
         )
     for split in cfg["data"].values():
         split["file"] = str(ROOT / split["file"])
-    if pipeline in ("es", "fo"):
+    if pipeline in ("zo", "fo"):
         cfg["experiment"]["name"] = name
         cfg["storage"] = {"artifact_root": str(OUTPUT)}
     return cfg
@@ -94,7 +94,7 @@ def render(name, case, best_es=None, *, model=None, save_final=False):
 def result_directory(name, pipeline):
     """Read either the local layout or the native Slurm copy-back layout."""
     base = OUTPUT / "runs" / name
-    suffix = "run" if pipeline in ("es", "fo") else "artifacts/subplan_landscape"
+    suffix = "run" if pipeline in ("zo", "fo") else "artifacts/subplan_landscape"
     choices = [base / suffix, *sorted(base.glob(f"{name}_*/{suffix}"))]
     choices = [p for p in choices if (p / "config.yaml").is_file()]
     if len(choices) > 1:
@@ -125,7 +125,7 @@ def main():
         sub.add_argument(
             "--save-final",
             action="store_true",
-            help="save the final ES model checkpoint",
+            help="save the final ZO model checkpoint",
         )
         sub.add_argument("case")
         if action == "slurm":
@@ -164,15 +164,15 @@ def main():
         handle.write(document)
     os.replace(handle.name, config)
     pipeline = case[0]
-    training = pipeline in ("es", "fo")
+    training = pipeline in ("zo", "fo")
     env = os.environ.copy()
     if args.action == "local":
         work = dest / ("run" if training else "artifacts/subplan_landscape")
         work.mkdir(parents=True, exist_ok=False)
         if training:
-            env["REALLMS_RUN_DIR"] = str(work)
-        if pipeline == "es":
-            cmd = ["bash", "scripts/launch.sh", "es"]
+            env["LLM_OPT_RUN_DIR"] = str(work)
+        if pipeline == "zo":
+            cmd = ["bash", "scripts/launch.sh", "zo"]
         elif pipeline == "fo":
             gpus = rendered["runtime"]["gpus"]
             cmd = [

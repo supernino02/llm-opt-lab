@@ -1,4 +1,4 @@
-pipeline: es
+pipeline: zo
 base:
   experiment:
     seed: 123
@@ -6,7 +6,7 @@ base:
     id: Qwen/Qwen2.5-0.5B-Instruct
     lora: null
   algorithm:
-    family: es
+    family: zo
     name: es_yulu
     common:
       num_steps: 200

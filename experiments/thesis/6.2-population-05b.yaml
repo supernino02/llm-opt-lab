@@ -1,4 +1,4 @@
-pipeline: es
+pipeline: zo
 base:
   data:
     train:
@@ -13,7 +13,7 @@ base:
     id: Qwen/Qwen2.5-0.5B-Instruct
     lora: null
   algorithm:
-    family: es
+    family: zo
     name: es_yulu
     common:
       batch_size: 256

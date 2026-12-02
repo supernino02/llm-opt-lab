@@ -79,11 +79,11 @@ best_es:
   copa-05b: {sigma: 0.0005, learning_rate: 0.0005}
   copa-3b:  {sigma: 0.002, learning_rate: 0.0005}
 
-es:
+zo:
   experiment: {seed: 123}
   model: {lora: null}
   algorithm:
-    family: es
+    family: zo
     common: {batch_size: 256, epoch_aware_batching: true}
     sampling: {subspace: {basis_size: 0, basis_seeds: []}}
   evaluation:

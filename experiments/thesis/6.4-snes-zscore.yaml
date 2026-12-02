@@ -1,4 +1,4 @@
-pipeline: es
+pipeline: zo
 base:
   data:
     train:
@@ -33,7 +33,7 @@ base:
       batch_size: 256
       population_size: 32
       epoch_aware_batching: true
-    family: es
+    family: zo
     sampling:
       pairing: none
       subspace:
