@@ -251,11 +251,11 @@ presets:
   es:
     algorithm.name: es_yulu
     algorithm.configs.es_yulu.learning_rate_decay: 1
-  snes_zscore:
-    algorithm.name: snes_zscore
-    algorithm.configs.snes_zscore.learning_rate_decay: 1.0
-    algorithm.configs.snes_zscore.minimum_sigma: 1.0e-12
-    algorithm.configs.snes_zscore.maximum_sigma: 1.0
+  z-snes:
+    algorithm.name: z-snes
+    algorithm.configs.z-snes.learning_rate_decay: 1.0
+    algorithm.configs.z-snes.minimum_sigma: 1.0e-12
+    algorithm.configs.z-snes.maximum_sigma: 1.0
 cases:
   s64-zscore-copa-05b-es:
     family: snes-zscore
@@ -270,55 +270,55 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.0005
   s64-zscore-copa-05b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479019
     use:
     - copa-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-05b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479047
     use:
     - copa-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-05b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479065
     use:
     - copa-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-05b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479093
     use:
     - copa-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-3b-es:
     family: snes-zscore
@@ -333,56 +333,56 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.0005
   s64-zscore-copa-3b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     source_job: 479328
     origin: campaign rate applied to a sibling configuration
     use:
     - copa-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.002
-      algorithm.configs.snes_zscore.learning_rate: 0.25
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.002
+      algorithm.configs.z-snes.learning_rate: 0.25
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-3b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479328
     use:
     - copa-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.002
-      algorithm.configs.snes_zscore.learning_rate: 0.25
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.002
+      algorithm.configs.z-snes.learning_rate: 0.25
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-3b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479236
     use:
     - copa-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.002
-      algorithm.configs.snes_zscore.learning_rate: 0.25
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.002
+      algorithm.configs.z-snes.learning_rate: 0.25
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
       telemetry.state.histogram_intervals: {}
   s64-zscore-copa-3b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: copa
     job: 479391
     use:
     - copa-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.002
-      algorithm.configs.snes_zscore.learning_rate: 0.25
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.002
+      algorithm.configs.z-snes.learning_rate: 0.25
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
       telemetry.state.histogram_intervals: {}
   s64-zscore-snli-05b-es:
     family: snes-zscore
@@ -397,56 +397,56 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.0005
   s64-zscore-snli-05b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479010
     use:
     - snli-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
       telemetry.state.histogram_intervals: {}
   s64-zscore-snli-05b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     source_job: 479010
     origin: campaign rate applied to a sibling configuration
     use:
     - snli-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
       telemetry.state.histogram_intervals: {}
   s64-zscore-snli-05b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479056
     use:
     - snli-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
       telemetry.state.histogram_intervals: {}
   s64-zscore-snli-05b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479057
     use:
     - snli-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
       telemetry.state.histogram_intervals: {}
   s64-zscore-snli-15b-es:
     family: snes-zscore
@@ -462,56 +462,56 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.001
   s64-zscore-snli-15b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479266
     use:
     - snli-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 128
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
   s64-zscore-snli-15b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479272
     use:
     - snli-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 128
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
   s64-zscore-snli-15b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479269
     use:
     - snli-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 128
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
   s64-zscore-snli-15b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479329
     use:
     - snli-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 512
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
   s64-zscore-snli-3b-es:
     family: snes-zscore
     arm: es
@@ -525,53 +525,53 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.001
   s64-zscore-snli-3b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     source_job: 479238
     origin: campaign rate applied to a sibling configuration
     use:
     - snli-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
   s64-zscore-snli-3b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479238
     use:
     - snli-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
   s64-zscore-snli-3b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479218
     use:
     - snli-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
   s64-zscore-snli-3b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: snli
     job: 479370
     use:
     - snli-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
   s64-zscore-sst5-05b-es:
     family: snes-zscore
     arm: es
@@ -586,59 +586,59 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.0005
   s64-zscore-sst5-05b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     source_job: 479014
     origin: configuration from seed 159, reseeded to 123
     use:
     - sst5-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
       telemetry.state.histogram_intervals: {}
   s64-zscore-sst5-05b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     source_job: 479035
     origin: configuration from seed 159, reseeded to 123
     use:
     - sst5-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
       telemetry.state.histogram_intervals: {}
   s64-zscore-sst5-05b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     source_job: 479060
     origin: configuration from seed 159, reseeded to 123
     use:
     - sst5-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
       telemetry.state.histogram_intervals: {}
   s64-zscore-sst5-05b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     source_job: 479069
     origin: configuration from seed 159, reseeded to 123
     use:
     - sst5-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 1.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 1.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
       telemetry.state.histogram_intervals: {}
   s64-zscore-sst5-15b-es:
     family: snes-zscore
@@ -654,56 +654,56 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.002
   s64-zscore-sst5-15b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479267
     use:
     - sst5-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 256
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 4.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 4.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
   s64-zscore-sst5-15b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479273
     use:
     - sst5-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 256
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 4.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 4.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
   s64-zscore-sst5-15b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479270
     use:
     - sst5-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 256
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 4.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 4.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
   s64-zscore-sst5-15b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479374
     use:
     - sst5-15b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 512
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 4.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 4.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
   s64-zscore-sst5-3b-es:
     family: snes-zscore
     arm: es
@@ -718,56 +718,56 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.002
   s64-zscore-sst5-3b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479268
     use:
     - sst5-3b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 128
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
   s64-zscore-sst5-3b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479274
     use:
     - sst5-3b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 256
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
   s64-zscore-sst5-3b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479271
     use:
     - sst5-3b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 128
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
   s64-zscore-sst5-3b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: sst5
     job: 479381
     use:
     - sst5-3b
-    - snes_zscore
+    - z-snes
     set:
       algorithm.common.mini_batch_size: 256
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
   s64-zscore-trec-05b-es:
     family: snes-zscore
     arm: es
@@ -781,52 +781,52 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.001
   s64-zscore-trec-05b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479017
     use:
     - trec-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
   s64-zscore-trec-05b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479038
     use:
     - trec-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
   s64-zscore-trec-05b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479063
     use:
     - trec-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
   s64-zscore-trec-05b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479091
     use:
     - trec-05b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.0005
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.0005
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0
   s64-zscore-trec-3b-es:
     family: snes-zscore
     arm: es
@@ -840,50 +840,50 @@ cases:
       algorithm.configs.es_yulu.learning_rate: 0.002
   s64-zscore-trec-3b-eta0.001:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     source_job: 479313
     origin: campaign rate applied to a sibling configuration
     use:
     - trec-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.001
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.001
   s64-zscore-trec-3b-eta0.01:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479313
     use:
     - trec-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.01
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.01
   s64-zscore-trec-3b-eta0.1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479233
     use:
     - trec-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 0.1
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 0.1
   s64-zscore-trec-3b-eta1:
     family: snes-zscore
-    arm: snes_zscore
+    arm: z-snes
     task: trec
     job: 479382
     use:
     - trec-3b
-    - snes_zscore
+    - z-snes
     set:
-      algorithm.configs.snes_zscore.sigma: 0.001
-      algorithm.configs.snes_zscore.learning_rate: 2.0
-      algorithm.configs.snes_zscore.sigma_update_rate: 1.0
+      algorithm.configs.z-snes.sigma: 0.001
+      algorithm.configs.z-snes.learning_rate: 2.0
+      algorithm.configs.z-snes.sigma_update_rate: 1.0

@@ -26,7 +26,7 @@ methods:
     fixed: &hizoo_settings {sigma: 0.001, hessian_smoothing: 1.0e-8, learning_rate_decay: 1.0}
     grid: {learning_rate: *mezo_rates}
   hizoo-scalar:
-    strategy: hizoo_scalar
+    strategy: s-hizoo
     budget: pair
     population: 3
     pairing: mirrored_with_anchor
@@ -47,7 +47,7 @@ methods:
     fixed: {learning_rate_decay: 1.0}
     grid: {sigma: &es_values [0.0005, 0.001, 0.002], learning_rate: *es_values}
   snes:
-    strategy: snes_zscore
+    strategy: z-snes
     budget: population
     population: 32
     pairing: none

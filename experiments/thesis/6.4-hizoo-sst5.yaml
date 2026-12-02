@@ -119,13 +119,13 @@ presets:
     algorithm.configs.hizoo.learning_rate_decay: 1.0
     algorithm.configs.hizoo.hessian_smoothing: 1.0e-08
     algorithm.sampling.pairing: mirrored_with_anchor
-  hizoo_scalar:
-    algorithm.name: hizoo_scalar
+  s-hizoo:
+    algorithm.name: s-hizoo
     algorithm.common.population_size: 3
-    algorithm.configs.hizoo_scalar.sigma: 0.001
-    algorithm.configs.hizoo_scalar.learning_rate: 5.0e-06
-    algorithm.configs.hizoo_scalar.learning_rate_decay: 1.0
-    algorithm.configs.hizoo_scalar.hessian_smoothing: 1.0e-08
+    algorithm.configs.s-hizoo.sigma: 0.001
+    algorithm.configs.s-hizoo.learning_rate: 5.0e-06
+    algorithm.configs.s-hizoo.learning_rate_decay: 1.0
+    algorithm.configs.s-hizoo.hessian_smoothing: 1.0e-08
     algorithm.sampling.pairing: mirrored_with_anchor
   mezo_lr1e-6:
     algorithm.name: mezo
@@ -161,12 +161,12 @@ cases:
       runtime.gpus: 3
   s64-sst5-05b-hizoo-scalar:
     family: hizoo-sst5
-    arm: hizoo_scalar
+    arm: s-hizoo
     task: sst5
     job: 467239
     use:
     - sst5-05b
-    - hizoo_scalar
+    - s-hizoo
     set:
       runtime.gpus: 3
   s64-sst5-05b-mezo-lr1e-6:
@@ -256,12 +256,12 @@ cases:
     - hizoo
   s64-sst5-3b-hizoo-scalar:
     family: hizoo-sst5
-    arm: hizoo_scalar
+    arm: s-hizoo
     task: sst5
     job: 468734
     use:
     - sst5-3b
-    - hizoo_scalar
+    - s-hizoo
   s64-sst5-3b-mezo-lr1e-6:
     family: hizoo-sst5
     arm: mezo_lr1e-6

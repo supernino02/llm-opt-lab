@@ -50,7 +50,7 @@ The thesis benchmark cost table reports **1,088.5 GPU-hours** for optimization a
 | §6.4 SST-5 HiZOO and MeZO | 14 | 62.6 | 28 | 125.1 | 187.7 |
 | §6.4 SNES matched controls | 6 | 36.2 | 8 | 46.7 | 83.0 |
 | §6.4 SNES 128-step sweep | 123 | 443.4 | 0 | 0.0 | 443.4 |
-| §6.4 Z-score SNES sweep | 50 | 100.5 | 0 | 0.0 | 100.5 |
+| §6.4 z-SNES sweep | 50 | 100.5 | 0 | 0.0 | 100.5 |
 | §6.4 Hessian curvature probe | 2 | 1.2 | 0 | 0.0 | 1.2 |
 | §6.5 SNLI 0.5B | 36 | 116.5 | 16 | 54.7 | 171.1 |
 | §6.5 SNLI 1.5B | 36 | 102.5 | 16 | 45.6 | 148.1 |
@@ -675,7 +675,7 @@ Expand an experiment to see one line per recipe. The benchmark lists separately 
 </details>
 
 <details>
-<summary>§6.4 Z-score SNES sweep · 100.5 GPU-hours</summary>
+<summary>§6.4 z-SNES sweep · 100.5 GPU-hours</summary>
 
 | Recipe | GPUs | First GPU-hours | Runs | Extra GPU-hours | Total GPU-hours | Timing basis |
 | --- | ---: | ---: | ---: | ---: | ---: | --- |

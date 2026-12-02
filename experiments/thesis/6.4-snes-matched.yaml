@@ -118,47 +118,47 @@ cases:
     source_job: 456904
     origin: configuration from seed 456, reseeded to 123
     set:
-      algorithm.name: snes_permuted
-      algorithm.configs.snes_permuted.sigma: 0.00025
-      algorithm.configs.snes_permuted.learning_rate: 2.0
-      algorithm.configs.snes_permuted.learning_rate_decay: 1.0
-      algorithm.configs.snes_permuted.sigma_update_rate: 0.0005
-      algorithm.configs.snes_permuted.minimum_sigma: 0.00025
-      algorithm.configs.snes_permuted.maximum_sigma: 0.00025
+      algorithm.name: p-snes
+      algorithm.configs.p-snes.sigma: 0.00025
+      algorithm.configs.p-snes.learning_rate: 2.0
+      algorithm.configs.p-snes.learning_rate_decay: 1.0
+      algorithm.configs.p-snes.sigma_update_rate: 0.0005
+      algorithm.configs.p-snes.minimum_sigma: 0.00025
+      algorithm.configs.p-snes.maximum_sigma: 0.00025
       tensors.chunk_bytes: 256MB
       telemetry.trained_parameters.interval: 0
       telemetry.state.histogram_interval: 0
       telemetry.state.histogram_intervals: {}
   s64-matched-snes-permuted:
     family: snes-matched
-    arm: snes_permuted
+    arm: p-snes
     task: sst5
     job: 454836
     set:
-      algorithm.name: snes_permuted
-      algorithm.configs.snes_permuted.sigma: 0.00025
-      algorithm.configs.snes_permuted.learning_rate: 2.0
-      algorithm.configs.snes_permuted.learning_rate_decay: 1.0
-      algorithm.configs.snes_permuted.sigma_update_rate: 0.0005
-      algorithm.configs.snes_permuted.minimum_sigma: 1.0e-12
-      algorithm.configs.snes_permuted.maximum_sigma: 0.0005
+      algorithm.name: p-snes
+      algorithm.configs.p-snes.sigma: 0.00025
+      algorithm.configs.p-snes.learning_rate: 2.0
+      algorithm.configs.p-snes.learning_rate_decay: 1.0
+      algorithm.configs.p-snes.sigma_update_rate: 0.0005
+      algorithm.configs.p-snes.minimum_sigma: 1.0e-12
+      algorithm.configs.p-snes.maximum_sigma: 0.0005
       tensors.chunk_bytes: 256MB
       telemetry.trained_parameters.interval: 0
       telemetry.state.histogram_interval: 0
       telemetry.state.histogram_intervals: {}
   s64-matched-snes-permuted-unbounded:
     family: snes-matched
-    arm: snes_permuted_unbounded
+    arm: p-snes_unbounded
     task: sst5
     job: 462284
     set:
-      algorithm.name: snes_permuted
-      algorithm.configs.snes_permuted.sigma: 0.00025
-      algorithm.configs.snes_permuted.learning_rate: 2.0
-      algorithm.configs.snes_permuted.learning_rate_decay: 1.0
-      algorithm.configs.snes_permuted.sigma_update_rate: 0.0005
-      algorithm.configs.snes_permuted.minimum_sigma: 1.0e-12
-      algorithm.configs.snes_permuted.maximum_sigma: 1.0
+      algorithm.name: p-snes
+      algorithm.configs.p-snes.sigma: 0.00025
+      algorithm.configs.p-snes.learning_rate: 2.0
+      algorithm.configs.p-snes.learning_rate_decay: 1.0
+      algorithm.configs.p-snes.sigma_update_rate: 0.0005
+      algorithm.configs.p-snes.minimum_sigma: 1.0e-12
+      algorithm.configs.p-snes.maximum_sigma: 1.0
       tensors.chunk_bytes: 256MB
       telemetry.trained_parameters.interval: 0
       telemetry.state.histogram_interval: 0

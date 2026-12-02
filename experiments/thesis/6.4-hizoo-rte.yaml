@@ -106,14 +106,14 @@ presets:
     algorithm.sampling.pairing: mirrored_with_anchor
     runtime.cpus: 6
     runtime.gpus: 3
-  hizoo_permuted:
-    algorithm.name: hizoo_permuted
+  p-hizoo:
+    algorithm.name: p-hizoo
     algorithm.common.population_size: 3
-    algorithm.configs.hizoo_permuted.sigma: 0.001
-    algorithm.configs.hizoo_permuted.learning_rate: 1.0e-06
-    algorithm.configs.hizoo_permuted.learning_rate_decay: 1.0
-    algorithm.configs.hizoo_permuted.hessian_smoothing: 1.0e-08
-    algorithm.configs.hizoo_permuted.permutation_seed: 12345.0
+    algorithm.configs.p-hizoo.sigma: 0.001
+    algorithm.configs.p-hizoo.learning_rate: 1.0e-06
+    algorithm.configs.p-hizoo.learning_rate_decay: 1.0
+    algorithm.configs.p-hizoo.hessian_smoothing: 1.0e-08
+    algorithm.configs.p-hizoo.permutation_seed: 12345.0
     algorithm.sampling.pairing: mirrored_with_anchor
     runtime.cpus: 6
     runtime.gpus: 3
@@ -142,12 +142,12 @@ cases:
       checkpoint.retention: last
   s64-rte-05b-hizoo-permuted:
     family: hizoo-rte
-    arm: hizoo_permuted
+    arm: p-hizoo
     task: rte
     job: 477734
     use:
     - rte-05b
-    - hizoo_permuted
+    - p-hizoo
     set:
       checkpoint.interval: 1365
       checkpoint.save_model: true
@@ -171,12 +171,12 @@ cases:
     - hizoo
   s64-rte-3b-hizoo-permuted:
     family: hizoo-rte
-    arm: hizoo_permuted
+    arm: p-hizoo
     task: rte
     job: 477735
     use:
     - rte-3b
-    - hizoo_permuted
+    - p-hizoo
   s64-rte-3b-mezo-constant:
     family: hizoo-rte
     arm: mezo_constant

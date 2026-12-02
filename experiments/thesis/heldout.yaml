@@ -177,11 +177,11 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: hizoo_scalar
+      algorithm.name: s-hizoo
       algorithm.common.population_size: 3
       algorithm.common.mini_batch_size: 256
       algorithm.configs:
-        hizoo_scalar:
+        s-hizoo:
           sigma: 0.001
           learning_rate: 1.0e-06
           learning_rate_decay: 1.0
@@ -229,11 +229,11 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: snes_zscore
+      algorithm.name: z-snes
       algorithm.common.population_size: 32
       algorithm.common.mini_batch_size: 512
       algorithm.configs:
-        snes_zscore:
+        z-snes:
           sigma: 0.0005
           learning_rate: 1.0
           learning_rate_decay: 1.0
@@ -300,11 +300,11 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: hizoo_scalar
+      algorithm.name: s-hizoo
       algorithm.common.population_size: 3
       algorithm.common.mini_batch_size: 256
       algorithm.configs:
-        hizoo_scalar:
+        s-hizoo:
           sigma: 0.001
           learning_rate: 5.0e-07
           learning_rate_decay: 1.0
@@ -358,11 +358,11 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: snes_zscore
+      algorithm.name: z-snes
       algorithm.common.population_size: 32
       algorithm.common.mini_batch_size: 128
       algorithm.configs:
-        snes_zscore:
+        z-snes:
           sigma: 0.0005
           learning_rate: 2.0
           learning_rate_decay: 1.0
@@ -426,10 +426,10 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: hizoo_scalar
+      algorithm.name: s-hizoo
       algorithm.common.population_size: 3
       algorithm.configs:
-        hizoo_scalar:
+        s-hizoo:
           sigma: 0.001
           learning_rate: 1.0e-07
           learning_rate_decay: 1.0
@@ -537,11 +537,11 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: hizoo_scalar
+      algorithm.name: s-hizoo
       algorithm.common.population_size: 3
       algorithm.common.mini_batch_size: 256
       algorithm.configs:
-        hizoo_scalar:
+        s-hizoo:
           sigma: 0.001
           learning_rate: 1.0e-06
           learning_rate_decay: 1.0
@@ -589,11 +589,11 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: snes_zscore
+      algorithm.name: z-snes
       algorithm.common.population_size: 32
       algorithm.common.mini_batch_size: 512
       algorithm.configs:
-        snes_zscore:
+        z-snes:
           sigma: 0.0005
           learning_rate: 2.0
           learning_rate_decay: 1.0
@@ -653,10 +653,10 @@ cases:
     origin: "\xA76.5 held-out test scoring"
     requires_model: true
     set:
-      algorithm.name: hizoo_scalar
+      algorithm.name: s-hizoo
       algorithm.common.population_size: 3
       algorithm.configs:
-        hizoo_scalar:
+        s-hizoo:
           sigma: 0.001
           learning_rate: 1.0e-06
           learning_rate_decay: 1.0

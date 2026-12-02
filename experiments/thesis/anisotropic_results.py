@@ -2,12 +2,16 @@
 
 import argparse
 import json
+import sys
 
 import numpy as np
 import pandas as pd
 import yaml
 
-from run import HERE, OUTPUT, catalog, render, result_directory
+from run import HERE, OUTPUT, ROOT, catalog, render, result_directory
+
+sys.path.insert(0, str(ROOT))
+from src.pipelines.zeroth_order.catalog import canonical_strategy_name
 
 SCORES = {
     "sst5": "exact_match",
@@ -67,10 +71,10 @@ def read_run(name, task, cfg, root):
     frozen = yaml.safe_load((root / "config.yaml").read_text())
     if (
         frozen["experiment"]["seed"] != 123
-        or frozen["algorithm"]["name"] != cfg["algorithm"]["name"]
+        or canonical_strategy_name(frozen["algorithm"]["name"]) != cfg["algorithm"]["name"]
     ):
         raise ValueError(f"Unexpected seed or optimizer in {root}")
-    scalar = cfg["algorithm"]["name"] == "hizoo_scalar"
+    scalar = cfg["algorithm"]["name"] == "s-hizoo"
     sigma0 = cfg["algorithm"]["configs"][cfg["algorithm"]["name"]]["sigma"]
     for path in (root / "iterations").glob("iteration_*/summary.json"):
         doc = json.loads(path.read_text())
@@ -91,7 +95,7 @@ def read_run(name, task, cfg, root):
         if isinstance(sigma, dict):
             row.update(histogram(sigma))
         elif sigma is not None:
-            # The archive stored h for scalar HiZOO. Today's strategy stores sigma0 / sqrt(h).
+            # The archive stored h for s-HiZOO. Today's strategy stores sigma0 / sqrt(h).
             row["scale_mean"] = (sigma0 / sigma) ** 2 if scalar else sigma
         row["curvature"] = state.get("curvature")
         row["effective_lr"] = state.get("mean_effective_learning_rate")
@@ -231,7 +235,7 @@ def zscore_table(results):
     block = results[results.family == "snes-zscore"].copy()
     baseline = block[block.arm == "es"].reset_index().set_index(["task", "model"])
     snes = (
-        block[block.arm == "snes_zscore"]
+        block[block.arm == "z-snes"]
         .reset_index()
         .join(
             baseline[["case", "status", "accuracy_pct", "val_ce"]].add_prefix("es_"),
@@ -352,7 +356,7 @@ def figures(results, curves, zscores, dest):
     names = [
         "s64-matched-" + arm for arm in ("es", "snes", "snes-frozen", "snes-permuted")
     ]
-    labels = ["ES", "SNES", "Frozen", "Permuted"]
+    labels = ["ES", "SNES", "Frozen", "p-SNES"]
     for ax, name, label in zip(axes, names[1:], labels[1:]):
         line(ax, names[0], "train_ce", "ES", color="0.55")
         line(ax, name, "train_ce", label, color="#9c4760")
@@ -382,7 +386,7 @@ def figures(results, curves, zscores, dest):
     legend(ax)
     save(fig, "snes-vs-es")
 
-    fig, axes = canvas(2, "Z-score SNES relative to ES · seed 123", 10)
+    fig, axes = canvas(2, "z-SNES relative to ES · seed 123", 10)
     colors = {
         "snli": "#3668a3",
         "sst5": "#845898",
@@ -454,7 +458,7 @@ def figures(results, curves, zscores, dest):
     style(ax, "Diagonal distribution", "Diagonal h")
     ax = axes[1]
     line(ax, name, "val_ce", "HiZOO")
-    line(ax, name + "-permuted", "val_ce", "Permuted", linestyle="--")
+    line(ax, name + "-permuted", "val_ce", "p-HiZOO", linestyle="--")
     style(ax, "Permuting the diagonal", "Validation CE")
     legend(ax)
     ax = axes[2]
@@ -468,7 +472,7 @@ def figures(results, curves, zscores, dest):
     h = series(prefix + "hizoo-scalar").scale_mean.loc[:670].dropna()
     k = np.arange(671)
     ax.plot(
-        h.index, 1 / h, label="Scalar HiZOO" if len(h) else "Scalar HiZOO (missing)"
+        h.index, 1 / h, label="s-HiZOO" if len(h) else "s-HiZOO (missing)"
     )
     ax.plot(
         k,
@@ -481,7 +485,7 @@ def figures(results, curves, zscores, dest):
     for ax, arm, title in zip(
         axes[1:],
         ["hizoo-scalar", "mezo-scheduled", "mezo-lr5e-6", "mezo-lr1e-6"],
-        ["Scalar HiZOO", "Fitted decay", "Same rate", "Smaller rate"],
+        ["s-HiZOO", "Fitted decay", "Same rate", "Smaller rate"],
     ):
         for arm_name, label, color in [
             ("hizoo", "HiZOO", "0.55"),

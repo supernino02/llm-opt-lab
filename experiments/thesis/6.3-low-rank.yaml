@@ -89,23 +89,23 @@ base:
     profile: verbose
 presets:
   lozo-matched-high:
-    algorithm.name: lozo_matched
-    algorithm.configs.lozo_matched.sigma: 0.001
-    algorithm.configs.lozo_matched.learning_rate: 1.0e-06
-    algorithm.configs.lozo_matched.learning_rate_decay: 1.0
-    algorithm.configs.lozo_matched.rank: 2
-    algorithm.configs.lozo_matched.sampling_interval: 50
-    algorithm.configs.lozo_matched.initialization_seed: 12345
-    algorithm.configs.lozo_matched.target_noise_variance: 1.0e-06
+    algorithm.name: n-lozo
+    algorithm.configs.n-lozo.sigma: 0.001
+    algorithm.configs.n-lozo.learning_rate: 1.0e-06
+    algorithm.configs.n-lozo.learning_rate_decay: 1.0
+    algorithm.configs.n-lozo.rank: 2
+    algorithm.configs.n-lozo.sampling_interval: 50
+    algorithm.configs.n-lozo.initialization_seed: 12345
+    algorithm.configs.n-lozo.target_noise_variance: 1.0e-06
   lozo-matched-low:
-    algorithm.name: lozo_matched
-    algorithm.configs.lozo_matched.sigma: 0.001
-    algorithm.configs.lozo_matched.learning_rate: 1.0e-06
-    algorithm.configs.lozo_matched.learning_rate_decay: 1.0
-    algorithm.configs.lozo_matched.rank: 2
-    algorithm.configs.lozo_matched.sampling_interval: 50
-    algorithm.configs.lozo_matched.initialization_seed: 12345
-    algorithm.configs.lozo_matched.target_noise_variance: 2.0e-08
+    algorithm.name: n-lozo
+    algorithm.configs.n-lozo.sigma: 0.001
+    algorithm.configs.n-lozo.learning_rate: 1.0e-06
+    algorithm.configs.n-lozo.learning_rate_decay: 1.0
+    algorithm.configs.n-lozo.rank: 2
+    algorithm.configs.n-lozo.sampling_interval: 50
+    algorithm.configs.n-lozo.initialization_seed: 12345
+    algorithm.configs.n-lozo.target_noise_variance: 2.0e-08
   mezo-high:
     algorithm.name: mezo
     algorithm.configs.mezo.sigma: 0.001
@@ -120,7 +120,7 @@ cases:
   s63-05b-lozo-matched-high:
     job: 477736
     family: low-rank
-    arm: lozo-matched-high
+    arm: n-LOZO-high
     archived_collapse: 47
     set:
       model.id: Qwen/Qwen2.5-0.5B-Instruct
@@ -133,7 +133,7 @@ cases:
   s63-05b-lozo-matched-low:
     job: 477738
     family: low-rank
-    arm: lozo-matched-low
+    arm: n-LOZO-low
     set:
       model.id: Qwen/Qwen2.5-0.5B-Instruct
       algorithm.common.num_steps: 1365
@@ -186,7 +186,7 @@ cases:
   s63-3b-lozo-matched-high:
     job: 477737
     family: low-rank
-    arm: lozo-matched-high
+    arm: n-LOZO-high
     set:
       model.id: Qwen/Qwen2.5-3B-Instruct
       algorithm.common.num_steps: 512
@@ -198,7 +198,7 @@ cases:
   s63-3b-lozo-matched-low:
     job: 477739
     family: low-rank
-    arm: lozo-matched-low
+    arm: n-LOZO-low
     set:
       model.id: Qwen/Qwen2.5-3B-Instruct
       algorithm.common.num_steps: 512

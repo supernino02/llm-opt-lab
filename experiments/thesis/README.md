@@ -4,6 +4,8 @@ This branch pairs the release of `llm-opt-lab` with the experiments behind **Obj
 
 See the [GPU-hours ledger](GPU_HOURS.md) for per-recipe timings and totals with the documented repetitions.
 
+Recipes use the [ZO strategy names](../../README.md#zeroth-order-strategies) from the thesis. Case IDs retain their original spelling so they match the archived curves, Slurm outputs and GPU-hours ledger. For example, `s64-matched-snes-permuted` selects `algorithm.name=p-snes`.
+
 ## Start with the measured results
 
 From the repository root, activate the `ES` environment described in the [pipeline README](../../README.md). These commands read the [bundled measurements](reference/) and need no model, GPU, W&B account, or cluster archive:
@@ -109,13 +111,13 @@ The 103 recipes cover the following comparisons. `subspace_results.py --referenc
 | Thesis result | Recipes | Output |
 | --- | --- | --- |
 | Structured selection and random subsets | 26 arms per model on 0.5B and 3B TREC and 14B MultiRC. Depth and type each have their own baseline. | `6.3-selective.csv`, `selective-methods.png`, `random-support.png` |
-| Low-rank perturbations | Nine MeZO and LOZO arms on 0.5B and 3B TREC, including published LOZO at the lower scale on 0.5B. | `6.3-low-rank.csv`, `low-rank-perturbations.png` |
+| Low-rank perturbations | Nine MeZO, LOZO and n-LOZO arms on 0.5B and 3B TREC, including published LOZO at the lower scale on 0.5B. | `6.3-low-rank.csv`, `low-rank-perturbations.png` |
 | Low-rank adaptation | Fifteen Countdown sweep configurations, including the four selected ES and GRPO configurations. | `6.3-countdown.csv`, `countdown-lora.png` |
 | Computational cost | 3B TREC selection, MeZO/LOZO, and one ES+LoRA timing run. | `6.3-compute.csv`, `subspace-cost.png` |
 
 **Selection.** The [printed selection table](reference/6.3-selective-table.csv) gives the best-iteration means and standard deviations. The appendix compares MultiRC within the first 10 updates using exact match. Its archived seed-123 depth and random runs have 20 updates, so the recipes retain 20 and the table uses the first 10. Some printed standard deviations in the selective appendix table refer to cells with only one archived seed, including the 14B tensor-type arms and the larger-model random subsets. The released table reports the measured seed-123 values without those standard deviations.
 
-**MeZO and LOZO.** The archived 0.5B noise-matched LOZO run at σ = 0.001 loses accuracy at step 47. Its recorded trajectory and final measurement are included with the collapse marked. The printed endpoint for that arm uses a different seed. The archived LOZO factor initialization seed is retained because it defines the perturbation, while the experiment seed is 123. The archived TREC inputs for these runs match the prepared TREC files from the original pipeline byte for byte.
+**MeZO and LOZO.** The archived 0.5B n-LOZO run at σ = 0.001 loses accuracy at step 47. Its recorded trajectory and final measurement are included with the collapse marked. The printed endpoint for that arm uses a different seed. The archived LOZO factor initialization seed is retained because it defines the perturbation, while the experiment seed is 123. The archived TREC inputs for these runs match the prepared TREC files from the original pipeline byte for byte.
 
 **Countdown.** The [printed sweep table](reference/6.3-countdown-table.csv) gives final validation accuracy and whole-run time for all 15 configurations. The generated CSVs and plots use the saved seed-123 histories. The ES+LoRA trial at σ = 0.01 and rate 0.005 stops at step 61. The table shows its measured peak and leaves its planned endpoint and last-ten mean empty. The hardware archive contains peak allocation for the four selected configurations using the historical W&B sampler. Fresh reports leave those memory cells empty. ES training time comes from the saved iteration profiles. GRPO training time subtracts monitoring from the Trainer's `train_runtime`, read from the Slurm stdout file or, for local runs, from a log you save to `runs/<case>/trainer.log` under `THESIS_OUTPUT`. The original Countdown jobs used four V100s for ES and four A100s for GRPO.
 
@@ -131,10 +133,10 @@ python experiments/thesis/anisotropic_results.py --reference
 
 | Comparison | Recipes | Output |
 | --- | ---: | --- |
-| Rank-weighted SNES, ES, frozen and permuted scales on SST-5, including the two controls with an upper bound of 1 | 6 | `snes-vs-es.png`, `6.4-cases.csv` |
+| Rank-weighted SNES, ES, frozen scales and p-SNES on SST-5, including the two controls with an upper bound of 1 | 6 | `snes-vs-es.png`, `6.4-cases.csv` |
 | 128-step SST-5 sweep of the learning rate, initial scale and SNES scale update | 123 | `6.4-snes-sweep.csv` |
-| Z-score SNES at four scale learning rates and the selected ES baseline for each documented task and model | 50 | `snes-zscore-rates.png`, `6.4-snes-zscore.csv` |
-| HiZOO, scalar or permuted HiZOO, and MeZO on SST-5 and RTE | 20 | `hizoo-diagonal-diffusion.png`, `hizoo-scale-decay.png`, `6.4-hizoo-diffusion.csv`, `6.4-hizoo-large.csv`, `6.4-hizoo-rte.csv` |
+| z-SNES at four scale learning rates and the selected ES baseline for each documented task and model | 50 | `snes-zscore-rates.png`, `6.4-snes-zscore.csv` |
+| HiZOO, s-HiZOO, p-HiZOO, and MeZO on SST-5 and RTE | 20 | `hizoo-diagonal-diffusion.png`, `hizoo-scale-decay.png`, `6.4-hizoo-diffusion.csv`, `6.4-hizoo-large.csv`, `6.4-hizoo-rte.csv` |
 
 To run a case, prepare the datasets it uses. The example below launches frozen SNES on SST-5. The final command reads your runs under `THESIS_OUTPUT` and writes the same tables and figures. See [Run a configuration](#run-a-configuration) for the local launcher and output directories.
 
@@ -148,9 +150,9 @@ python experiments/thesis/anisotropic_results.py
 
 **Reading the archive.** `reference/anisotropic-curves.csv.gz` holds seed-123 observations for 186 of the original 199 recipes. The four added RTE controls contribute their archived seed-123 endpoints to the reference report. Each row identifies the case and iteration. The 128-step sweep contributes its exported training and validation endpoints. The selected ES baselines use the saved run histories. The remaining measurements come from the iteration summaries used for the thesis plots. `job` in the catalogs identifies the measured run. `source_job` identifies the configuration used to prepare a recipe where the seed or scale learning rate had to be changed. `6.4-cases.csv` gives the planned budget, last observed step, last validation step and status for every recipe. Empty cells indicate unavailable measurements.
 
-**SNES.** The matched comparison uses a scale learning rate of 0.1 for SNES and 0.0005 for the permuted update. The frozen control sets both scale bounds to the initial scale. Its archived runs used seeds 456 and 789, so its seed-123 curve requires a rerun. The matched SNES recipe explicitly records the scale histogram at every iteration, as the historical job did. Panel (e) compares its measured coordinate standard deviation with the lognormal prediction from the rank weights. The sweep table pairs ES and SNES at the same initial scale and learning rate, and omits SNES rows where the initial scale exceeds its bound.
+**SNES.** The matched comparison uses a scale learning rate of 0.1 for SNES and 0.0005 for p-SNES. The frozen control sets both scale bounds to the initial scale. Its archived runs used seeds 456 and 789, so its seed-123 curve requires a rerun. The matched SNES recipe explicitly records the scale histogram at every iteration, as the historical job did. Panel (e) compares its measured coordinate standard deviation with the lognormal prediction from the rank weights. The sweep table pairs ES and SNES at the same initial scale and learning rate, and omits SNES rows where the initial scale exceeds its bound.
 
-**Z-score comparisons.** The two campaign manifests identify ten settings. TREC and COPA at 1.5B appear in the thesis figure but have no matching sweep configuration in those manifests. Four documented task, model and rate combinations lack a seed-123 measurement. SST-5 at 0.5B used seed 159 and recorded cross-entropy only. Its five seed-123 recipes preserve the recorded scorers. The table includes all 40 documented comparisons and reports the accuracy difference in percentage points when both runs have a final accuracy. This gives 32 measured differences across nine settings.
+**z-SNES comparisons.** The two campaign manifests identify ten settings. TREC and COPA at 1.5B appear in the thesis figure but have no matching sweep configuration in those manifests. Four documented task, model and rate combinations lack a seed-123 measurement. SST-5 at 0.5B used seed 159 and recorded cross-entropy only. Its five seed-123 recipes preserve the recorded scorers. The table includes all 40 documented comparisons and reports the accuracy difference in percentage points when both runs have a final accuracy. This gives 32 measured differences across nine settings.
 
 **HiZOO.** The SST-5 figure compares runs through iteration 670. Its three 0.5B MeZO controls have recipes from the original smaller, initial and decaying learning rates, but their archive contains other seeds. The dashed schedule is the configured factor `0.99932523 ** iteration`. A missing curve in a legend identifies a control that needs a seed-123 run. In the large-model table the 3B results are the last recorded validations of partial runs. The thesis excludes the diverged 3B SST-5 seed 123 from its diagonal diffusion table. Its validation results remain in the large-model table. The diffusion table measures the spread at the last recorded histogram and counts any missing curvature updates in the walk estimate. The RTE table also reports the initial model from iteration zero and the final effective step factor.
 
@@ -171,7 +173,7 @@ python experiments/thesis/hutchinson_probe.py correlate --hessian artifacts/rte-
 
 [Table B.1](6.5-benchmark.yaml) defines the same 36 configurations for each of SNLI, SST-5, TREC and balanced COPA on Qwen2.5-0.5B, 1.5B and 3B Instruct. The 432 recipes use seed 123. Each run trains on all 256 prompts at every update and measures accuracy on 1,024 validation prompts (500 for COPA). The zeroth-order objective is the log probability of the reference response; SFT minimizes the corresponding cross-entropy for 100 AdamW steps.
 
-| Method | MeZO | HiZOO | Scalar HiZOO | LOZO | ES | SNES | Greedy | SFT |
+| Method | MeZO | HiZOO | s-HiZOO | LOZO | ES | SNES | Greedy | SFT |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
 | Settings per task and model | 5 | 5 | 5 | 4 | 9 | 4 | 1 | 3 |
 
@@ -183,17 +185,17 @@ python experiments/thesis/run.py show s65-trec-15b-lozo-s0.0001-lr1e-06
 python experiments/thesis/run.py show s65-snli-05b-snes-eta0.01
 ```
 
-**Selecting ES for SNES and greedy search.** Both inherit the perturbation scale of the best ES trial for the same task and model. SNES also inherits the ES mean step: the native SNES learning rate is the ES learning rate divided by its scale. With all nine seed-123 ES final validations under `THESIS_OUTPUT`, the launcher selects the highest final accuracy for that seed, breaking ties by the higher reference log probability. The thesis reports a median over repetitions. Otherwise it uses the ES choice recorded in the catalog. Nine choices are recorded; for SST-5 at 0.5B, TREC at 1.5B and COPA at 1.5B, Table B.3 gives the accuracy but does not identify the winning scale and rate. To supply a known choice directly, pass its ES case ID with `--best-es` before the dependent case. For example, using the recorded SNLI 0.5B choice:
+**Selecting ES for SNES and greedy search.** The benchmark column headed SNES uses `z-snes` in the training and held-out recipes. Both inherit the perturbation scale of the best ES trial for the same task and model. SNES also inherits the ES mean step: the native SNES learning rate is the ES learning rate divided by its scale. With all nine seed-123 ES final validations under `THESIS_OUTPUT`, the launcher selects the highest final accuracy for that seed, breaking ties by the higher reference log probability. The thesis reports a median over repetitions. Otherwise it uses the ES choice recorded in the catalog. Nine choices are recorded; for SST-5 at 0.5B, TREC at 1.5B and COPA at 1.5B, Table B.3 gives the accuracy but does not identify the winning scale and rate. To supply a known choice directly, pass its ES case ID with `--best-es` before the dependent case. For example, using the recorded SNLI 0.5B choice:
 
 ```bash
 python experiments/thesis/run.py show --best-es s65-snli-05b-es-s0.0005-lr0.0005 s65-snli-05b-greedy
 ```
 
-**Reading Table B.3.** The [reference CSV](reference/6.5-table-b3.csv) transcribes all twelve rows. `pretrained_pct` is the initial accuracy; each method’s `median_pct` and `mad_pct` give the median last-validation accuracy and its median absolute deviation across seeds 123, 456 and 789, in percentage points. A seed-123 run supplies one observation toward that summary. Scalar HiZOO is part of Table B.1; Table B.3 has no separate accuracy column for it.
+**Reading Table B.3.** The [reference CSV](reference/6.5-table-b3.csv) transcribes all twelve rows. `pretrained_pct` is the initial accuracy; each method’s `median_pct` and `mad_pct` give the median last-validation accuracy and its median absolute deviation across seeds 123, 456 and 789, in percentage points. A seed-123 run supplies one observation toward that summary. s-HiZOO is part of Table B.1; Table B.3 has no separate accuracy column for it.
 
 The [benchmark cost table](reference/6.5-cost.csv) gives the printed training GPU-hours, as medians per method. Its total includes the full grid and the two additional repetitions of the selected configuration.
 
-**Held-out test evaluation.** The five test settings are SNLI at 0.5B, 1.5B and 3B and TREC at 0.5B and 3B. Each has a pretrained case and cases for MeZO, HiZOO, scalar HiZOO, LOZO, ES and SNES. These cases perform zero training updates. They score all 1,000 SNLI or 500 TREC test prompts in the `training_batch` metrics and the original validation prompts separately. The [seed-123 measurements](reference/6.5-heldout-seed123.csv) use accuracy fractions. The [summary](reference/6.5-heldout-summary.csv) gives medians and median absolute deviations in percentage points with the number of observed seeds in each cell.
+**Held-out test evaluation.** The five test settings are SNLI at 0.5B, 1.5B and 3B and TREC at 0.5B and 3B. Each has a pretrained case and cases for MeZO, HiZOO, s-HiZOO, LOZO, ES and SNES. These cases perform zero training updates. They score all 1,000 SNLI or 500 TREC test prompts in the `training_batch` metrics and the original validation prompts separately. The [seed-123 measurements](reference/6.5-heldout-seed123.csv) use accuracy fractions. The [summary](reference/6.5-heldout-summary.csv) gives medians and median absolute deviations in percentage points with the number of observed seeds in each cell.
 
 ```bash
 python data/prepare_datasets.py --task SUPER_GLUE/SNLI --task SUPER_GLUE/trec

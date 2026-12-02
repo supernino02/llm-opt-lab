@@ -60,7 +60,7 @@ def render(name, case, best_es=None, *, model=None, save_final=False):
         strategy = cfg["algorithm"]["name"]
         settings = cfg["algorithm"]["configs"][strategy]
         settings["sigma"] = es["sigma"]
-        if strategy == "snes_zscore":
+        if strategy == "z-snes":
             # es_yulu uses a direct rate; the SNES mean step already includes sigma.
             settings["learning_rate"] = es["learning_rate"] / es["sigma"]
     elif best_es is not None:
