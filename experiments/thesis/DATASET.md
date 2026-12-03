@@ -4,7 +4,7 @@
 
 ## Access
 
-Download the archive from [Zenodo (version 1.0.0, DOI `10.5281/zenodo.24782247`)](https://doi.org/10.5281/zenodo.24782247). Start with `archive-README.md` and `results.zip`. The [bundled reference measurements](reference/) can also be analyzed without training a model; see the [experiment guide](README.md#start-with-the-measured-results).
+Download the archive from [Zenodo (version 1.0.0, DOI `10.5281/zenodo.24782247`)](https://doi.org/10.5281/zenodo.24782247). Start with `archive-README.md` and `results.zip`. The [bundled reference measurements](README.md#experiment-index) can also be analyzed without training a model; see the [experiment guide](README.md#start-with-the-measured-results).
 
 ## Find the data for a recipe
 

@@ -15,8 +15,8 @@ the coordinates with a curvature signal: Spearman over all sampled coordinates a
 permuted control reassigns the diagonal within blocks of a tensor, so the within-tensor value is the one it
 destroys). The split-half agreement of the estimate, computed the same way, bounds what any diagonal can reach.
 
-    python hutchinson_probe.py estimate --model Qwen/Qwen2.5-0.5B-Instruct --out <dir>
-    python hutchinson_probe.py correlate --hessian <dir>/diag_hessian.pt --diagonal label=<optimizer.pt> ...
+    python -m experiments.thesis.analysis.hutchinson_probe estimate --model Qwen/Qwen2.5-0.5B-Instruct --out <dir>
+    python -m experiments.thesis.analysis.hutchinson_probe correlate --hessian <dir>/diag_hessian.pt --diagonal label=<optimizer.pt> ...
 Runs inside a Slurm job with the ES environment; the estimate needs one GPU (a V100-16GB fits at the default token
 budget) and writes its progress to <out>/estimate.log while it runs.
 """
@@ -24,15 +24,13 @@ budget) and writes its progress to <out>/estimate.log while it runs.
 import argparse
 import json
 import os
-import sys
 import time
 from pathlib import Path
 
 os.environ.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
 import torch  # noqa: E402
 
-ROOT = Path(__file__).resolve().parents[2]
-sys.path.insert(0, str(ROOT))
+from ..run import ROOT
 
 
 LOG_FILE = None

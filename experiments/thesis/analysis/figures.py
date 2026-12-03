@@ -10,8 +10,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import numpy as np
-from run import HERE, OUTPUT
-from training_results import population_rows, write
+from ..run import OUTPUT, reference_path
+from .training_results import population_rows, write
 
 
 def read(path):
@@ -187,7 +187,7 @@ def main():
     args = parser.parse_args()
     ref = args.reference
     section = args.section
-    source = HERE / "reference" if ref else OUTPUT / "tables"
+    source = reference_path() if ref else OUTPUT / "tables"
     folder = OUTPUT / ("reference-figures" if ref else "figures")
     folder.mkdir(parents=True, exist_ok=True)
     if ref:
@@ -198,7 +198,7 @@ def main():
         curves = read(source / f"{tag}-curves.csv")
         endpoints = read(source / f"{tag}-training.csv")
     if section == "6.1":
-        geometry(source, folder)
+        geometry(reference_path("6.1") if ref else source, folder)
     if not any(
         r["case"].startswith("s" + section.replace(".", "") + "-") for r in curves
     ):

@@ -10,6 +10,11 @@ import tempfile
 
 import yaml
 
+if __package__:
+    from .analysis.benchmark_grid import benchmark_cases, select_es
+else:
+    from analysis.benchmark_grid import benchmark_cases, select_es
+
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[1]
 OUTPUT = (
@@ -19,15 +24,36 @@ OUTPUT = (
 )
 
 
+SECTION_DIRS = {
+    "6.1": "6.1-objectives",
+    "6.2": "6.2-population",
+    "6.3": "6.3-subspaces",
+    "6.4": "6.4-adaptation",
+    "6.5": "6.5-benchmark",
+    "precision": "numerical-precision",
+    "heldout": "6.5-benchmark",
+}
+
+
+def reference_path(section=None):
+    folder = HERE if section is None else HERE / SECTION_DIRS[section]
+    return folder / "reference"
+
+
 def catalog(section=None):
     cases = {}
-    prefixes = (section,) if section else ("6.", "precision", "heldout")
-    paths = sorted(path for prefix in prefixes for path in HERE.glob(f"{prefix}*.yaml"))
+    sections = (section,) if section else SECTION_DIRS
+    paths = sorted(
+        (
+            path
+            for key in sections
+            for path in (HERE / SECTION_DIRS[key]).glob(f"{key}*.yaml")
+        ),
+        key=lambda path: path.name,
+    )
     for path in paths:
         group = yaml.safe_load(path.read_text())
         if path.name == "6.5-benchmark.yaml":
-            from benchmark_grid import benchmark_cases
-
             cases.update(benchmark_cases(group))
             continue
         for name, entry in group["cases"].items():
@@ -54,8 +80,6 @@ def render(name, case, best_es=None, *, model=None, save_final=False):
         first, last = entry["directions"]
         cfg["landscape"]["basis_seeds"] = [str(n) for n in range(first, last + 1)]
     if "es_grid" in entry:
-        from benchmark_grid import select_es
-
         es = select_es(entry, best_es, result_directory)
         strategy = cfg["algorithm"]["name"]
         settings = cfg["algorithm"]["configs"][strategy]
@@ -109,7 +133,7 @@ def main():
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("list").add_argument(
         "section",
-        choices=("6.1", "6.2", "6.3", "6.4", "6.5", "precision", "heldout"),
+        choices=tuple(SECTION_DIRS),
         nargs="?",
     )
     for action in ("show", "local", "slurm"):

@@ -7,8 +7,8 @@ import json
 from pathlib import Path
 
 import numpy as np
-from run import OUTPUT, catalog, result_directory
-from training_results import write
+from ..run import OUTPUT, catalog, result_directory
+from .training_results import write
 
 COUNTS = {"trec": 1024, "copa": 1000, "gsm8k": 256}
 SIZES = {

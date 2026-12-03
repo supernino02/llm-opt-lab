@@ -7,8 +7,8 @@ import re
 from statistics import mean, median
 
 import yaml
-from run import HERE, OUTPUT, catalog, render, result_directory
-from training_results import read, write
+from ..run import OUTPUT, reference_path, catalog, render, result_directory
+from .training_results import read, write
 
 SELECTION = {"depth", "type", "random"}
 MODELS = {"05b": "0.5B", "3b": "3B", "14b": "14B", "countdown": "1.5B"}
@@ -223,7 +223,7 @@ def compute_cost(rows):
 
 
 def read_reference():
-    metrics_path = HERE / "reference/subspace-runs.csv"
+    metrics_path = reference_path("6.3") / "subspace-runs.csv"
     with metrics_path.open() as stream:
         metrics = list(csv.DictReader(stream))
     numeric_fields = (
@@ -238,7 +238,7 @@ def read_reference():
             row[k] = int(row[k]) if row[k] else None
         for k in numeric_fields:
             row[k] = float(row[k]) if row[k] else None
-    with gzip.open(HERE / "reference/subspace-curves.csv.gz", "rt") as stream:
+    with gzip.open(reference_path("6.3") / "subspace-curves.csv.gz", "rt") as stream:
         curves = list(csv.DictReader(stream))
     for row in curves:
         row["iteration"] = int(row["iteration"])

@@ -2,16 +2,14 @@
 
 import argparse
 import json
-import sys
 
 import numpy as np
 import pandas as pd
 import yaml
 
-from run import HERE, OUTPUT, ROOT, catalog, render, result_directory
-
-sys.path.insert(0, str(ROOT))
 from src.pipelines.zeroth_order.catalog import canonical_strategy_name
+
+from ..run import OUTPUT, catalog, reference_path, render, result_directory
 
 SCORES = {
     "sst5": "exact_match",
@@ -137,9 +135,9 @@ def collect(reference):
                 points.extend(read_run(name, entry["task"], cfg, root))
     metadata = pd.DataFrame(metadata).set_index("case")
     if reference:
-        curves = pd.read_csv(HERE / "reference/anisotropic-curves.csv.gz")
+        curves = pd.read_csv(reference_path("6.4") / "anisotropic-curves.csv.gz")
         endpoints = pd.read_csv(
-            HERE / "reference/6.4-rte-curvature-seed123.csv", dtype={"rate": str}
+            reference_path("6.4") / "6.4-rte-curvature-seed123.csv", dtype={"rate": str}
         )
         for row in endpoints.itertuples():
             if row.rate == "1e-8":

@@ -3,16 +3,14 @@
 import argparse
 import csv
 from pathlib import Path
-import sys
 
 import numpy as np
 import pyarrow.parquet as pq
 import torch
 from transformers import AutoModelForCausalLM, AutoTokenizer
 
-from run import OUTPUT, ROOT
+from ..run import OUTPUT, ROOT
 
-sys.path.insert(0, str(ROOT))
 from src.core.data.logprobs import build_logprob_inputs
 from src.core.data.rendering import PromptRenderer
 

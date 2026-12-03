@@ -9,7 +9,7 @@ import re
 from statistics import mean
 
 import yaml
-from run import HERE, OUTPUT, catalog, render, result_directory
+from ..run import OUTPUT, reference_path, catalog, render, result_directory
 
 
 def read(path):
@@ -192,9 +192,9 @@ def main():
         catalog(args.section) if args.section else {**catalog("6.1"), **catalog("6.2")}
     )
     if args.reference:
-        with (HERE / "reference/training.csv").open() as stream:
+        with (reference_path() / "training.csv").open() as stream:
             rows = [r for r in csv.DictReader(stream) if r["case"] in cases]
-        with gzip.open(HERE / "reference/curves.csv.gz", "rt") as stream:
+        with gzip.open(reference_path() / "curves.csv.gz", "rt") as stream:
             curves = [r for r in csv.DictReader(stream) if r["case"] in cases]
     else:
         for name, case in cases.items():
