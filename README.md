@@ -15,6 +15,9 @@ the seed-123 recipes, held-out evaluations, and reference tables. The
 [GPU-hours ledger](experiments/thesis/GPU_HOURS.md) shows the cost of each
 configuration and the totals for the documented repetitions.
 
+- [Thesis manuscript and LaTeX source](https://github.com/supernino02/llm-opt-lab-thesis)
+- [Archived runs and results on Zenodo](https://doi.org/10.5281/zenodo.24782247) (see the [dataset guide](experiments/thesis/DATASET.md))
+
 ## Prepare the data
 
 Run from the repository root on a Linux compute node with NVIDIA GPUs. The

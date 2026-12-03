@@ -6,7 +6,7 @@ See the [GPU-hours ledger](GPU_HOURS.md) for per-recipe timings and totals with 
 
 Recipes use the [ZO strategy names](../../README.md#zeroth-order-strategies) from the thesis. Case IDs retain their original spelling so they match the archived curves, Slurm outputs and GPU-hours ledger. For example, `s64-matched-snes-permuted` selects `algorithm.name=p-snes`.
 
-See the [thesis run dataset guide](DATASET.md) for archive coverage, artifact identifiers and deposit access.
+Read the [thesis manuscript](https://github.com/supernino02/llm-opt-lab-thesis) for the experimental motivation and interpretation. The [Zenodo dataset](https://doi.org/10.5281/zenodo.24782247) contains the archived runs and results. The [dataset guide](DATASET.md) explains how to go from a recipe to its recorded runs.
 
 ## Start with the measured results
 
