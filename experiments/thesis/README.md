@@ -6,6 +6,8 @@ See the [GPU-hours ledger](GPU_HOURS.md) for per-recipe timings and totals with 
 
 Recipes use the [ZO strategy names](../../README.md#zeroth-order-strategies) from the thesis. Case IDs retain their original spelling so they match the archived curves, Slurm outputs and GPU-hours ledger. For example, `s64-matched-snes-permuted` selects `algorithm.name=p-snes`.
 
+See the [thesis run dataset guide](DATASET.md) for archive coverage, artifact identifiers and deposit access.
+
 ## Start with the measured results
 
 From the repository root, activate the `ES` environment described in the [pipeline README](../../README.md). These commands read the [bundled measurements](reference/) and need no model, GPU, W&B account, or cluster archive:
